@@ -8,6 +8,7 @@ import {
 interface CredentialViewModalProps {
     credential: ClientCredential | null;
     clientName: string;
+    updatedBy?: { full_name: string | null; email: string } | null;
     onClose: () => void;
     onEdit: (credential: ClientCredential) => void;
     onDelete: (credential: ClientCredential) => Promise<void>;
@@ -24,6 +25,7 @@ function toSafeHref(rawUrl: string): string {
 export default function CredentialViewModal({
     credential,
     clientName,
+    updatedBy,
     onClose,
     onEdit,
     onDelete,
@@ -121,6 +123,13 @@ export default function CredentialViewModal({
         hour: '2-digit',
         minute: '2-digit',
     });
+
+    const updatedByName = updatedBy?.full_name?.trim() || '';
+    const updatedByEmail = updatedBy?.email?.trim() || '';
+    const updatedByLabel =
+        updatedByName && updatedByEmail && updatedByName.toLowerCase() !== updatedByEmail.toLowerCase()
+            ? `${updatedByName} (${updatedByEmail})`
+            : updatedByEmail || updatedByName || null;
 
     return (
         <div
@@ -275,9 +284,14 @@ export default function CredentialViewModal({
 
                 {/* Footer */}
                 <div className="flex flex-col gap-3 border-t border-white/10 bg-background-dark/40 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
-                    <span className="text-xs text-text-muted">
-                        Atualizado em {formattedUpdatedAt}
-                    </span>
+                    <div className="min-w-0 text-xs text-text-muted">
+                        <p>Atualizado em {formattedUpdatedAt}</p>
+                        {updatedByLabel && (
+                            <p className="mt-0.5 truncate">
+                                Por: <span className="text-text-secondary">{updatedByLabel}</span>
+                            </p>
+                        )}
+                    </div>
 
                     {confirmDelete ? (
                         <div className="flex items-center gap-2">

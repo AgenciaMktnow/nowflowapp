@@ -13,6 +13,7 @@ import WorkloadBoard from '../components/WorkloadBoard';
 import { taskService } from '../services/task.service';
 import UserAvatar from '../components/common/UserAvatar';
 import { isTaskAssignedToUser, matchesQueueStatus, mergeUserAssignment } from '../utils/myQueue';
+import { useCredentialAccess } from '../hooks/useCredentialAccess';
 
 type Task = {
     id: string;
@@ -24,6 +25,7 @@ type Task = {
     created_by?: string;
     assignee_id?: string;
     project_id?: string;
+    client_id?: string;
     queue_position?: number;
     position?: number | null;
     project?: {
@@ -90,6 +92,7 @@ const QueueLoadingSkeleton = () => (
 export default function MyQueue() {
     const { user, userProfile } = useAuth();
     const navigate = useNavigate();
+    const { canAccessClientCredentials } = useCredentialAccess();
     const [tasks, setTasks] = useState<Task[]>([]);
     const taskRequestId = useRef(0);
     const [isLoadingTasks, setIsLoadingTasks] = useState(true);
@@ -309,7 +312,7 @@ export default function MyQueue() {
                 .from('tasks')
                 .select(`
                     id, task_number, title, status, priority, due_date,
-                    created_at, created_by, assignee_id, project_id,
+                    created_at, created_by, assignee_id, project_id, client_id,
                     position, queue_position, column_id, is_continuous,
                     client:client_id(name),
                     project:projects(name, client_id, board_id, client:client_id(name)),
@@ -776,6 +779,23 @@ export default function MyQueue() {
                                                                     <span className={`px-2 py-1 rounded text-[10px] font-bold uppercase ${task.priority === 'HIGH' ? 'bg-orange-500/10 text-orange-400' : (task.priority === 'MEDIUM' ? 'bg-blue-500/10 text-blue-400' : 'bg-white/5 text-text-muted')}`}>
                                                                         {task.priority === 'HIGH' ? 'Alta' : (task.priority === 'MEDIUM' ? 'Média' : 'Baixa')}
                                                                     </span>
+                                                                    {(() => {
+                                                                        const resolvedClientId = task.client_id || task.project?.client_id || null;
+                                                                        if (!resolvedClientId || !canAccessClientCredentials(resolvedClientId)) return null;
+                                                                        return (
+                                                                            <button
+                                                                                type="button"
+                                                                                onClick={(e) => {
+                                                                                    e.stopPropagation();
+                                                                                    navigate(`/credentials/${resolvedClientId}`);
+                                                                                }}
+                                                                                className="inline-flex items-center gap-1 rounded border border-primary/30 bg-primary/10 px-2 py-1 text-[10px] font-bold leading-none text-primary transition-colors hover:bg-primary/20"
+                                                                                title="Abrir credenciais do cliente"
+                                                                            >
+                                                                                <span className="material-symbols-outlined leading-none" style={{ fontSize: '13px' }}>vpn_key</span>
+                                                                            </button>
+                                                                        );
+                                                                    })()}
                                                                 </div>
                                                                 <h3 className={`font-bold text-xl leading-snug transition-colors mb-1 ${isTimerActive ? 'text-primary' : 'text-white group-hover:text-primary/90'}`}>{task.title}</h3>
 

@@ -183,12 +183,15 @@ export default function NewTask({ isDrawer = false, taskNumber: propTaskNumber, 
 
     // Fetch Clients & Build Board Map for Filtering
     const fetchClientsAndMap = async () => {
-        // 1. Fetch Clients
-        const { data: clientsData } = await supabase.from('clients').select('id, name, default_team_id, default_board_id').eq('status', 'ACTIVE').order('name');
-        if (clientsData) setClients(clientsData);
+        // 1. Fetch Clients, Legacy Project Links, and Modern Client-Project-Board Links
+        const [clientsRes, projectsRes, clientProjectsRes] = await Promise.all([
+            supabase.from('clients').select('id, name, default_team_id, default_board_id').eq('status', 'ACTIVE').order('name'),
+            supabase.from('projects').select('client_id, board_id'),
+            supabase.from('client_projects').select('client_id, board_id'),
+        ]);
 
-        // 2. Fetch All Project Links (Client -> Board)
-        const { data: projectsData } = await supabase.from('projects').select('client_id, board_id');
+        const clientsData = clientsRes.data;
+        if (clientsData) setClients(clientsData);
 
         const map = new Map<string, Set<string>>();
 
@@ -198,11 +201,19 @@ export default function NewTask({ isDrawer = false, taskNumber: propTaskNumber, 
             if (c.default_board_id) map.get(c.id)?.add(c.default_board_id);
         });
 
-        // Add project boards
-        projectsData?.forEach(p => {
+        // Add legacy project boards
+        projectsRes.data?.forEach(p => {
             if (p.client_id && p.board_id) {
                 if (!map.has(p.client_id)) map.set(p.client_id, new Set());
                 map.get(p.client_id)?.add(p.board_id);
+            }
+        });
+
+        // Add client_projects board links (source of truth from ClientManagement)
+        clientProjectsRes.data?.forEach((link: { client_id: string | null; board_id: string | null }) => {
+            if (link.client_id && link.board_id) {
+                if (!map.has(link.client_id)) map.set(link.client_id, new Set());
+                map.get(link.client_id)?.add(link.board_id);
             }
         });
 

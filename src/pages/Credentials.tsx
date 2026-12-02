@@ -6,6 +6,7 @@ import ClientAccessModal from '../components/credentials/ClientAccessModal';
 import CredentialFormModal from '../components/credentials/CredentialFormModal';
 import CredentialViewModal from '../components/credentials/CredentialViewModal';
 import { useAuth } from '../contexts/AuthContext';
+import { invalidateCredentialAccessCache } from '../hooks/useCredentialAccess';
 import {
     credentialService,
     type ClientCredential,
@@ -88,17 +89,19 @@ export default function Credentials() {
         userProfile?.role === 'MANAGER'
     );
 
-    const fetchAllData = useCallback(async (orgId: string, includeUsers: boolean) => {
+    const fetchAllData = useCallback(async (orgId: string, requireUsers: boolean) => {
         const [clientsRes, credentialsRes, accessRes, usersRes] = await Promise.all([
             credentialService.getClients(),
             credentialService.getCredentials(),
             credentialService.getAccessList(),
-            includeUsers
-                ? credentialService.getOrganizationUsers(orgId)
-                : Promise.resolve({ data: [] as OrgUserOption[], error: null }),
+            credentialService.getOrganizationUsers(orgId),
         ]);
 
-        const firstError = credentialsRes.error || accessRes.error || clientsRes.error || usersRes.error;
+        const firstError =
+            credentialsRes.error ||
+            accessRes.error ||
+            clientsRes.error ||
+            (requireUsers ? usersRes.error : null);
         return {
             clients: clientsRes.data || [],
             credentials: credentialsRes.data || [],
@@ -178,6 +181,20 @@ export default function Credentials() {
     const clientMap = useMemo(() => {
         return new Map(clients.map(client => [client.id, client]));
     }, [clients]);
+
+    const userMap = useMemo(() => {
+        const map = new Map<string, { full_name: string | null; email: string }>();
+        orgUsers.forEach(orgUser => {
+            map.set(orgUser.id, { full_name: orgUser.full_name, email: orgUser.email });
+        });
+        if (userProfile?.id && !map.has(userProfile.id)) {
+            map.set(userProfile.id, {
+                full_name: userProfile.full_name || null,
+                email: userProfile.email,
+            });
+        }
+        return map;
+    }, [orgUsers, userProfile]);
 
     const myAllowedClientIds = useMemo(() => {
         if (canManageAccess) {
@@ -355,6 +372,7 @@ export default function Credentials() {
             return false;
         }
 
+        invalidateCredentialAccessCache();
         toast.success('Permissões de acesso atualizadas!');
         await loadData();
         return true;
@@ -724,6 +742,11 @@ export default function Credentials() {
                     viewingCredential
                         ? clientMap.get(viewingCredential.client_id)?.name || 'Cliente'
                         : ''
+                }
+                updatedBy={
+                    viewingCredential?.updated_by
+                        ? userMap.get(viewingCredential.updated_by) || null
+                        : null
                 }
                 onClose={() => setViewingCredential(null)}
                 onEdit={handleOpenEditModal}

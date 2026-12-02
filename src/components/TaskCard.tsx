@@ -4,6 +4,7 @@ import TaskActionMenu from './TaskActionMenu';
 import { extractChecklistFromHtml } from '../utils/checklist';
 import { useNavigate } from 'react-router-dom';
 import UserAvatar from './common/UserAvatar';
+import { useCredentialAccess } from '../hooks/useCredentialAccess';
 
 interface Task {
     id: string;
@@ -55,6 +56,8 @@ const getPriorityIcon = (priority: string) => {
 
 const TaskCard = ({ task, index, columnVariant, isOverdue, clientsList, activeTeamLog, onEdit, onClone, onUpdate }: TaskCardProps) => {
     const navigate = useNavigate();
+    const { canAccessClientCredentials } = useCredentialAccess();
+    const resolvedClientId = task.client_id || task.project?.client_id || null;
 
     const attachmentCount = task.attachments?.length || 0;
     const hasChecklist = task.description?.includes('ul data-type="taskList"');
@@ -153,6 +156,19 @@ const TaskCard = ({ task, index, columnVariant, isOverdue, clientsList, activeTe
 
                             {/* Right: Icons */}
                             <div className="flex items-center gap-2 text-text-muted">
+                                {resolvedClientId && canAccessClientCredentials(resolvedClientId) && (
+                                    <button
+                                        type="button"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            navigate(`/credentials/${resolvedClientId}`);
+                                        }}
+                                        className="flex items-center justify-center rounded p-0.5 text-text-muted transition-colors hover:bg-primary/15 hover:text-primary"
+                                        title="Abrir credenciais do cliente"
+                                    >
+                                        <span className="material-symbols-outlined leading-none" style={{ fontSize: '14px' }}>vpn_key</span>
+                                    </button>
+                                )}
                                 {task.board_ids && task.board_ids.length > 1 && (
                                     <div className="flex items-center gap-1 text-[#00FF00] bg-[#00FF00]/10 px-1.5 py-0.5 rounded border border-[#00FF00]/30 shadow-[0_0_5px_rgba(0,255,0,0.2)]" title="Tarefa Espelhada em Múltiplos Quadros">
                                         <span className="material-symbols-outlined text-[12px] font-bold">dashboard_customize</span>

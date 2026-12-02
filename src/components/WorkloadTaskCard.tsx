@@ -1,5 +1,7 @@
 import { Draggable } from '@hello-pangea/dnd';
 import { memo } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useCredentialAccess } from '../hooks/useCredentialAccess';
 
 interface WorkloadTaskCardProps {
     task: any;
@@ -18,9 +20,12 @@ const getPriorityColor = (priority: string) => {
 };
 
 const WorkloadTaskCard = ({ task, index, onClick }: WorkloadTaskCardProps) => {
+    const navigate = useNavigate();
+    const { canAccessClientCredentials } = useCredentialAccess();
 
-    // Resolve Client Name: Try Task Client -> Project Client -> Project Name
+    // Resolve Client Name & ID: Try Task Client -> Project Client -> Project Name
     const clientName = task.client?.name || task.project?.client?.name || task.project?.name || 'Cliente N/A';
+    const resolvedClientId = task.client_id || task.client?.id || task.project?.client_id || null;
 
     // Check Overdue
     const isOverdue = task.due_date && new Date(task.due_date) < new Date() && task.status !== 'DONE';
@@ -103,12 +108,28 @@ const WorkloadTaskCard = ({ task, index, onClick }: WorkloadTaskCardProps) => {
                                 </>
                             )}
 
-                            {/* Estimated Time (Workload Context) */}
-                            {Number(task.estimated_time) > 0 && (
-                                <span className="text-[10px] font-mono text-text-muted bg-white/5 px-1 rounded">
-                                    {task.estimated_time}h
-                                </span>
-                            )}
+                            <div className="flex items-center gap-1.5">
+                                {resolvedClientId && canAccessClientCredentials(resolvedClientId) && (
+                                    <button
+                                        type="button"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            navigate(`/credentials/${resolvedClientId}`);
+                                        }}
+                                        className="flex items-center justify-center rounded p-0.5 text-text-muted transition-colors hover:bg-primary/15 hover:text-primary"
+                                        title="Abrir credenciais do cliente"
+                                    >
+                                        <span className="material-symbols-outlined leading-none" style={{ fontSize: '13px' }}>vpn_key</span>
+                                    </button>
+                                )}
+
+                                {/* Estimated Time (Workload Context) */}
+                                {Number(task.estimated_time) > 0 && (
+                                    <span className="text-[10px] font-mono text-text-muted bg-white/5 px-1 rounded">
+                                        {task.estimated_time}h
+                                    </span>
+                                )}
+                            </div>
                         </div>
                     </div>
                 </div>

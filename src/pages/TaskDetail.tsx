@@ -17,6 +17,7 @@ import AttachmentList, { type Attachment } from '../components/AttachmentList';
 import Header from '../components/layout/Header/Header';
 import EmojiPicker, { Theme } from 'emoji-picker-react';
 import { usePermissions } from '../hooks/usePermissions';
+import { useCredentialAccess } from '../hooks/useCredentialAccess';
 import UserAvatar from '../components/common/UserAvatar';
 
 
@@ -106,6 +107,7 @@ export default function TaskDetail() {
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
     const { user, userProfile } = useAuth();
+    const { canAccessClientCredentials } = useCredentialAccess();
     const timerInterval = useRef<number | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
     const triggerRef = useRef<HTMLButtonElement>(null);
@@ -1484,6 +1486,21 @@ export default function TaskDetail() {
                             <span className="font-bold text-sm leading-normal">{task.client.name}</span>
                         </div>
                     )}
+                    {(() => {
+                        const resolvedClientId = task.client?.id || (task as { client_id?: string }).client_id || (task.project as { client_id?: string } | undefined)?.client_id;
+                        if (!resolvedClientId || !canAccessClientCredentials(resolvedClientId)) return null;
+                        return (
+                            <button
+                                type="button"
+                                onClick={() => navigate(`/credentials/${resolvedClientId}`)}
+                                className="flex items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/10 px-2.5 py-1 text-sm font-bold leading-normal text-primary transition-colors hover:bg-primary/20"
+                                title={`Abrir credenciais de ${task.client?.name || 'cliente'}`}
+                            >
+                                <span className="material-symbols-outlined leading-none" style={{ fontSize: '16px' }}>vpn_key</span>
+                                <span>Credenciais</span>
+                            </button>
+                        );
+                    })()}
                     {task.project && (
                         <>
                             <span className="text-text-muted text-sm font-medium leading-normal">/</span>
