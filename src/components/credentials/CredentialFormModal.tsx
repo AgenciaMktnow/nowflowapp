@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import type {
-    ClientCredential,
-    CredentialClient,
-    CredentialPayload,
+import {
+    credentialService,
+    type ClientCredential,
+    type CredentialClient,
+    type CredentialPayload,
 } from '../../services/credential.service';
 
 interface CredentialFormModalProps {
@@ -39,6 +40,8 @@ export default function CredentialFormModal({
     const [url, setUrl] = useState('');
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
+    const [passwordDirty, setPasswordDirty] = useState(false);
+    const [loadingExistingPassword, setLoadingExistingPassword] = useState(false);
     const [notes, setNotes] = useState('');
     const [showPassword, setShowPassword] = useState(false);
     const [saving, setSaving] = useState(false);
@@ -51,7 +54,8 @@ export default function CredentialFormModal({
             setServiceName(initialData.service_name);
             setUrl(initialData.url || '');
             setUsername(initialData.username || '');
-            setPassword(initialData.password || '');
+            setPassword('');
+            setPasswordDirty(false);
             setNotes(initialData.notes || '');
         } else {
             setClientId(defaultClientId || (clients.length === 1 ? clients[0].id : ''));
@@ -59,9 +63,11 @@ export default function CredentialFormModal({
             setUrl('');
             setUsername('');
             setPassword('');
+            setPasswordDirty(true);
             setNotes('');
         }
         setShowPassword(false);
+        setLoadingExistingPassword(false);
         setSaving(false);
     }, [isOpen, initialData, defaultClientId, clients]);
 
@@ -77,6 +83,25 @@ export default function CredentialFormModal({
     }, [isOpen, saving, onClose]);
 
     if (!isOpen) return null;
+
+    const isEditing = Boolean(initialData);
+
+    const handleLoadCurrentPassword = async () => {
+        if (!initialData) return;
+        setLoadingExistingPassword(true);
+        try {
+            const { data, error } = await credentialService.getCredentialPassword(initialData.id);
+            if (error) {
+                toast.error(`Erro ao carregar senha atual: ${error.message}`);
+                return;
+            }
+            setPassword(data || '');
+            setPasswordDirty(true);
+            setShowPassword(true);
+        } finally {
+            setLoadingExistingPassword(false);
+        }
+    };
 
     const handleSubmit = async (event: React.FormEvent) => {
         event.preventDefault();
@@ -98,7 +123,8 @@ export default function CredentialFormModal({
                     service_name: serviceName.trim(),
                     url: url.trim() || null,
                     username: username.trim() || null,
-                    password: password || null,
+                    password: passwordDirty ? (password || null) : null,
+                    update_password: !isEditing || passwordDirty,
                     notes: notes.trim() || null,
                 },
                 initialData?.id
@@ -111,8 +137,6 @@ export default function CredentialFormModal({
             setSaving(false);
         }
     };
-
-    const isEditing = Boolean(initialData);
 
     return (
         <div
@@ -231,15 +255,34 @@ export default function CredentialFormModal({
                             </div>
 
                             <div>
-                                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-text-secondary">
-                                    Senha
-                                </label>
+                                <div className="mb-1.5 flex items-center justify-between gap-2">
+                                    <label className="block text-xs font-semibold uppercase tracking-wider text-text-secondary">
+                                        Senha
+                                    </label>
+                                    {isEditing && initialData?.has_password && !passwordDirty && (
+                                        <button
+                                            type="button"
+                                            disabled={loadingExistingPassword}
+                                            onClick={handleLoadCurrentPassword}
+                                            className="text-[11px] font-medium text-primary hover:underline disabled:opacity-50"
+                                        >
+                                            {loadingExistingPassword ? 'Carregando...' : 'Ver/editar atual'}
+                                        </button>
+                                    )}
+                                </div>
                                 <div className="relative">
                                     <input
                                         type={showPassword ? 'text' : 'password'}
                                         value={password}
-                                        onChange={event => setPassword(event.target.value)}
-                                        placeholder="••••••••"
+                                        onChange={event => {
+                                            setPassword(event.target.value);
+                                            setPasswordDirty(true);
+                                        }}
+                                        placeholder={
+                                            isEditing && initialData?.has_password && !passwordDirty
+                                                ? 'Manter senha atual (digite para alterar)'
+                                                : '••••••••'
+                                        }
                                         autoComplete="new-password"
                                         className="w-full rounded-lg border border-white/10 bg-background-dark py-2.5 pl-3.5 pr-10 text-sm text-white outline-none transition-colors placeholder:text-text-muted focus:border-primary/60"
                                     />

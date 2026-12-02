@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import type { ClientCredential } from '../../services/credential.service';
+import {
+    credentialService,
+    type ClientCredential,
+} from '../../services/credential.service';
 
 interface CredentialViewModalProps {
     credential: ClientCredential | null;
@@ -25,15 +28,14 @@ export default function CredentialViewModal({
     onEdit,
     onDelete,
 }: CredentialViewModalProps) {
-    const [showPassword, setShowPassword] = useState(false);
-    const [confirmDelete, setConfirmDelete] = useState(false);
+    const [revealedState, setRevealedState] = useState<{ id: string; visible: boolean; value: string | null }>({
+        id: '',
+        visible: false,
+        value: null,
+    });
+    const [loadingPassword, setLoadingPassword] = useState(false);
+    const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
     const [deleting, setDeleting] = useState(false);
-
-    useEffect(() => {
-        setShowPassword(false);
-        setConfirmDelete(false);
-        setDeleting(false);
-    }, [credential?.id]);
 
     useEffect(() => {
         if (!credential) return;
@@ -48,6 +50,40 @@ export default function CredentialViewModal({
 
     if (!credential) return null;
 
+    const isSameCred = revealedState.id === credential.id;
+    const showPassword = isSameCred && revealedState.visible;
+    const cachedPassword = isSameCred ? revealedState.value : null;
+    const confirmDelete = confirmDeleteId === credential.id;
+
+    const fetchPassword = async (): Promise<string | null> => {
+        if (isSameCred && revealedState.value !== null) {
+            return revealedState.value;
+        }
+        setLoadingPassword(true);
+        try {
+            const { data, error } = await credentialService.getCredentialPassword(credential.id);
+            if (error) {
+                toast.error(`Erro ao carregar senha: ${error.message}`);
+                return null;
+            }
+            return data;
+        } finally {
+            setLoadingPassword(false);
+        }
+    };
+
+    const handleTogglePassword = async () => {
+        if (showPassword) {
+            setRevealedState(prev => ({ ...prev, id: credential.id, visible: false }));
+            return;
+        }
+
+        const secret = await fetchPassword();
+        if (secret !== null) {
+            setRevealedState({ id: credential.id, visible: true, value: secret });
+        }
+    };
+
     const handleCopy = async (value: string | null, label: string) => {
         if (!value) return;
         try {
@@ -56,6 +92,17 @@ export default function CredentialViewModal({
         } catch {
             toast.error(`Não foi possível copiar ${label.toLowerCase()}.`);
         }
+    };
+
+    const handleCopyPassword = async () => {
+        const secret = await fetchPassword();
+        if (secret === null) return;
+        setRevealedState(prev => ({
+            id: credential.id,
+            visible: prev.id === credential.id ? prev.visible : false,
+            value: secret,
+        }));
+        await handleCopy(secret, 'Senha');
     };
 
     const handleConfirmDelete = async () => {
@@ -171,28 +218,30 @@ export default function CredentialViewModal({
                         )}
                     </div>
 
-                    {/* Senha */}
+                    {/* Senha (descriptografada sob demanda no servidor) */}
                     <div className="rounded-lg border border-white/5 bg-background-dark/70 p-3.5">
                         <div className="mb-1 flex items-center justify-between gap-2">
                             <span className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
                                 Senha
                             </span>
-                            {credential.password && (
+                            {credential.has_password && (
                                 <div className="flex items-center gap-1">
                                     <button
                                         type="button"
-                                        onClick={() => setShowPassword(prev => !prev)}
-                                        className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-medium text-text-secondary transition-colors hover:bg-white/5 hover:text-white"
+                                        disabled={loadingPassword}
+                                        onClick={handleTogglePassword}
+                                        className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-medium text-text-secondary transition-colors hover:bg-white/5 hover:text-white disabled:opacity-50"
                                     >
                                         <span className="material-symbols-outlined text-[15px]">
                                             {showPassword ? 'visibility_off' : 'visibility'}
                                         </span>
-                                        {showPassword ? 'Ocultar' : 'Mostrar'}
+                                        {loadingPassword ? 'Carregando...' : showPassword ? 'Ocultar' : 'Mostrar'}
                                     </button>
                                     <button
                                         type="button"
-                                        onClick={() => handleCopy(credential.password, 'Senha')}
-                                        className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-medium text-primary transition-colors hover:bg-primary/10"
+                                        disabled={loadingPassword}
+                                        onClick={handleCopyPassword}
+                                        className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-medium text-primary transition-colors hover:bg-primary/10 disabled:opacity-50"
                                     >
                                         <span className="material-symbols-outlined text-[15px]">content_copy</span>
                                         Copiar
@@ -200,9 +249,9 @@ export default function CredentialViewModal({
                                 </div>
                             )}
                         </div>
-                        {credential.password ? (
+                        {credential.has_password ? (
                             <p className="break-all font-mono text-sm text-white">
-                                {showPassword ? credential.password : '••••••••••••'}
+                                {showPassword && cachedPassword !== null ? cachedPassword : '••••••••••••'}
                             </p>
                         ) : (
                             <p className="text-sm italic text-text-muted">Não informada</p>
@@ -236,7 +285,7 @@ export default function CredentialViewModal({
                             <button
                                 type="button"
                                 disabled={deleting}
-                                onClick={() => setConfirmDelete(false)}
+                                onClick={() => setConfirmDeleteId(null)}
                                 className="rounded-lg border border-white/10 px-3 py-1.5 text-xs font-medium text-text-secondary transition-colors hover:bg-white/5 hover:text-white"
                             >
                                 Cancelar
@@ -254,7 +303,7 @@ export default function CredentialViewModal({
                         <div className="flex items-center gap-2">
                             <button
                                 type="button"
-                                onClick={() => setConfirmDelete(true)}
+                                onClick={() => setConfirmDeleteId(credential.id)}
                                 className="inline-flex items-center gap-1.5 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2 text-xs font-semibold text-red-400 transition-colors hover:bg-red-500/20"
                             >
                                 <span className="material-symbols-outlined text-[16px]">delete</span>

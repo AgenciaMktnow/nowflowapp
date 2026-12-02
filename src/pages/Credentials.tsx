@@ -309,7 +309,6 @@ export default function Credentials() {
         if (editingId) {
             const { data, error } = await credentialService.updateCredential({
                 id: editingId,
-                userId: user.id,
                 payload,
             });
             if (error || !data) {
@@ -321,11 +320,7 @@ export default function Credentials() {
             return true;
         }
 
-        const { data, error } = await credentialService.createCredential({
-            organizationId: userProfile.organization_id,
-            userId: user.id,
-            payload,
-        });
+        const { data, error } = await credentialService.createCredential(payload);
         if (error || !data) {
             toast.error(`Erro ao cadastrar credencial: ${error?.message || 'erro desconhecido'}`);
             return false;
@@ -353,7 +348,6 @@ export default function Credentials() {
             organizationId: userProfile.organization_id,
             clientId: selectedClient.id,
             userIds: selectedUserIds,
-            grantedBy: user.id,
         });
 
         if (error) {

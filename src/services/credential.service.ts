@@ -7,7 +7,7 @@ export interface ClientCredential {
     service_name: string;
     url: string | null;
     username: string | null;
-    password: string | null;
+    has_password: boolean;
     notes: string | null;
     created_by: string | null;
     updated_by: string | null;
@@ -48,23 +48,46 @@ export interface CredentialPayload {
     url?: string | null;
     username?: string | null;
     password?: string | null;
+    update_password?: boolean;
     notes?: string | null;
 }
+
+const CREDENTIAL_PUBLIC_COLUMNS =
+    'id, organization_id, client_id, service_name, url, username, has_password, notes, created_by, updated_by, created_at, updated_at';
 
 function normalizeOptional(value?: string | null): string | null {
     const trimmed = value?.trim();
     return trimmed ? trimmed : null;
 }
 
+function unwrapSingleRow<T>(data: unknown): T | null {
+    if (!data) return null;
+    if (Array.isArray(data)) {
+        return (data[0] as T | undefined) ?? null;
+    }
+    return data as T;
+}
+
 export const credentialService = {
     async getCredentials(): Promise<{ data: ClientCredential[] | null; error: Error | null }> {
         const { data, error } = await supabase
             .from('client_credentials')
-            .select('*')
+            .select(CREDENTIAL_PUBLIC_COLUMNS)
             .order('service_name', { ascending: true });
 
         return {
             data: (data as ClientCredential[] | null) ?? null,
+            error: error ? new Error(error.message) : null,
+        };
+    },
+
+    async getCredentialPassword(id: string): Promise<{ data: string | null; error: Error | null }> {
+        const { data, error } = await supabase.rpc('get_client_credential_password', {
+            p_id: id,
+        });
+
+        return {
+            data: typeof data === 'string' ? data : null,
             error: error ? new Error(error.message) : null,
         };
     },
@@ -84,7 +107,7 @@ export const credentialService = {
     async getAccessList(clientId?: string): Promise<{ data: ClientCredentialAccess[] | null; error: Error | null }> {
         let query = supabase
             .from('client_credential_access')
-            .select('*');
+            .select('id, organization_id, client_id, user_id, granted_by, created_at');
 
         if (clientId) {
             query = query.eq('client_id', clientId);
@@ -111,59 +134,41 @@ export const credentialService = {
         };
     },
 
-    async createCredential(params: {
-        organizationId: string;
-        userId: string;
-        payload: CredentialPayload;
-    }): Promise<{ data: ClientCredential | null; error: Error | null }> {
-        const { organizationId, userId, payload } = params;
-
-        const { data, error } = await supabase
-            .from('client_credentials')
-            .insert({
-                organization_id: organizationId,
-                client_id: payload.client_id,
-                service_name: payload.service_name.trim(),
-                url: normalizeOptional(payload.url),
-                username: normalizeOptional(payload.username),
-                password: payload.password ?? null,
-                notes: normalizeOptional(payload.notes),
-                created_by: userId,
-                updated_by: userId,
-            })
-            .select()
-            .single();
+    async createCredential(payload: CredentialPayload): Promise<{ data: ClientCredential | null; error: Error | null }> {
+        const { data, error } = await supabase.rpc('create_client_credential', {
+            p_client_id: payload.client_id,
+            p_service_name: payload.service_name.trim(),
+            p_url: normalizeOptional(payload.url),
+            p_username: normalizeOptional(payload.username),
+            p_password: payload.password ?? null,
+            p_notes: normalizeOptional(payload.notes),
+        });
 
         return {
-            data: (data as ClientCredential | null) ?? null,
+            data: unwrapSingleRow<ClientCredential>(data),
             error: error ? new Error(error.message) : null,
         };
     },
 
     async updateCredential(params: {
         id: string;
-        userId: string;
         payload: CredentialPayload;
     }): Promise<{ data: ClientCredential | null; error: Error | null }> {
-        const { id, userId, payload } = params;
+        const { id, payload } = params;
 
-        const { data, error } = await supabase
-            .from('client_credentials')
-            .update({
-                client_id: payload.client_id,
-                service_name: payload.service_name.trim(),
-                url: normalizeOptional(payload.url),
-                username: normalizeOptional(payload.username),
-                password: payload.password ?? null,
-                notes: normalizeOptional(payload.notes),
-                updated_by: userId,
-            })
-            .eq('id', id)
-            .select()
-            .single();
+        const { data, error } = await supabase.rpc('update_client_credential', {
+            p_id: id,
+            p_client_id: payload.client_id,
+            p_service_name: payload.service_name.trim(),
+            p_url: normalizeOptional(payload.url),
+            p_username: normalizeOptional(payload.username),
+            p_password: payload.password ?? null,
+            p_update_password: payload.update_password ?? false,
+            p_notes: normalizeOptional(payload.notes),
+        });
 
         return {
-            data: (data as ClientCredential | null) ?? null,
+            data: unwrapSingleRow<ClientCredential>(data),
             error: error ? new Error(error.message) : null,
         };
     },
@@ -183,9 +188,8 @@ export const credentialService = {
         organizationId: string;
         clientId: string;
         userIds: string[];
-        grantedBy: string;
     }): Promise<{ error: Error | null }> {
-        const { organizationId, clientId, userIds, grantedBy } = params;
+        const { organizationId, clientId, userIds } = params;
 
         const { data: existingRows, error: fetchError } = await supabase
             .from('client_credential_access')
@@ -208,13 +212,13 @@ export const credentialService = {
             }
         });
 
+        // granted_by and organization_id are enforced server-side via trigger using auth.uid() / get_my_org_id()
         const rowsToInsert = Array.from(desiredSet)
             .filter(userId => !existingMap.has(userId))
             .map(userId => ({
                 organization_id: organizationId,
                 client_id: clientId,
                 user_id: userId,
-                granted_by: grantedBy,
             }));
 
         if (idsToDelete.length > 0) {
