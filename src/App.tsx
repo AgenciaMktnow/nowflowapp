@@ -31,6 +31,7 @@ const NotFound = lazy(() => import('./pages/NotFound'));
 const MyQueue = lazy(() => import('./pages/MyQueue'));
 const TaskCalendar = lazy(() => import('./pages/TaskCalendar'));
 const ClientPortfolios = lazy(() => import('./pages/ClientPortfolios'));
+const Credentials = lazy(() => import('./pages/Credentials'));
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { session, loading } = useAuth();
@@ -114,6 +115,8 @@ function App() {
                 <Route path="kanban" element={<Projects />} />
                 <Route path="calendar" element={<TaskCalendar />} />
                 <Route path="clients" element={<ClientPortfolios />} />
+                <Route path="credentials" element={<Credentials />} />
+                <Route path="credentials/:clientId" element={<Credentials />} />
                 <Route path="projects/new" element={<CreateProject />} />
                 <Route path="tasks/new" element={<NewTask />} />
                 <Route path="tasks/:id" element={<TaskDetail />} />

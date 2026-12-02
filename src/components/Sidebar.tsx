@@ -26,6 +26,7 @@ export default function Sidebar({ onMobileClose }: { onMobileClose?: () => void 
         { icon: 'checklist', label: 'Minha Fila', path: '/queue' },
         { icon: 'view_kanban', label: 'Kanban', path: '/kanban' },
         { icon: 'groups', label: 'Clientes', path: '/clients' },
+        { icon: 'vpn_key', label: 'Credenciais', path: '/credentials' },
         { icon: 'calendar_month', label: 'Calendário', path: '/calendar' },
         { icon: 'add_task', label: 'Nova Tarefa', path: '/tasks/new' },
         { icon: 'schedule', label: 'Time Tracking', path: '/time-tracking' },
@@ -36,7 +37,7 @@ export default function Sidebar({ onMobileClose }: { onMobileClose?: () => void 
         menuItems.push({ icon: 'admin_panel_settings', label: 'SaaS Console', path: '/admin/saas' });
     }
 
-    const isActive = (path: string) => location.pathname === path;
+    const isActive = (path: string) => location.pathname === path || location.pathname.startsWith(`${path}/`);
 
     return (
         <aside
