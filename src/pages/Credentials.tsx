@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import { toast } from 'sonner';
 import Header from '../components/layout/Header/Header';
 import ClientAccessModal from '../components/credentials/ClientAccessModal';
+import CredentialDetailPanel from '../components/credentials/CredentialDetailPanel';
 import CredentialFormModal from '../components/credentials/CredentialFormModal';
-import CredentialViewModal from '../components/credentials/CredentialViewModal';
 import { useAuth } from '../contexts/AuthContext';
 import { invalidateCredentialAccessCache } from '../hooks/useCredentialAccess';
 import {
@@ -51,6 +52,7 @@ function extractDomain(rawUrl?: string | null): string | null {
 export default function Credentials() {
     const navigate = useNavigate();
     const { clientId } = useParams<{ clientId?: string }>();
+    const [searchParams, setSearchParams] = useSearchParams();
     const { user, userProfile, isSuperAdmin } = useAuth();
 
     const [clients, setClients] = useState<CredentialClient[]>([]);
@@ -64,22 +66,36 @@ export default function Credentials() {
         scope: '__root__',
         value: '',
     });
-
-    // Modals
-    const [viewingState, setViewingState] = useState<{ scope: string; credential: ClientCredential | null }>({
+    const [selectedCredState, setSelectedCredState] = useState<{ scope: string; id: string | null }>({
         scope: '__root__',
-        credential: null,
+        id: null,
     });
+
+    // Modals (Create New Credential & Manage Access)
     const [isFormOpen, setIsFormOpen] = useState(false);
-    const [editingCredential, setEditingCredential] = useState<ClientCredential | null>(null);
     const [isAccessModalOpen, setIsAccessModalOpen] = useState(false);
 
     const currentScope = clientId || '__root__';
     const search = searchState.scope === currentScope ? searchState.value : '';
     const setSearch = (value: string) => setSearchState({ scope: currentScope, value });
-    const viewingCredential = viewingState.scope === currentScope ? viewingState.credential : null;
-    const setViewingCredential = (credential: ClientCredential | null) =>
-        setViewingState({ scope: currentScope, credential });
+
+    const requestedCredentialId = searchParams.get('credentialId');
+    const selectedCredentialId =
+        selectedCredState.scope === currentScope ? selectedCredState.id : requestedCredentialId;
+
+    const handleSelectCredential = (credId: string) => {
+        setSelectedCredState({ scope: currentScope, id: credId });
+        if (requestedCredentialId) {
+            setSearchParams({}, { replace: true });
+        }
+    };
+
+    const handleCloseDetailPanel = useCallback(() => {
+        setSelectedCredState({ scope: currentScope, id: null });
+        if (requestedCredentialId) {
+            setSearchParams({}, { replace: true });
+        }
+    }, [currentScope, requestedCredentialId, setSearchParams]);
 
     const organizationId = userProfile?.organization_id;
 
@@ -121,8 +137,6 @@ export default function Credentials() {
         if (result.error) {
             const msg = result.error.message || '';
             if (
-                msg.includes('client_credentials') ||
-                msg.includes('client_credential_access') ||
                 msg.includes('does not exist') ||
                 msg.includes('Could not find the table')
             ) {
@@ -151,8 +165,6 @@ export default function Credentials() {
             if (result.error) {
                 const msg = result.error.message || '';
                 if (
-                    msg.includes('client_credentials') ||
-                    msg.includes('client_credential_access') ||
                     msg.includes('does not exist') ||
                     msg.includes('Could not find the table')
                 ) {
@@ -224,14 +236,13 @@ export default function Credentials() {
             .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
     }, [clients, credentialsByClient]);
 
-    // Clients eligible in the "Nova Credencial / Editar" dropdown
+    // Clients eligible in the create/edit dropdown
     const eligibleClientsForForm = useMemo(() => {
         return clients.filter(client => {
-            const isEditingThisClient = editingCredential?.client_id === client.id;
-            const isActiveOrEditing = client.status === 'ACTIVE' || isEditingThisClient || client.id === clientId;
-            return isActiveOrEditing && myAllowedClientIds.has(client.id);
+            const isActiveOrCurrent = client.status === 'ACTIVE' || client.id === clientId;
+            return isActiveOrCurrent && myAllowedClientIds.has(client.id);
         });
-    }, [clients, clientId, editingCredential?.client_id, myAllowedClientIds]);
+    }, [clients, clientId, myAllowedClientIds]);
 
     const normalizedQuery = normalizeText(search);
 
@@ -278,6 +289,12 @@ export default function Credentials() {
         return selectedClientCredentials.filter(cred => credentialMatchesQuery(cred, normalizedQuery));
     }, [normalizedQuery, selectedClientCredentials]);
 
+    // Active credential displayed in the right-hand panel (null until user selects one, or opened via ?credentialId)
+    const activeCredential = useMemo(() => {
+        if (!selectedCredentialId) return null;
+        return filteredClientCredentials.find(cred => cred.id === selectedCredentialId) || null;
+    }, [filteredClientCredentials, selectedCredentialId]);
+
     // Page 2: cross-client search results (allows searching for another client OR a credential in another client)
     const otherMatchingClients = useMemo(() => {
         if (!selectedClient || !normalizedQuery) return [];
@@ -306,35 +323,10 @@ export default function Credentials() {
             .map(item => item.user_id);
     }, [accessList, selectedClient]);
 
-    const handleOpenNewModal = () => {
-        setEditingCredential(null);
-        setIsFormOpen(true);
-    };
-
-    const handleOpenEditModal = (credential: ClientCredential) => {
-        setViewingCredential(null);
-        setEditingCredential(credential);
-        setIsFormOpen(true);
-    };
-
-    const handleSaveCredential = async (payload: CredentialPayload, editingId?: string): Promise<boolean> => {
+    const handleCreateCredential = async (payload: CredentialPayload): Promise<boolean> => {
         if (!user?.id || !userProfile?.organization_id) {
             toast.error('Sessão inválida. Faça login novamente.');
             return false;
-        }
-
-        if (editingId) {
-            const { data, error } = await credentialService.updateCredential({
-                id: editingId,
-                payload,
-            });
-            if (error || !data) {
-                toast.error(`Erro ao atualizar credencial: ${error?.message || 'erro desconhecido'}`);
-                return false;
-            }
-            toast.success('Credencial atualizada com sucesso!');
-            await loadData();
-            return true;
         }
 
         const { data, error } = await credentialService.createCredential(payload);
@@ -342,8 +334,39 @@ export default function Credentials() {
             toast.error(`Erro ao cadastrar credencial: ${error?.message || 'erro desconhecido'}`);
             return false;
         }
+
         toast.success('Credencial cadastrada com sucesso!');
         await loadData();
+
+        if (clientId && data.client_id === clientId) {
+            setSelectedCredState({ scope: currentScope, id: data.id });
+        }
+        return true;
+    };
+
+    const handleUpdateCredential = async (id: string, payload: CredentialPayload): Promise<boolean> => {
+        if (!user?.id || !userProfile?.organization_id) {
+            toast.error('Sessão inválida. Faça login novamente.');
+            return false;
+        }
+
+        const { data, error } = await credentialService.updateCredential({
+            id,
+            payload,
+        });
+        if (error || !data) {
+            toast.error(`Erro ao atualizar credencial: ${error?.message || 'erro desconhecido'}`);
+            return false;
+        }
+
+        toast.success('Credencial atualizada com sucesso!');
+        await loadData();
+
+        if (clientId && data.client_id !== clientId) {
+            navigate(`/credentials/${data.client_id}?credentialId=${encodeURIComponent(data.id)}`);
+        } else {
+            setSelectedCredState({ scope: currentScope, id: data.id });
+        }
         return true;
     };
 
@@ -354,7 +377,9 @@ export default function Credentials() {
             return;
         }
         toast.success('Credencial excluída.');
-        setViewingCredential(null);
+        if (selectedCredentialId === credential.id) {
+            setSelectedCredState({ scope: currentScope, id: null });
+        }
         await loadData();
     };
 
@@ -402,7 +427,7 @@ export default function Credentials() {
                                         onClick={loadData}
                                         className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-xs font-bold text-black transition-opacity hover:opacity-90"
                                     >
-                                        <span className="material-symbols-outlined text-[16px]">refresh</span>
+                                        <span className="material-symbols-outlined leading-none" style={{ fontSize: '16px' }}>refresh</span>
                                         Tentar novamente
                                     </button>
                                 </div>
@@ -410,7 +435,7 @@ export default function Credentials() {
                         </div>
                     ) : clientId ? (
                         /* =================================================================
-                           PÁGINA 2: CREDENCIAIS DO CLIENTE SELECIONADO
+                           PÁGINA 2: 2 COLUNAS — LISTA À ESQUERDA + DETALHES À DIREITA
                         ================================================================= */
                         !loading && !hasAccessToSelectedClient ? (
                             <div className="py-20 text-center">
@@ -426,7 +451,7 @@ export default function Credentials() {
                                     onClick={() => navigate('/credentials')}
                                     className="mt-5 inline-flex items-center gap-2 rounded-lg border border-white/10 px-4 py-2 text-sm font-medium text-white transition-colors hover:border-primary/40 hover:text-primary"
                                 >
-                                    <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+                                    <span className="material-symbols-outlined leading-none" style={{ fontSize: '18px' }}>arrow_back</span>
                                     Voltar para clientes
                                 </button>
                             </div>
@@ -472,7 +497,7 @@ export default function Credentials() {
                                                     className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-muted hover:text-white"
                                                     title="Limpar busca"
                                                 >
-                                                    <span className="material-symbols-outlined text-[16px]">close</span>
+                                                    <span className="material-symbols-outlined leading-none" style={{ fontSize: '16px' }}>close</span>
                                                 </button>
                                             )}
                                         </div>
@@ -483,73 +508,137 @@ export default function Credentials() {
                                                 onClick={() => setIsAccessModalOpen(true)}
                                                 className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-white/10 bg-surface-dark px-3.5 py-2.5 text-sm font-medium text-white transition-colors hover:border-primary/40 hover:text-primary"
                                             >
-                                                <span className="material-symbols-outlined text-[18px]">manage_accounts</span>
+                                                <span className="material-symbols-outlined leading-none" style={{ fontSize: '18px' }}>manage_accounts</span>
                                                 Acessos ({selectedClientAccessUserIds.length})
                                             </button>
                                         )}
 
                                         <button
                                             type="button"
-                                            onClick={handleOpenNewModal}
+                                            onClick={() => setIsFormOpen(true)}
                                             className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2.5 text-sm font-bold text-black transition-opacity hover:opacity-90"
                                         >
-                                            <span className="material-symbols-outlined text-[18px]">add</span>
+                                            <span className="material-symbols-outlined leading-none" style={{ fontSize: '18px' }}>add</span>
                                             Nova Credencial
                                         </button>
                                     </div>
                                 </div>
 
-                                {/* Credentials grid */}
-                                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                                    {filteredClientCredentials.map(credential => {
-                                        const domain = extractDomain(credential.url);
-                                        return (
-                                            <button
-                                                key={credential.id}
-                                                type="button"
-                                                onClick={() => setViewingCredential(credential)}
-                                                className="group flex min-h-24 items-center justify-between gap-4 rounded-lg border border-white/5 bg-surface-dark p-4 text-left transition-colors hover:border-primary/40 hover:bg-surface-highlight"
-                                            >
-                                                <div className="flex min-w-0 items-center gap-3.5">
-                                                    <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary">
-                                                        <span className="material-symbols-outlined">vpn_key</span>
-                                                    </span>
-                                                    <div className="min-w-0">
-                                                        <h2 className="truncate font-semibold text-white">
-                                                            {credential.service_name}
-                                                        </h2>
-                                                        {domain && (
-                                                            <p className="mt-0.5 truncate text-xs text-text-muted">
-                                                                {domain}
-                                                            </p>
-                                                        )}
-                                                        {credential.username && (
-                                                            <p className="mt-1 truncate text-xs text-text-secondary">
-                                                                {credential.username}
-                                                            </p>
-                                                        )}
-                                                    </div>
-                                                </div>
+                                {/* Animated Split View: 2-column grid by default -> 1-column left list + right detail panel on select */}
+                                {filteredClientCredentials.length > 0 ? (
+                                    <div className="flex flex-col items-start gap-6 lg:flex-row">
+                                        {/* Left Column (full-width 2-col grid when closed; 40% 1-col vertical list when open) */}
+                                        <motion.div
+                                            layout
+                                            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                                            className={`w-full ${activeCredential
+                                                ? 'grid grid-cols-1 gap-2.5 lg:w-[40%] lg:shrink-0'
+                                                : 'grid grid-cols-1 gap-3 md:grid-cols-2'
+                                                }`}
+                                        >
+                                            {filteredClientCredentials.map(credential => {
+                                                const domain = extractDomain(credential.url);
+                                                const isSelected = activeCredential?.id === credential.id;
 
-                                                <span className="material-symbols-outlined shrink-0 text-text-muted transition-transform group-hover:translate-x-1 group-hover:text-primary">
-                                                    chevron_right
-                                                </span>
-                                            </button>
-                                        );
-                                    })}
-                                </div>
+                                                return (
+                                                    <motion.button
+                                                        key={credential.id}
+                                                        layout="position"
+                                                        transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+                                                        type="button"
+                                                        onClick={() => handleSelectCredential(credential.id)}
+                                                        className={`group relative flex w-full items-center justify-between gap-3 rounded-xl border p-4 text-left transition-colors ${isSelected
+                                                            ? 'border-primary/60 bg-surface-highlight shadow-[0_0_20px_rgba(33,197,94,0.08)]'
+                                                            : 'border-white/5 bg-surface-dark hover:border-primary/30 hover:bg-surface-highlight/70'
+                                                            }`}
+                                                    >
+                                                        {isSelected && (
+                                                            <span className="absolute bottom-2.5 left-0 top-2.5 w-1 rounded-r-full bg-primary" />
+                                                        )}
 
-                                {!loading && filteredClientCredentials.length === 0 && (
-                                    <div className="py-16 text-center text-text-muted">
-                                        <span className="material-symbols-outlined mb-3 text-4xl opacity-40">
-                                            {normalizedQuery ? 'search_off' : 'vpn_key_off'}
-                                        </span>
-                                        <p>
-                                            {normalizedQuery
-                                                ? `Nenhuma credencial de "${selectedClient.name}" encontrada para "${search}".`
-                                                : 'Nenhuma credencial cadastrada para este cliente ainda.'}
-                                        </p>
+                                                        <div className="flex min-w-0 items-center gap-3">
+                                                            <span
+                                                                className={`flex size-10 shrink-0 items-center justify-center rounded-lg transition-colors ${isSelected
+                                                                    ? 'bg-primary text-black'
+                                                                    : 'bg-primary/15 text-primary'
+                                                                    }`}
+                                                            >
+                                                                <span className="material-symbols-outlined leading-none" style={{ fontSize: '20px' }}>
+                                                                    vpn_key
+                                                                </span>
+                                                            </span>
+                                                            <div className="min-w-0">
+                                                                <h2 className="truncate text-sm font-bold text-white">
+                                                                    {credential.service_name}
+                                                                </h2>
+                                                                {domain && (
+                                                                    <p className="mt-0.5 truncate text-xs text-text-muted">
+                                                                        {domain}
+                                                                    </p>
+                                                                )}
+                                                                {credential.username && (
+                                                                    <p className="mt-0.5 truncate text-xs text-text-secondary">
+                                                                        {credential.username}
+                                                                    </p>
+                                                                )}
+                                                            </div>
+                                                        </div>
+
+                                                        <span
+                                                            className={`material-symbols-outlined shrink-0 transition-transform ${isSelected
+                                                                ? 'translate-x-0.5 text-primary'
+                                                                : 'text-text-muted group-hover:translate-x-0.5 group-hover:text-primary'
+                                                                }`}
+                                                            style={{ fontSize: '20px' }}
+                                                        >
+                                                            chevron_right
+                                                        </span>
+                                                    </motion.button>
+                                                );
+                                            })}
+                                        </motion.div>
+
+                                        {/* Right Column: Animated Live Detail / Inline Edit Panel */}
+                                        <AnimatePresence mode="popLayout">
+                                            {activeCredential && (
+                                                <motion.div
+                                                    key="credential-detail-panel"
+                                                    initial={{ opacity: 0, x: 24 }}
+                                                    animate={{ opacity: 1, x: 0 }}
+                                                    exit={{ opacity: 0, x: 24 }}
+                                                    transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                                                    className="w-full min-w-0 lg:sticky lg:top-6 lg:flex-1"
+                                                >
+                                                    <CredentialDetailPanel
+                                                        credential={activeCredential}
+                                                        clientName={selectedClient.name}
+                                                        clients={eligibleClientsForForm}
+                                                        updatedBy={
+                                                            activeCredential.updated_by
+                                                                ? userMap.get(activeCredential.updated_by) || null
+                                                                : null
+                                                        }
+                                                        onClose={handleCloseDetailPanel}
+                                                        onUpdate={handleUpdateCredential}
+                                                        onDelete={handleDeleteCredential}
+                                                    />
+                                                </motion.div>
+                                            )}
+                                        </AnimatePresence>
                                     </div>
+                                ) : (
+                                    !loading && (
+                                        <div className="py-16 text-center text-text-muted">
+                                            <span className="material-symbols-outlined mb-3 text-4xl opacity-40">
+                                                {normalizedQuery ? 'search_off' : 'vpn_key_off'}
+                                            </span>
+                                            <p>
+                                                {normalizedQuery
+                                                    ? `Nenhuma credencial de "${selectedClient.name}" encontrada para "${search}".`
+                                                    : 'Nenhuma credencial cadastrada para este cliente ainda.'}
+                                            </p>
+                                        </div>
+                                    )
                                 )}
 
                                 {/* Cross-client quick jump when searching on Page 2 */}
@@ -560,11 +649,18 @@ export default function Credentials() {
                                         </h3>
                                         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                                             {otherMatchingClients.map(({ client, count, matchedCredentials }) => (
-                                                <button
+                                                <div
                                                     key={client.id}
-                                                    type="button"
+                                                    role="button"
+                                                    tabIndex={0}
                                                     onClick={() => navigate(`/credentials/${client.id}`)}
-                                                    className="group flex items-center justify-between gap-4 rounded-lg border border-white/5 bg-surface-dark/80 p-4 text-left transition-colors hover:border-primary/40 hover:bg-surface-highlight"
+                                                    onKeyDown={event => {
+                                                        if (event.key === 'Enter' || event.key === ' ') {
+                                                            event.preventDefault();
+                                                            navigate(`/credentials/${client.id}`);
+                                                        }
+                                                    }}
+                                                    className="group flex cursor-pointer items-center justify-between gap-4 rounded-lg border border-white/5 bg-surface-dark/80 p-4 text-left transition-colors hover:border-primary/40 hover:bg-surface-highlight"
                                                 >
                                                     <div className="min-w-0">
                                                         <p className="truncate font-semibold text-white">{client.name}</p>
@@ -574,12 +670,17 @@ export default function Credentials() {
                                                         {matchedCredentials.length > 0 && (
                                                             <div className="mt-2 flex flex-wrap gap-1.5">
                                                                 {matchedCredentials.slice(0, 4).map(cred => (
-                                                                    <span
+                                                                    <button
                                                                         key={cred.id}
-                                                                        className="rounded bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary"
+                                                                        type="button"
+                                                                        onClick={event => {
+                                                                            event.stopPropagation();
+                                                                            navigate(`/credentials/${client.id}?credentialId=${encodeURIComponent(cred.id)}`);
+                                                                        }}
+                                                                        className="rounded bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary hover:bg-primary/20"
                                                                     >
                                                                         {cred.service_name}
-                                                                    </span>
+                                                                    </button>
                                                                 ))}
                                                             </div>
                                                         )}
@@ -587,7 +688,7 @@ export default function Credentials() {
                                                     <span className="material-symbols-outlined shrink-0 text-text-muted transition-transform group-hover:translate-x-1 group-hover:text-primary">
                                                         chevron_right
                                                     </span>
-                                                </button>
+                                                </div>
                                             ))}
                                         </div>
                                     </div>
@@ -625,7 +726,7 @@ export default function Credentials() {
                                                 className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-muted hover:text-white"
                                                 title="Limpar busca"
                                             >
-                                                <span className="material-symbols-outlined text-[16px]">close</span>
+                                                <span className="material-symbols-outlined leading-none" style={{ fontSize: '16px' }}>close</span>
                                             </button>
                                         )}
                                     </div>
@@ -633,10 +734,10 @@ export default function Credentials() {
                                     {canCreateAnyCredential && (
                                         <button
                                             type="button"
-                                            onClick={handleOpenNewModal}
+                                            onClick={() => setIsFormOpen(true)}
                                             className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2.5 text-sm font-bold text-black transition-opacity hover:opacity-90"
                                         >
-                                            <span className="material-symbols-outlined text-[18px]">add</span>
+                                            <span className="material-symbols-outlined leading-none" style={{ fontSize: '18px' }}>add</span>
                                             Nova Credencial
                                         </button>
                                     )}
@@ -686,7 +787,7 @@ export default function Credentials() {
                                                             type="button"
                                                             onClick={event => {
                                                                 event.stopPropagation();
-                                                                setViewingCredential(cred);
+                                                                navigate(`/credentials/${client.id}?credentialId=${encodeURIComponent(cred.id)}`);
                                                             }}
                                                             className="rounded border border-primary/30 bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary transition-colors hover:bg-primary/20"
                                                             title={`Abrir credencial ${cred.service_name}`}
@@ -735,35 +836,13 @@ export default function Credentials() {
                 </div>
             </div>
 
-            {/* Modal de Visualização */}
-            <CredentialViewModal
-                credential={viewingCredential}
-                clientName={
-                    viewingCredential
-                        ? clientMap.get(viewingCredential.client_id)?.name || 'Cliente'
-                        : ''
-                }
-                updatedBy={
-                    viewingCredential?.updated_by
-                        ? userMap.get(viewingCredential.updated_by) || null
-                        : null
-                }
-                onClose={() => setViewingCredential(null)}
-                onEdit={handleOpenEditModal}
-                onDelete={handleDeleteCredential}
-            />
-
-            {/* Modal de Cadastro / Edição */}
+            {/* Modal de Cadastro de Nova Credencial */}
             <CredentialFormModal
                 isOpen={isFormOpen}
                 clients={eligibleClientsForForm}
                 defaultClientId={selectedClient?.id}
-                initialData={editingCredential}
-                onClose={() => {
-                    setIsFormOpen(false);
-                    setEditingCredential(null);
-                }}
-                onSubmit={handleSaveCredential}
+                onClose={() => setIsFormOpen(false)}
+                onSubmit={handleCreateCredential}
             />
 
             {/* Modal de Gestão de Usuários com Acesso ao Cliente */}
