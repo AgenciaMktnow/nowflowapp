@@ -140,21 +140,21 @@ export default function CredentialFormModal({
 
     return (
         <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+            className="nf-modal-backdrop"
             onClick={() => !saving && onClose()}
         >
             <div
-                className="w-full max-w-xl overflow-hidden rounded-xl border border-white/10 bg-surface-dark shadow-2xl"
+                className="nf-modal"
                 onClick={event => event.stopPropagation()}
             >
-                <div className="flex items-center justify-between border-b border-white/10 px-6 py-4">
-                    <div className="flex items-center gap-3">
-                        <div className="flex size-9 items-center justify-center rounded-lg bg-primary/15 text-primary">
-                            <span className="material-symbols-outlined text-[20px]">
+                <div className="nf-modal__header">
+                    <div className="nf-cred-card__left">
+                        <div className="nf-cred-card__icon" style={{ width: '36px', height: '36px' }}>
+                            <span className="nf-icon nf-icon--lg">
                                 {isEditing ? 'edit' : 'add_circle'}
                             </span>
                         </div>
-                        <h2 className="text-lg font-bold text-white">
+                        <h2 className="nf-modal__title">
                             {isEditing ? 'Editar Credencial' : 'Nova Credencial'}
                         </h2>
                     </div>
@@ -163,24 +163,22 @@ export default function CredentialFormModal({
                         type="button"
                         disabled={saving}
                         onClick={onClose}
-                        className="flex size-8 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-white/5 hover:text-white"
+                        className="nf-icon-btn"
+                        title="Fechar"
                     >
-                        <span className="material-symbols-outlined text-[20px]">close</span>
+                        <span className="nf-icon nf-icon--lg">close</span>
                     </button>
                 </div>
 
-                <form onSubmit={handleSubmit} className="max-h-[80vh] overflow-y-auto px-6 py-5">
-                    <div className="space-y-4">
-                        {/* Cliente */}
+                <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', minHeight: 0, flex: 1 }}>
+                    <div className="nf-modal__body" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                         <div>
-                            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-text-secondary">
-                                Cliente *
-                            </label>
+                            <label className="nf-label">Cliente *</label>
                             <select
                                 value={clientId}
                                 onChange={event => setClientId(event.target.value)}
                                 required
-                                className="w-full rounded-lg border border-white/10 bg-background-dark px-3.5 py-2.5 text-sm text-white outline-none transition-colors focus:border-primary/60"
+                                className="nf-select"
                             >
                                 <option value="">Selecione um cliente...</option>
                                 {clients.map(client => (
@@ -192,30 +190,24 @@ export default function CredentialFormModal({
                             </select>
                         </div>
 
-                        {/* Serviço / Acesso */}
                         <div>
-                            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-text-secondary">
-                                Nome do Acesso / Serviço *
-                            </label>
+                            <label className="nf-label">Nome do Acesso / Serviço *</label>
                             <input
                                 type="text"
                                 value={serviceName}
                                 onChange={event => setServiceName(event.target.value)}
                                 placeholder="Ex.: Hostgator, Google Workspace, Instagram..."
                                 required
-                                className="w-full rounded-lg border border-white/10 bg-background-dark px-3.5 py-2.5 text-sm text-white outline-none transition-colors placeholder:text-text-muted focus:border-primary/60"
+                                className="nf-input"
                             />
                             {!isEditing && (
-                                <div className="mt-2 flex flex-wrap gap-1.5">
+                                <div className="nf-suggestion-pills">
                                     {SERVICE_SUGGESTIONS.map(suggestion => (
                                         <button
                                             key={suggestion}
                                             type="button"
                                             onClick={() => setServiceName(suggestion)}
-                                            className={`rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors ${serviceName === suggestion
-                                                ? 'border-primary/50 bg-primary/15 text-primary'
-                                                : 'border-white/10 bg-white/5 text-text-muted hover:border-white/20 hover:text-white'
-                                                }`}
+                                            className={`nf-suggestion-pill ${serviceName === suggestion ? 'nf-suggestion-pill--active' : ''}`}
                                         >
                                             {suggestion}
                                         </button>
@@ -224,53 +216,46 @@ export default function CredentialFormModal({
                             )}
                         </div>
 
-                        {/* URL */}
                         <div>
-                            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-text-secondary">
-                                URL / Portal do Cliente
-                            </label>
+                            <label className="nf-label">URL / Portal do Cliente</label>
                             <input
                                 type="text"
                                 value={url}
                                 onChange={event => setUrl(event.target.value)}
                                 placeholder="https://portal.exemplo.com.br"
-                                className="w-full rounded-lg border border-white/10 bg-background-dark px-3.5 py-2.5 text-sm text-white outline-none transition-colors placeholder:text-text-muted focus:border-primary/60"
+                                className="nf-input"
                             />
                         </div>
 
-                        {/* Usuário & Senha */}
-                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div className="nf-form-grid-2">
                             <div>
-                                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-text-secondary">
-                                    Usuário / E-mail
-                                </label>
+                                <label className="nf-label">Usuário / E-mail</label>
                                 <input
                                     type="text"
                                     value={username}
                                     onChange={event => setUsername(event.target.value)}
                                     placeholder="usuario@empresa.com.br"
                                     autoComplete="off"
-                                    className="w-full rounded-lg border border-white/10 bg-background-dark px-3.5 py-2.5 text-sm text-white outline-none transition-colors placeholder:text-text-muted focus:border-primary/60"
+                                    className="nf-input"
                                 />
                             </div>
 
                             <div>
-                                <div className="mb-1.5 flex items-center justify-between gap-2">
-                                    <label className="block text-xs font-semibold uppercase tracking-wider text-text-secondary">
-                                        Senha
-                                    </label>
+                                <div className="nf-cred-field__top" style={{ marginBottom: '6px' }}>
+                                    <label className="nf-label" style={{ marginBottom: 0 }}>Senha</label>
                                     {isEditing && initialData?.has_password && !passwordDirty && (
                                         <button
                                             type="button"
                                             disabled={loadingExistingPassword}
                                             onClick={handleLoadCurrentPassword}
-                                            className="text-[11px] font-medium text-primary hover:underline disabled:opacity-50"
+                                            className="nf-notif-panel__action-btn"
+                                            style={{ color: 'var(--text-primary)', textDecoration: 'underline' }}
                                         >
                                             {loadingExistingPassword ? 'Carregando...' : 'Ver/editar atual'}
                                         </button>
                                     )}
                                 </div>
-                                <div className="relative">
+                                <div className="nf-password-input-wrap">
                                     <input
                                         type={showPassword ? 'text' : 'password'}
                                         value={password}
@@ -284,15 +269,15 @@ export default function CredentialFormModal({
                                                 : '••••••••'
                                         }
                                         autoComplete="new-password"
-                                        className="w-full rounded-lg border border-white/10 bg-background-dark py-2.5 pl-3.5 pr-10 text-sm text-white outline-none transition-colors placeholder:text-text-muted focus:border-primary/60"
+                                        className="nf-input"
                                     />
                                     <button
                                         type="button"
                                         onClick={() => setShowPassword(prev => !prev)}
-                                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-muted transition-colors hover:text-white"
+                                        className="nf-password-input-wrap__toggle"
                                         title={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
                                     >
-                                        <span className="material-symbols-outlined text-[18px]">
+                                        <span className="nf-icon nf-icon--md">
                                             {showPassword ? 'visibility_off' : 'visibility'}
                                         </span>
                                     </button>
@@ -300,34 +285,31 @@ export default function CredentialFormModal({
                             </div>
                         </div>
 
-                        {/* Observações */}
                         <div>
-                            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-text-secondary">
-                                Observações
-                            </label>
+                            <label className="nf-label">Observações</label>
                             <textarea
                                 rows={3}
                                 value={notes}
                                 onChange={event => setNotes(event.target.value)}
                                 placeholder="Ex.: Autenticação em 2 fatores no celular do financeiro, e-mail de recuperação, instruções..."
-                                className="w-full resize-none rounded-lg border border-white/10 bg-background-dark px-3.5 py-2.5 text-sm text-white outline-none transition-colors placeholder:text-text-muted focus:border-primary/60"
+                                className="nf-textarea"
                             />
                         </div>
                     </div>
 
-                    <div className="mt-6 flex items-center justify-end gap-2.5 border-t border-white/10 pt-4">
+                    <div className="nf-modal__footer">
                         <button
                             type="button"
                             disabled={saving}
                             onClick={onClose}
-                            className="rounded-lg border border-white/10 px-4 py-2 text-sm font-medium text-text-secondary transition-colors hover:bg-white/5 hover:text-white"
+                            className="nf-btn nf-btn--secondary"
                         >
                             Cancelar
                         </button>
                         <button
                             type="submit"
                             disabled={saving}
-                            className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2 text-sm font-bold text-black transition-opacity hover:opacity-90 disabled:opacity-50"
+                            className="nf-btn nf-btn--primary"
                         >
                             {saving ? 'Salvando...' : isEditing ? 'Salvar alterações' : 'Cadastrar credencial'}
                         </button>

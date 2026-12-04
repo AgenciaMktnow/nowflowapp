@@ -12,7 +12,6 @@ export default function DateRangePicker({ startDate, endDate, onChange }: DateRa
     const [tempEnd, setTempEnd] = useState<string>(endDate.toISOString().split('T')[0]);
     const containerRef = useRef<HTMLDivElement>(null);
 
-    // Close on click outside
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
             if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
@@ -23,15 +22,16 @@ export default function DateRangePicker({ startDate, endDate, onChange }: DateRa
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, []);
 
-    // Sync props to temp state
-    useEffect(() => {
-        setTempStart(startDate.toISOString().split('T')[0]);
-        setTempEnd(endDate.toISOString().split('T')[0]);
-    }, [startDate, endDate]);
+    const handleOpenToggle = () => {
+        if (!isOpen) {
+            setTempStart(startDate.toISOString().split('T')[0]);
+            setTempEnd(endDate.toISOString().split('T')[0]);
+        }
+        setIsOpen(prev => !prev);
+    };
 
     const handleApply = () => {
         if (tempStart && tempEnd) {
-            // Create dates at noon to avoid timezone rolling
             const start = new Date(tempStart + 'T12:00:00');
             const end = new Date(tempEnd + 'T12:00:00');
             onChange(start, end);
@@ -39,32 +39,42 @@ export default function DateRangePicker({ startDate, endDate, onChange }: DateRa
         }
     };
 
-    const formatDateBR = (date: Date) => {
-        return date.toLocaleDateString('pt-BR');
-    };
+    const formatDateBR = (date: Date) => date.toLocaleDateString('pt-BR');
 
     return (
-        <div className="relative w-full" ref={containerRef}>
-            {/* Trigger matches ModernDropdown style */}
+        <div className="nf-select-wrap" ref={containerRef}>
             <button
                 type="button"
-                onClick={() => setIsOpen(!isOpen)}
-                className="w-full flex items-center justify-between bg-surface-dark border border-gray-700 hover:border-gray-600 text-white rounded-xl px-4 py-3 transition-colors text-sm font-medium h-[46px]"
+                onClick={handleOpenToggle}
+                className={`nf-select-trigger ${isOpen ? 'nf-select-trigger--open' : ''}`}
+                style={{ height: '44px' }}
             >
-                <div className="flex items-center gap-2 text-gray-300">
-                    <span className="material-symbols-outlined text-gray-400">calendar_month</span>
-                    <span>{formatDateBR(startDate)} - {formatDateBR(endDate)}</span>
+                <div className="nf-select-trigger__content">
+                    <span className="nf-icon nf-icon--lg" style={{ color: 'var(--text-secondary)' }}>
+                        calendar_month
+                    </span>
+                    <span className="nf-select-trigger__text">
+                        {formatDateBR(startDate)} - {formatDateBR(endDate)}
+                    </span>
                 </div>
-                <span className="material-symbols-outlined text-gray-500">expand_more</span>
+                <span
+                    className="nf-icon nf-icon--lg"
+                    style={{
+                        color: 'var(--text-secondary)',
+                        transform: isOpen ? 'rotate(180deg)' : 'none',
+                        transition: 'transform 180ms ease',
+                    }}
+                >
+                    expand_more
+                </span>
             </button>
 
-            {/* Popover */}
             {isOpen && (
-                <div className="absolute top-full mt-2 left-0 w-[320px] bg-surface-dark border border-gray-700 rounded-xl shadow-2xl p-4 z-50 animate-in fade-in zoom-in-95">
-                    <div className="flex flex-col gap-4">
-                        {/* Presets */}
-                        <div className="grid grid-cols-3 gap-2 border-b border-gray-700 pb-3">
+                <div className="nf-popover nf-daterange__popover" style={{ left: 0, right: 'auto', width: '320px' }}>
+                    <div className="nf-daterange__grid">
+                        <div className="nf-daterange__presets" style={{ borderBottom: '1px solid var(--border-subtle)', paddingBottom: '12px', marginBottom: 0 }}>
                             <button
+                                type="button"
                                 onClick={() => {
                                     const end = new Date();
                                     const start = new Date();
@@ -72,11 +82,13 @@ export default function DateRangePicker({ startDate, endDate, onChange }: DateRa
                                     onChange(start, end);
                                     setIsOpen(false);
                                 }}
-                                className="px-2 py-1.5 text-xs font-medium bg-gray-800 text-gray-300 rounded hover:bg-gray-700 hover:text-white transition-colors"
+                                className="nf-btn nf-btn--sm nf-btn--secondary"
+                                style={{ flex: 1 }}
                             >
                                 7 Dias
                             </button>
                             <button
+                                type="button"
                                 onClick={() => {
                                     const end = new Date();
                                     const start = new Date();
@@ -84,11 +96,13 @@ export default function DateRangePicker({ startDate, endDate, onChange }: DateRa
                                     onChange(start, end);
                                     setIsOpen(false);
                                 }}
-                                className="px-2 py-1.5 text-xs font-medium bg-gray-800 text-gray-300 rounded hover:bg-gray-700 hover:text-white transition-colors"
+                                className="nf-btn nf-btn--sm nf-btn--secondary"
+                                style={{ flex: 1 }}
                             >
                                 15 Dias
                             </button>
                             <button
+                                type="button"
                                 onClick={() => {
                                     const now = new Date();
                                     const start = new Date(now.getFullYear(), now.getMonth(), 1);
@@ -96,43 +110,50 @@ export default function DateRangePicker({ startDate, endDate, onChange }: DateRa
                                     onChange(start, end);
                                     setIsOpen(false);
                                 }}
-                                className="px-2 py-1.5 text-xs font-medium bg-gray-800 text-gray-300 rounded hover:bg-gray-700 hover:text-white transition-colors"
+                                className="nf-btn nf-btn--sm nf-btn--secondary"
+                                style={{ flex: 1 }}
                             >
                                 Mês Atual
                             </button>
                         </div>
 
-                        <div className="grid grid-cols-2 gap-4">
-                            <div className="flex flex-col gap-1">
-                                <label className="text-xs text-gray-400 font-bold uppercase">De</label>
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                            <div>
+                                <label className="nf-label">De</label>
                                 <input
                                     type="date"
                                     value={tempStart}
                                     onChange={(e) => setTempStart(e.target.value)}
-                                    className="bg-background-dark border border-gray-700 rounded-lg p-2 text-white text-sm focus:border-primary outline-none"
+                                    className="nf-input"
+                                    style={{ padding: '8px 10px', fontSize: '13px' }}
                                 />
                             </div>
-                            <div className="flex flex-col gap-1">
-                                <label className="text-xs text-gray-400 font-bold uppercase">Até</label>
+                            <div>
+                                <label className="nf-label">Até</label>
                                 <input
                                     type="date"
                                     value={tempEnd}
                                     onChange={(e) => setTempEnd(e.target.value)}
-                                    className="bg-background-dark border border-gray-700 rounded-lg p-2 text-white text-sm focus:border-primary outline-none"
+                                    className="nf-input"
+                                    style={{ padding: '8px 10px', fontSize: '13px' }}
                                 />
                             </div>
                         </div>
 
-                        <div className="flex gap-2 pt-2 border-t border-gray-700">
+                        <div style={{ display: 'flex', gap: '8px', paddingTop: '10px', borderTop: '1px solid var(--border-subtle)' }}>
                             <button
+                                type="button"
                                 onClick={() => setIsOpen(false)}
-                                className="flex-1 py-2 text-xs font-bold text-gray-400 hover:text-white transition-colors"
+                                className="nf-btn nf-btn--sm nf-btn--ghost"
+                                style={{ flex: 1 }}
                             >
                                 Cancelar
                             </button>
                             <button
+                                type="button"
                                 onClick={handleApply}
-                                className="flex-1 py-2 bg-primary text-[#112217] rounded-lg text-xs font-bold hover:bg-[#0fd650] transition-colors"
+                                className="nf-btn nf-btn--sm nf-btn--primary"
+                                style={{ flex: 1 }}
                             >
                                 Aplicar
                             </button>

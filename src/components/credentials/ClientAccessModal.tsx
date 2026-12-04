@@ -124,20 +124,18 @@ export default function ClientAccessModal({
 
     return (
         <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+            className="nf-modal-backdrop"
             onClick={() => !saving && onClose()}
         >
             <div
-                className="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-white/10 bg-surface-dark shadow-2xl"
+                className="nf-modal"
+                style={{ maxWidth: '520px' }}
                 onClick={event => event.stopPropagation()}
             >
-                {/* Header */}
-                <div className="flex items-start justify-between gap-3 border-b border-white/10 px-6 py-4">
-                    <div className="min-w-0">
-                        <h2 className="truncate text-lg font-bold text-white">
-                            Acessos — {clientName}
-                        </h2>
-                        <p className="mt-0.5 text-xs text-text-muted">
+                <div className="nf-modal__header">
+                    <div style={{ minWidth: 0 }}>
+                        <h2 className="nf-modal__title">Acessos — {clientName}</h2>
+                        <p className="nf-modal__subtitle">
                             Marque quais usuários podem visualizar, criar, editar e excluir credenciais deste cliente.
                         </p>
                     </div>
@@ -145,69 +143,58 @@ export default function ClientAccessModal({
                         type="button"
                         disabled={saving}
                         onClick={onClose}
-                        className="flex size-8 shrink-0 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-white/5 hover:text-white"
+                        className="nf-icon-btn"
+                        title="Fechar"
                     >
-                        <span className="material-symbols-outlined text-[20px]">close</span>
+                        <span className="nf-icon nf-icon--lg">close</span>
                     </button>
                 </div>
 
-                {/* Search */}
-                <div className="border-b border-white/5 px-6 py-3">
-                    <div className="relative">
-                        <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-lg text-text-muted">
-                            search
-                        </span>
+                <div style={{ padding: '12px 24px', borderBottom: '1px solid var(--border-subtle)' }}>
+                    <div className="nf-search-field">
+                        <span className="nf-icon nf-icon--md nf-search-field__icon">search</span>
                         <input
                             type="text"
                             value={search}
                             onChange={event => setSearch(event.target.value)}
                             placeholder="Buscar usuário por nome ou e-mail..."
-                            className="w-full rounded-lg border border-white/10 bg-background-dark py-2 pl-10 pr-3 text-sm text-white outline-none transition-colors placeholder:text-text-muted focus:border-primary/60"
+                            className="nf-input nf-search-field__input"
                         />
                     </div>
                 </div>
 
-                {/* Users list */}
-                <div className="flex-1 space-y-4 overflow-y-auto px-6 py-4">
-                    {/* Regular users selectable */}
+                <div className="nf-modal__body" style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
                     <div>
-                        <div className="mb-2 flex items-center justify-between">
-                            <span className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
-                                Usuários da equipe ({selectedIds.size} liberado{selectedIds.size === 1 ? '' : 's'})
-                            </span>
-                        </div>
+                        <span className="nf-label">
+                            Usuários da equipe ({selectedIds.size} liberado{selectedIds.size === 1 ? '' : 's'})
+                        </span>
 
                         {regularUsers.length === 0 ? (
-                            <p className="rounded-lg border border-white/5 bg-background-dark/40 px-4 py-3 text-xs text-text-muted">
+                            <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-secondary)', padding: '12px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-surface-subtle)' }}>
                                 Nenhum usuário encontrado.
                             </p>
                         ) : (
-                            <div className="space-y-1.5">
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                                 {regularUsers.map(user => {
                                     const checked = selectedIds.has(user.id);
                                     return (
                                         <label
                                             key={user.id}
-                                            className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg border p-3 transition-colors ${checked
-                                                ? 'border-primary/40 bg-primary/10'
-                                                : 'border-white/5 bg-background-dark/50 hover:border-white/15'
-                                                }`}
+                                            className={`nf-access-row ${checked ? 'nf-access-row--checked' : ''}`}
                                         >
-                                            <div className="flex min-w-0 items-center gap-3">
+                                            <div className="nf-access-row__left">
                                                 <input
                                                     type="checkbox"
                                                     checked={checked}
                                                     onChange={() => toggleUser(user.id)}
-                                                    className="size-4 accent-primary"
+                                                    style={{ width: '16px', height: '16px', accentColor: 'var(--btn-primary-bg)' }}
                                                 />
-                                                <div className="min-w-0">
-                                                    <p className="truncate text-sm font-medium text-white">
-                                                        {user.full_name || user.email}
-                                                    </p>
-                                                    <p className="truncate text-xs text-text-muted">{user.email}</p>
+                                                <div style={{ minWidth: 0 }}>
+                                                    <p className="nf-access-row__name">{user.full_name || user.email}</p>
+                                                    <p className="nf-access-row__email">{user.email}</p>
                                                 </div>
                                             </div>
-                                            <span className="shrink-0 rounded bg-white/5 px-2 py-0.5 text-[10px] font-semibold uppercase text-text-secondary">
+                                            <span className="nf-badge nf-badge--neutral">
                                                 {formatRoleLabel(user)}
                                             </span>
                                         </label>
@@ -217,30 +204,24 @@ export default function ClientAccessModal({
                         )}
                     </div>
 
-                    {/* Managers (automatic access) */}
                     {managerUsers.length > 0 && (
                         <div>
-                            <span className="mb-2 block text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                            <span className="nf-label">
                                 Acesso automático (Super Admin / Admin / Manager)
                             </span>
-                            <div className="space-y-1.5 opacity-80">
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                                 {managerUsers.map(user => (
-                                    <div
-                                        key={user.id}
-                                        className="flex items-center justify-between gap-3 rounded-lg border border-white/5 bg-background-dark/40 p-3"
-                                    >
-                                        <div className="flex min-w-0 items-center gap-3">
-                                            <span className="material-symbols-outlined text-[18px] text-primary">
+                                    <div key={user.id} className="nf-access-row nf-access-row--readonly">
+                                        <div className="nf-access-row__left">
+                                            <span className="nf-icon nf-icon--md" style={{ color: 'var(--text-primary)' }}>
                                                 verified_user
                                             </span>
-                                            <div className="min-w-0">
-                                                <p className="truncate text-sm font-medium text-white">
-                                                    {user.full_name || user.email}
-                                                </p>
-                                                <p className="truncate text-xs text-text-muted">{user.email}</p>
+                                            <div style={{ minWidth: 0 }}>
+                                                <p className="nf-access-row__name">{user.full_name || user.email}</p>
+                                                <p className="nf-access-row__email">{user.email}</p>
                                             </div>
                                         </div>
-                                        <span className="shrink-0 rounded bg-primary/15 px-2 py-0.5 text-[10px] font-bold uppercase text-primary">
+                                        <span className="nf-badge nf-badge--neutral">
                                             {formatRoleLabel(user)}
                                         </span>
                                     </div>
@@ -250,13 +231,12 @@ export default function ClientAccessModal({
                     )}
                 </div>
 
-                {/* Footer */}
-                <div className="flex items-center justify-end gap-2.5 border-t border-white/10 bg-background-dark/40 px-6 py-4">
+                <div className="nf-modal__footer">
                     <button
                         type="button"
                         disabled={saving}
                         onClick={onClose}
-                        className="rounded-lg border border-white/10 px-4 py-2 text-sm font-medium text-text-secondary transition-colors hover:bg-white/5 hover:text-white"
+                        className="nf-btn nf-btn--secondary"
                     >
                         Cancelar
                     </button>
@@ -264,7 +244,7 @@ export default function ClientAccessModal({
                         type="button"
                         disabled={saving}
                         onClick={handleSave}
-                        className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2 text-sm font-bold text-black transition-opacity hover:opacity-90 disabled:opacity-50"
+                        className="nf-btn nf-btn--primary"
                     >
                         {saving ? 'Salvando...' : 'Salvar acessos'}
                     </button>

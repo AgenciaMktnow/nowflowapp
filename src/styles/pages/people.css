@@ -1,0 +1,431 @@
+/* ==========================================================================
+   NowFlow Pages — Clients, Portfolios, Team Management & Profile
+   ========================================================================== */
+
+/* Client Management (Settings -> Clientes) */
+.nf-cm-grid-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding-bottom: 64px;
+}
+
+@media (min-width: 768px) {
+    .nf-cm-grid-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1024px) {
+    .nf-cm-grid-list {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.nf-cm-client-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 20px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg-surface);
+    cursor: pointer;
+    box-shadow: var(--shadow-xs);
+    transition: border-color var(--transition-fast), background-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.nf-cm-client-card:hover {
+    border-color: var(--border-strong);
+    background-color: var(--bg-surface-hover);
+    box-shadow: var(--shadow-sm);
+}
+
+.nf-cm-client-card__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.nf-cm-initials {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-full);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--bg-surface-subtle);
+    border: 1px solid var(--border-subtle);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.nf-cm-detail-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding-bottom: 96px;
+}
+
+@media (min-width: 1024px) {
+    .nf-cm-detail-grid {
+        grid-template-columns: 1fr 2fr;
+        align-items: start;
+    }
+}
+
+.nf-cm-section {
+    padding: 22px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg-surface);
+    box-shadow: var(--shadow-xs);
+}
+
+.nf-cm-section__title {
+    margin: 0 0 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.nf-cm-board-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.nf-cm-board-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg-surface-subtle);
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.nf-cm-board-pill:hover {
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+    background-color: var(--bg-surface-hover);
+}
+
+.nf-cm-board-pill--selected {
+    background-color: var(--btn-primary-bg);
+    border-color: var(--btn-primary-bg);
+    color: var(--btn-primary-text);
+}
+
+.nf-cm-board-pill--selected:hover {
+    background-color: var(--btn-primary-hover);
+    border-color: var(--btn-primary-hover);
+    color: var(--btn-primary-text);
+}
+
+.nf-cm-service-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg-surface-subtle);
+    cursor: pointer;
+    transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.nf-cm-service-item:hover {
+    border-color: var(--border-strong);
+    background-color: var(--bg-surface-hover);
+}
+
+.nf-cm-service-item--active {
+    background-color: var(--bg-surface);
+    border-color: var(--border-strong);
+}
+
+.nf-cm-checkbox {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: 1.5px solid var(--border-strong);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background-color: var(--bg-surface);
+    color: var(--btn-primary-text);
+    transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.nf-cm-checkbox--checked {
+    background-color: var(--btn-primary-bg);
+    border-color: var(--btn-primary-bg);
+}
+
+.nf-cm-checkbox--partial {
+    background-color: var(--text-secondary);
+    border-color: var(--text-secondary);
+}
+
+.nf-cm-save-bar {
+    position: fixed;
+    right: 28px;
+    bottom: 24px;
+    z-index: var(--z-sticky);
+}
+
+/* Team Management */
+.nf-team-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+}
+
+.nf-stat-card {
+    padding: 18px 20px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg-surface);
+    box-shadow: var(--shadow-xs);
+}
+
+.nf-stat-card__label {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+}
+
+.nf-stat-card__value {
+    margin: 6px 0 0;
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--text-primary);
+}
+
+.nf-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg-surface);
+    box-shadow: var(--shadow-xs);
+}
+
+.nf-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.nf-table th {
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    background-color: var(--bg-surface-subtle);
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.nf-table td {
+    padding: 14px 16px;
+    color: var(--text-primary);
+    border-bottom: 1px solid var(--border-subtle);
+    vertical-align: middle;
+}
+
+.nf-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.nf-table tbody tr:hover {
+    background-color: var(--bg-surface-hover);
+}
+
+/* Profile Page */
+.nf-profile-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+}
+
+@media (min-width: 900px) {
+    .nf-profile-layout {
+        grid-template-columns: 300px 1fr;
+        align-items: start;
+    }
+}
+
+.nf-profile-avatar-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 14px;
+    padding: 28px 20px;
+}
+
+.nf-profile-avatar-trigger {
+    position: relative;
+    cursor: pointer;
+    border-radius: var(--radius-full);
+}
+
+.nf-profile-avatar-overlay {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-full);
+    background-color: var(--bg-backdrop);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity var(--transition-fast);
+}
+
+.nf-profile-avatar-trigger:hover .nf-profile-avatar-overlay {
+    opacity: 1;
+}
+
+/* Team Management layout */
+.nf-team-layout {
+    flex: 1;
+    display: flex;
+    gap: 20px;
+    overflow: hidden;
+    min-height: 480px;
+}
+
+.nf-team-table-card {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg-surface);
+    box-shadow: var(--shadow-xs);
+}
+
+.nf-team-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border-subtle);
+    background-color: var(--bg-surface-subtle);
+}
+
+.nf-team-table-footer {
+    padding: 12px 20px;
+    border-top: 1px solid var(--border-subtle);
+    background-color: var(--bg-surface-subtle);
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.nf-team-edit-panel {
+    display: none;
+    width: 400px;
+    flex-shrink: 0;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg-surface);
+    box-shadow: var(--shadow-md);
+}
+
+@media (min-width: 768px) {
+    .nf-team-edit-panel {
+        display: flex;
+    }
+}
+
+.nf-role-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg-surface);
+    cursor: pointer;
+    transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.nf-role-option:hover {
+    border-color: var(--border-strong);
+    background-color: var(--bg-surface-hover);
+}
+
+.nf-role-option--selected {
+    border-color: var(--border-strong);
+    background-color: var(--bg-surface-subtle);
+}
+
+.nf-role-option__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-surface-hover);
+    color: var(--text-primary);
+}
+
+/* Toggle switch */
+.nf-toggle {
+    position: relative;
+    width: 44px;
+    height: 24px;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg-surface-active);
+    transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.nf-toggle--on {
+    background-color: var(--btn-primary-bg);
+    border-color: var(--btn-primary-bg);
+}
+
+.nf-toggle__thumb {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 18px;
+    height: 18px;
+    border-radius: var(--radius-full);
+    background-color: var(--bg-surface);
+    box-shadow: var(--shadow-xs);
+    transition: transform var(--transition-fast), background-color var(--transition-fast);
+}
+
+.nf-toggle--on .nf-toggle__thumb {
+    transform: translateX(20px);
+    background-color: var(--btn-primary-text);
+}

@@ -349,7 +349,7 @@ export default function SearchBar() {
                     parts.push(text.substring(lastIndex, start));
                 }
                 parts.push(
-                    <span key={i} className="font-bold text-primary">
+                    <span key={i} style={{ fontWeight: 700, textDecoration: 'underline' }}>
                         {text.substring(start, end + 1)}
                     </span>
                 );
@@ -367,7 +367,11 @@ export default function SearchBar() {
         const regex = new RegExp(`(${searchTerm})`, 'gi');
         const parts = text.split(regex);
         return parts.map((part, index) =>
-            regex.test(part) ? <span key={index} className="font-bold text-primary">{part}</span> : part
+            regex.test(part) ? (
+                <span key={index} style={{ fontWeight: 700, textDecoration: 'underline' }}>
+                    {part}
+                </span>
+            ) : part
         );
     };
 
@@ -430,15 +434,13 @@ export default function SearchBar() {
     const fuzzyMatches = groupedResults.tasks.filter(t => !exactMatches.includes(t));
 
     return (
-        <div className="relative hidden md:block w-full max-w-[500px]" ref={searchRef}>
-            {/* Search Input Container - Design System Token Match */}
-            <div className={`flex h-11 items-center bg-surface-highlight rounded-full px-4 transition-all ${isOpen || value.trim() ? 'border border-primary shadow-[0_0_15px_rgba(19,236,91,0.2)]' : 'border border-transparent hover:border-input-border'
-                }`}>
-                <span className={`material-symbols-outlined transition-colors text-[20px] ${isOpen || value.trim() ? 'text-primary' : 'text-text-secondary'}`}>search</span>
+        <div className="nf-searchbar" ref={searchRef}>
+            <div className="nf-searchbar__box">
+                <span className="nf-icon nf-icon--lg nf-searchbar__icon">search</span>
                 <input
                     ref={inputRef}
                     type="text"
-                    className="w-full bg-transparent border-none text-white placeholder-text-muted focus:ring-0 ml-3 text-sm h-full focus:outline-none font-medium truncate"
+                    className="nf-searchbar__input"
                     placeholder="Buscar tarefas, projetos..."
                     value={value}
                     onChange={(e) => setValue(e.target.value)}
@@ -446,137 +448,132 @@ export default function SearchBar() {
                     onKeyDown={handleKeyDown}
                 />
 
-                {/* Clear Button (X) or Shortcut Badge */}
-                <div className="flex items-center gap-2 shrink-0 pl-2">
-                    {value !== '' ? (
-                        <button
-                            onClick={() => {
-                                setValue('');
-                                inputRef.current?.focus();
-                            }}
-                            className="p-1 hover:bg-white/10 rounded-full transition-colors flex items-center justify-center"
-                        >
-                            <span className="material-symbols-outlined text-text-secondary hover:text-white text-[18px]">close</span>
-                        </button>
-                    ) : !loading && (
-                        <kbd className="hidden sm:inline-flex items-center justify-center bg-background-dark border border-white/5 rounded-[4px] px-2 h-6 text-[10px] font-mono text-primary font-bold select-none">
-                            {shortcutHint}
-                        </kbd>
-                    )}
-
-                    {loading && (
-                        <div className="animate-spin h-4 w-4 border-2 border-primary border-t-transparent rounded-full font-bold"></div>
-                    )}
-                </div>
+                {value !== '' ? (
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setValue('');
+                            inputRef.current?.focus();
+                        }}
+                        className="nf-search-field__clear"
+                        title="Limpar busca"
+                    >
+                        <span className="nf-icon nf-icon--sm">close</span>
+                    </button>
+                ) : loading ? (
+                    <span
+                        className="nf-icon nf-icon--md nf-spin"
+                        style={{ position: 'absolute', right: '12px', color: 'var(--text-secondary)' }}
+                    >
+                        progress_activity
+                    </span>
+                ) : (
+                    <kbd className="nf-searchbar__shortcut">{shortcutHint}</kbd>
+                )}
             </div>
 
-            {/* Dropdown - Solid Background, No Transparency */}
             {isOpen && (
-                <div className="absolute top-full left-0 mt-3 w-full bg-[#1a2c26] border border-primary/30 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.5)] z-[999] max-h-[500px] overflow-y-auto custom-scrollbar animate-scale-in">
-
-                    {/* 1. Tasks Section (Priority) */}
+                <div className="nf-popover nf-searchbar__dropdown">
+                    {/* 1. Tasks Section */}
                     {groupedResults.tasks.length > 0 && (
-                        <div className="p-3">
-
-                            {/* EXACT RESULTS BLOCK */}
+                        <div style={{ padding: '6px 0' }}>
                             {exactMatches.length > 0 && (
-                                <div className="mb-2">
-                                    <div className="flex items-center gap-2 px-3 py-2 mb-1">
-                                        <span className="material-symbols-outlined text-primary text-[20px]">task_alt</span>
-                                        <p className="text-xs font-bold text-gray-300 uppercase tracking-widest">
-                                            Tarefas Encontradas ({exactMatches.length})
-                                        </p>
+                                <div>
+                                    <div className="nf-searchbar__section-title">
+                                        Tarefas Encontradas ({exactMatches.length})
                                     </div>
                                     {exactMatches.map((result) => {
-                                        // Find original index in strict-sorted groupedResults.tasks
                                         const originalIndex = groupedResults.tasks.indexOf(result);
                                         const isSelected = selectedIndex === getGlobalIndex('task', originalIndex);
                                         return (
                                             <button
                                                 key={result.id}
+                                                type="button"
                                                 onClick={result.action}
-                                                className={`w-full text-left px-4 py-3.5 text-sm rounded-xl transition-all group mb-1 ${isSelected ? 'bg-primary/20 ring-1 ring-primary/40 shadow-[0_0_15px_rgba(34,197,94,0.1)]' : 'hover:bg-white/5'
-                                                    }`}
+                                                className={`nf-searchbar__result ${isSelected ? 'nf-searchbar__result--selected' : ''}`}
                                             >
-                                                <div className="grid grid-cols-[50px_1fr_auto] items-center gap-4">
-                                                    {/* ID # - Pure White contrast */}
-                                                    <span className="font-mono font-bold text-white shrink-0 text-center">#{result.taskNumber}</span>
-
-                                                    {/* Título - Pure White for maximum readability */}
-                                                    <div className="min-w-0 flex flex-col gap-0.5">
-                                                        <span className="font-bold text-white truncate text-[14px]">
+                                                <div className="nf-searchbar__result-main">
+                                                    <span
+                                                        style={{
+                                                            fontFamily: 'var(--font-mono)',
+                                                            fontSize: '12px',
+                                                            fontWeight: 700,
+                                                            color: 'var(--text-secondary)',
+                                                            minWidth: '42px',
+                                                        }}
+                                                    >
+                                                        #{result.taskNumber}
+                                                    </span>
+                                                    <div style={{ minWidth: 0, flex: 1 }}>
+                                                        <div className="nf-searchbar__result-title">
                                                             {highlightSearchTerm(result.title, value, result.matchIndices)}
-                                                        </span>
+                                                        </div>
                                                         {result.projectName && (
-                                                            <span className="text-[11px] text-gray-400 font-medium">
+                                                            <div className="nf-searchbar__result-sub">
                                                                 [{result.projectName}]
-                                                            </span>
+                                                            </div>
                                                         )}
                                                     </div>
-
-                                                    {/* CLIENTE - High contrast text */}
-                                                    {result.clientName && (
-                                                        <div className="shrink-0 flex items-center">
-                                                            <span className="px-2.5 py-1 bg-black/20 text-gray-300 text-[10px] rounded-md font-bold uppercase border border-white/10 group-hover:border-primary/50 group-hover:text-primary transition-colors">
-                                                                {result.clientName}
-                                                            </span>
-                                                        </div>
-                                                    )}
                                                 </div>
+
+                                                {result.clientName && (
+                                                    <span className="nf-badge nf-badge--neutral">
+                                                        {result.clientName}
+                                                    </span>
+                                                )}
                                             </button>
                                         );
                                     })}
                                 </div>
                             )}
 
-                            {/* FUZZY SUGGESTIONS BLOCK */}
                             {fuzzyMatches.length > 0 && (
-                                <div className="mt-2 pt-2 border-t border-white/5">
-                                    <div className="flex items-center gap-2 px-3 py-2 mb-1">
-                                        <span className="material-symbols-outlined text-amber-400 text-[20px]">lightbulb</span>
-                                        <p className="text-xs font-bold text-amber-200/80 uppercase tracking-widest leading-relaxed">
-                                            {exactMatches.length === 0
-                                                ? `Não encontramos "${value.toUpperCase()}", mas veja estas sugestões:`
-                                                : "Outras Sugestões Relacionadas:"
-                                            }
-                                        </p>
+                                <div style={{ borderTop: '1px solid var(--border-subtle)', marginTop: '6px', paddingTop: '6px' }}>
+                                    <div className="nf-searchbar__section-title">
+                                        {exactMatches.length === 0
+                                            ? `Sugestões para "${value.toUpperCase()}"`
+                                            : 'Outras Sugestões Relacionadas'}
                                     </div>
                                     {fuzzyMatches.map((result) => {
-                                        // Find original index in strict-sorted groupedResults.tasks
                                         const originalIndex = groupedResults.tasks.indexOf(result);
                                         const isSelected = selectedIndex === getGlobalIndex('task', originalIndex);
                                         return (
                                             <button
                                                 key={result.id}
+                                                type="button"
                                                 onClick={result.action}
-                                                className={`w-full text-left px-4 py-3.5 text-sm rounded-xl transition-all group mb-1 opacity-80 hover:opacity-100 ${isSelected ? 'bg-primary/20 ring-1 ring-primary/40 shadow-[0_0_15px_rgba(34,197,94,0.1)] opacity-100' : 'hover:bg-white/5'
-                                                    }`}
+                                                className={`nf-searchbar__result ${isSelected ? 'nf-searchbar__result--selected' : ''}`}
+                                                style={{ opacity: isSelected ? 1 : 0.85 }}
                                             >
-                                                <div className="grid grid-cols-[50px_1fr_auto] items-center gap-4">
-                                                    {/* ID # - Pure White contrast */}
-                                                    <span className="font-mono font-bold text-gray-500 shrink-0 text-center group-hover:text-white transition-colors">#{result.taskNumber}</span>
-
-                                                    {/* Título - Pure White for maximum readability */}
-                                                    <div className="min-w-0 flex flex-col gap-0.5">
-                                                        <span className="font-bold text-gray-300 truncate text-[14px] group-hover:text-white transition-colors">
+                                                <div className="nf-searchbar__result-main">
+                                                    <span
+                                                        style={{
+                                                            fontFamily: 'var(--font-mono)',
+                                                            fontSize: '12px',
+                                                            fontWeight: 600,
+                                                            color: 'var(--text-muted)',
+                                                            minWidth: '42px',
+                                                        }}
+                                                    >
+                                                        #{result.taskNumber}
+                                                    </span>
+                                                    <div style={{ minWidth: 0, flex: 1 }}>
+                                                        <div className="nf-searchbar__result-title">
                                                             {highlightSearchTerm(result.title, value, result.matchIndices)}
-                                                        </span>
+                                                        </div>
                                                         {result.projectName && (
-                                                            <span className="text-[11px] text-gray-500 font-medium group-hover:text-gray-400 transition-colors">
+                                                            <div className="nf-searchbar__result-sub">
                                                                 [{result.projectName}]
-                                                            </span>
+                                                            </div>
                                                         )}
                                                     </div>
-
-                                                    {/* CLIENTE - High contrast text */}
-                                                    {result.clientName && (
-                                                        <div className="shrink-0 flex items-center">
-                                                            <span className="px-2.5 py-1 bg-black/20 text-gray-400 text-[10px] rounded-md font-bold uppercase border border-white/5 group-hover:border-primary/50 group-hover:text-primary transition-colors">
-                                                                {result.clientName}
-                                                            </span>
-                                                        </div>
-                                                    )}
                                                 </div>
+
+                                                {result.clientName && (
+                                                    <span className="nf-badge nf-badge--neutral">
+                                                        {result.clientName}
+                                                    </span>
+                                                )}
                                             </button>
                                         );
                                     })}
@@ -585,30 +582,31 @@ export default function SearchBar() {
                         </div>
                     )}
 
-                    {/* 2. Suggestions Section (Zero-State) */}
+                    {/* 2. Suggestions Section */}
                     {groupedResults.suggestions.length > 0 && groupedResults.tasks.length === 0 && (
-                        <div className="p-3">
-                            <div className="flex items-center gap-2 px-3 py-2 mb-1">
-                                <span className="material-symbols-outlined text-yellow-500 text-[20px]">lightbulb</span>
-                                <p className="text-xs font-bold text-gray-300 uppercase tracking-widest">Sugestões</p>
-                            </div>
+                        <div style={{ padding: '6px 0' }}>
+                            <div className="nf-searchbar__section-title">Sugestões</div>
                             {groupedResults.suggestions.map((result, index) => {
                                 const isSelected = selectedIndex === getGlobalIndex('suggestion', index);
                                 return (
                                     <button
                                         key={result.id}
+                                        type="button"
                                         onClick={result.action}
-                                        className={`w-full text-left px-4 py-3 text-sm rounded-xl transition-all flex items-center gap-3 group mb-1 ${isSelected ? 'bg-primary/20 ring-1 ring-primary/40' : 'hover:bg-white/5'
-                                            }`}
+                                        className={`nf-searchbar__result ${isSelected ? 'nf-searchbar__result--selected' : ''}`}
                                     >
-                                        <span className="material-symbols-outlined text-gray-400 group-hover:text-primary transition-colors text-[20px]">
-                                            {result.icon}
-                                        </span>
-                                        <div className="flex-1 min-w-0">
-                                            <span className="font-bold text-white block truncate">{result.title}</span>
-                                            {result.taskNumber && (
-                                                <span className="text-[11px] text-gray-400 mt-0.5 block">Tarefa #{result.taskNumber} • {result.clientName}</span>
-                                            )}
+                                        <div className="nf-searchbar__result-main">
+                                            <span className="nf-icon nf-icon--md" style={{ color: 'var(--text-secondary)' }}>
+                                                {result.icon}
+                                            </span>
+                                            <div style={{ minWidth: 0, flex: 1 }}>
+                                                <div className="nf-searchbar__result-title">{result.title}</div>
+                                                {result.taskNumber && (
+                                                    <div className="nf-searchbar__result-sub">
+                                                        Tarefa #{result.taskNumber} • {result.clientName}
+                                                    </div>
+                                                )}
+                                            </div>
                                         </div>
                                     </button>
                                 );
@@ -618,22 +616,31 @@ export default function SearchBar() {
 
                     {/* 3. Quick Actions */}
                     {groupedResults.actions.length > 0 && (
-                        <div className={`p-3 ${groupedResults.tasks.length > 0 || (groupedResults.suggestions.length > 0 && groupedResults.tasks.length === 0) ? 'border-t border-white/5 mt-1' : ''}`}>
-                            <div className="flex items-center gap-2 px-3 py-2 mb-1">
-                                <span className="material-symbols-outlined text-primary text-[20px]">bolt</span>
-                                <p className="text-xs font-bold text-gray-300 uppercase tracking-widest">Ações Rápidas</p>
-                            </div>
+                        <div
+                            style={{
+                                padding: '6px 0',
+                                borderTop:
+                                    groupedResults.tasks.length > 0 || groupedResults.suggestions.length > 0
+                                        ? '1px solid var(--border-subtle)'
+                                        : 'none',
+                            }}
+                        >
+                            <div className="nf-searchbar__section-title">Ações Rápidas</div>
                             {groupedResults.actions.map((result, index) => {
                                 const isSelected = selectedIndex === getGlobalIndex('action', index);
                                 return (
                                     <button
                                         key={result.id}
+                                        type="button"
                                         onClick={result.action}
-                                        className={`w-full text-left px-4 py-3 text-sm rounded-xl transition-all flex items-center gap-3 group mb-1 ${isSelected ? 'bg-primary/20 ring-1 ring-primary/40' : 'hover:bg-white/5'
-                                            }`}
+                                        className={`nf-searchbar__result ${isSelected ? 'nf-searchbar__result--selected' : ''}`}
                                     >
-                                        <span className="material-symbols-outlined text-primary text-[20px]">{result.icon}</span>
-                                        <span className="font-bold text-white">{result.title}</span>
+                                        <div className="nf-searchbar__result-main">
+                                            <span className="nf-icon nf-icon--md" style={{ color: 'var(--text-primary)' }}>
+                                                {result.icon}
+                                            </span>
+                                            <span className="nf-searchbar__result-title">{result.title}</span>
+                                        </div>
                                     </button>
                                 );
                             })}
@@ -642,12 +649,16 @@ export default function SearchBar() {
 
                     {/* Empty State */}
                     {results.length === 0 && !loading && (
-                        <div className="p-12 text-center">
-                            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-white/5 mb-4">
-                                <span className="material-symbols-outlined text-4xl text-gray-500">search_off</span>
-                            </div>
-                            <p className="text-lg font-bold text-white mb-1">Nenhuma tarefa encontrada</p>
-                            <p className="text-sm text-gray-400 leading-relaxed">Não encontramos nada para seu termo.<br />Tente um número de ID ou palavra-chave.</p>
+                        <div className="nf-empty-state" style={{ padding: '32px 20px' }}>
+                            <span className="nf-icon nf-icon--xl" style={{ opacity: 0.45 }}>
+                                search_off
+                            </span>
+                            <p style={{ margin: 0, fontWeight: 700, color: 'var(--text-primary)' }}>
+                                Nenhuma tarefa encontrada
+                            </p>
+                            <p style={{ margin: 0, fontSize: '12px' }}>
+                                Tente um número de ID ou outra palavra-chave.
+                            </p>
                         </div>
                     )}
                 </div>

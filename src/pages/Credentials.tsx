@@ -71,7 +71,6 @@ export default function Credentials() {
         id: null,
     });
 
-    // Modals (Create New Credential & Manage Access)
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [isAccessModalOpen, setIsAccessModalOpen] = useState(false);
 
@@ -136,10 +135,7 @@ export default function Credentials() {
         const result = await fetchAllData(organizationId, canManageAccess);
         if (result.error) {
             const msg = result.error.message || '';
-            if (
-                msg.includes('does not exist') ||
-                msg.includes('Could not find the table')
-            ) {
+            if (msg.includes('does not exist') || msg.includes('Could not find the table')) {
                 setMigrationMissing(true);
             } else {
                 console.error('Error loading credentials data:', result.error);
@@ -164,10 +160,7 @@ export default function Credentials() {
             if (cancelled) return;
             if (result.error) {
                 const msg = result.error.message || '';
-                if (
-                    msg.includes('does not exist') ||
-                    msg.includes('Could not find the table')
-                ) {
+                if (msg.includes('does not exist') || msg.includes('Could not find the table')) {
                     setMigrationMissing(true);
                 } else {
                     console.error('Error loading credentials data:', result.error);
@@ -190,9 +183,7 @@ export default function Credentials() {
         };
     }, [canManageAccess, fetchAllData, organizationId]);
 
-    const clientMap = useMemo(() => {
-        return new Map(clients.map(client => [client.id, client]));
-    }, [clients]);
+    const clientMap = useMemo(() => new Map(clients.map(client => [client.id, client])), [clients]);
 
     const userMap = useMemo(() => {
         const map = new Map<string, { full_name: string | null; email: string }>();
@@ -229,14 +220,12 @@ export default function Credentials() {
         return map;
     }, [credentials]);
 
-    // Clients that have at least 1 credential visible to the current user
     const clientsWithCredentials = useMemo(() => {
         return clients
             .filter(client => (credentialsByClient.get(client.id)?.length || 0) > 0)
             .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
     }, [clients, credentialsByClient]);
 
-    // Clients eligible in the create/edit dropdown
     const eligibleClientsForForm = useMemo(() => {
         return clients.filter(client => {
             const isActiveOrCurrent = client.status === 'ACTIVE' || client.id === clientId;
@@ -246,7 +235,6 @@ export default function Credentials() {
 
     const normalizedQuery = normalizeText(search);
 
-    // Page 1: filtered clients (match by client name OR by any credential inside that client)
     const filteredClientsPage1 = useMemo(() => {
         if (!normalizedQuery) {
             return clientsWithCredentials.map(client => ({
@@ -262,9 +250,7 @@ export default function Credentials() {
                 const clientMatches = clientMatchesQuery(client, normalizedQuery);
                 const matchedCreds = clientCreds.filter(cred => credentialMatchesQuery(cred, normalizedQuery));
 
-                if (!clientMatches && matchedCreds.length === 0) {
-                    return null;
-                }
+                if (!clientMatches && matchedCreds.length === 0) return null;
 
                 return {
                     client,
@@ -275,7 +261,6 @@ export default function Credentials() {
             .filter((item): item is NonNullable<typeof item> => item !== null);
     }, [clientsWithCredentials, credentialsByClient, normalizedQuery]);
 
-    // Page 2: selected client and its credentials
     const selectedClient = clientId ? clientMap.get(clientId) || null : null;
     const hasAccessToSelectedClient = Boolean(selectedClient && myAllowedClientIds.has(selectedClient.id));
 
@@ -289,13 +274,11 @@ export default function Credentials() {
         return selectedClientCredentials.filter(cred => credentialMatchesQuery(cred, normalizedQuery));
     }, [normalizedQuery, selectedClientCredentials]);
 
-    // Active credential displayed in the right-hand panel (null until user selects one, or opened via ?credentialId)
     const activeCredential = useMemo(() => {
         if (!selectedCredentialId) return null;
         return filteredClientCredentials.find(cred => cred.id === selectedCredentialId) || null;
     }, [filteredClientCredentials, selectedCredentialId]);
 
-    // Page 2: cross-client search results (allows searching for another client OR a credential in another client)
     const otherMatchingClients = useMemo(() => {
         if (!selectedClient || !normalizedQuery) return [];
 
@@ -315,7 +298,6 @@ export default function Credentials() {
             .filter((item): item is NonNullable<typeof item> => item !== null);
     }, [clientsWithCredentials, credentialsByClient, normalizedQuery, selectedClient]);
 
-    // Access user IDs for the currently selected client
     const selectedClientAccessUserIds = useMemo(() => {
         if (!selectedClient) return [];
         return accessList
@@ -350,10 +332,7 @@ export default function Credentials() {
             return false;
         }
 
-        const { data, error } = await credentialService.updateCredential({
-            id,
-            payload,
-        });
+        const { data, error } = await credentialService.updateCredential({ id, payload });
         if (error || !data) {
             toast.error(`Erro ao atualizar credencial: ${error?.message || 'erro desconhecido'}`);
             return false;
@@ -406,98 +385,86 @@ export default function Credentials() {
     const canCreateAnyCredential = eligibleClientsForForm.length > 0;
 
     return (
-        <div className="flex min-h-full flex-col bg-background-dark">
+        <div className="nf-page">
             <Header title="Credenciais" />
 
-            <div className="flex-1 overflow-y-auto px-4 py-6 md:px-8">
-                <div className="mx-auto w-full max-w-6xl">
+            <div className="nf-page__scroll">
+                <div className="nf-page__container">
                     {migrationMissing ? (
-                        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-6 text-amber-200">
-                            <div className="flex items-start gap-3">
-                                <span className="material-symbols-outlined mt-0.5 text-amber-400">warning</span>
-                                <div>
-                                    <h2 className="text-base font-bold text-white">
-                                        Migration de Credenciais ainda não aplicada no banco de dados
-                                    </h2>
-                                    <p className="mt-1 text-sm text-amber-100/80">
-                                        Aplique o arquivo <code className="rounded bg-black/30 px-1.5 py-0.5 text-xs">supabase/migrations/20261202131500_create_client_credentials.sql</code> no Supabase para ativar as tabelas <code className="rounded bg-black/30 px-1.5 py-0.5 text-xs">client_credentials</code> e <code className="rounded bg-black/30 px-1.5 py-0.5 text-xs">client_credential_access</code>.
-                                    </p>
-                                    <button
-                                        type="button"
-                                        onClick={loadData}
-                                        className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-xs font-bold text-black transition-opacity hover:opacity-90"
-                                    >
-                                        <span className="material-symbols-outlined leading-none" style={{ fontSize: '16px' }}>refresh</span>
-                                        Tentar novamente
-                                    </button>
-                                </div>
+                        <div className="nf-alert-banner">
+                            <span className="nf-icon nf-icon--xl" style={{ color: 'var(--status-warning)' }}>warning</span>
+                            <div>
+                                <h2 style={{ margin: '0 0 6px', fontSize: '15px', fontWeight: 700 }}>
+                                    Migration de Credenciais ainda não aplicada no banco de dados
+                                </h2>
+                                <p style={{ margin: '0 0 14px', fontSize: '13px', color: 'var(--text-secondary)' }}>
+                                    Aplique o arquivo <code>supabase/migrations/20261202131500_create_client_credentials.sql</code> no Supabase para ativar as tabelas.
+                                </p>
+                                <button type="button" onClick={loadData} className="nf-btn nf-btn--sm nf-btn--primary">
+                                    <span className="nf-icon nf-icon--xs">refresh</span>
+                                    Tentar novamente
+                                </button>
                             </div>
                         </div>
                     ) : clientId ? (
-                        /* =================================================================
-                           PÁGINA 2: 2 COLUNAS — LISTA À ESQUERDA + DETALHES À DIREITA
-                        ================================================================= */
                         !loading && !hasAccessToSelectedClient ? (
-                            <div className="py-20 text-center">
-                                <span className="material-symbols-outlined mb-3 text-5xl text-text-muted opacity-50">
-                                    lock
-                                </span>
-                                <h2 className="text-lg font-bold text-white">Cliente não encontrado ou sem acesso</h2>
-                                <p className="mt-1 text-sm text-text-muted">
+                            <div className="nf-empty-state">
+                                <span className="nf-icon" style={{ fontSize: '42px', opacity: 0.45 }}>lock</span>
+                                <h2 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: 'var(--text-primary)' }}>
+                                    Cliente não encontrado ou sem acesso
+                                </h2>
+                                <p style={{ margin: 0, fontSize: '13px' }}>
                                     Você não tem permissão para visualizar as credenciais deste cliente.
                                 </p>
                                 <button
                                     type="button"
                                     onClick={() => navigate('/credentials')}
-                                    className="mt-5 inline-flex items-center gap-2 rounded-lg border border-white/10 px-4 py-2 text-sm font-medium text-white transition-colors hover:border-primary/40 hover:text-primary"
+                                    className="nf-btn nf-btn--secondary"
+                                    style={{ marginTop: '8px' }}
                                 >
-                                    <span className="material-symbols-outlined leading-none" style={{ fontSize: '18px' }}>arrow_back</span>
+                                    <span className="nf-icon nf-icon--md">arrow_back</span>
                                     Voltar para clientes
                                 </button>
                             </div>
                         ) : selectedClient ? (
                             <>
-                                {/* Page 2 Header */}
-                                <div className="mb-6 flex flex-col gap-4 border-b border-white/5 pb-6 lg:flex-row lg:items-center lg:justify-between">
-                                    <div className="flex min-w-0 items-center gap-3">
+                                {/* Page 2 Toolbar */}
+                                <div className="nf-page__toolbar">
+                                    <div className="nf-page__heading">
                                         <button
                                             type="button"
                                             onClick={() => navigate('/credentials')}
-                                            className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-white/10 text-text-secondary transition-colors hover:border-primary/40 hover:text-primary"
+                                            className="nf-icon-btn nf-icon-btn--square"
                                             title="Voltar para clientes"
                                         >
-                                            <span className="material-symbols-outlined">arrow_back</span>
+                                            <span className="nf-icon nf-icon--lg">arrow_back</span>
                                         </button>
-                                        <div className="min-w-0">
-                                            <h1 className="truncate text-2xl font-bold text-white">
-                                                {selectedClient.name}
-                                            </h1>
-                                            <p className="text-sm text-text-muted">
+                                        <div style={{ minWidth: 0 }}>
+                                            <h1 className="nf-page__title">{selectedClient.name}</h1>
+                                            <p className="nf-page__subtitle">
                                                 {selectedClientCredentials.length}{' '}
                                                 {selectedClientCredentials.length === 1 ? 'credencial cadastrada' : 'credenciais cadastradas'}
                                             </p>
                                         </div>
                                     </div>
 
-                                    <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-                                        <div className="relative w-full sm:w-72">
-                                            <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-lg text-text-muted">
-                                                search
-                                            </span>
+                                    <div className="nf-page__actions">
+                                        <div className="nf-search-field nf-page__search-wrap">
+                                            <span className="nf-icon nf-icon--md nf-search-field__icon">search</span>
                                             <input
                                                 value={search}
                                                 onChange={event => setSearch(event.target.value)}
                                                 placeholder="Buscar credencial ou cliente"
-                                                className="w-full rounded-lg border border-white/10 bg-surface-dark py-2.5 pl-10 pr-8 text-sm text-white outline-none transition-colors placeholder:text-text-muted focus:border-primary/50"
+                                                className="nf-input nf-search-field__input"
                                             />
                                             {search && (
                                                 <button
                                                     type="button"
                                                     onClick={() => setSearch('')}
-                                                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-muted hover:text-white"
+                                                    className="nf-search-field__clear"
                                                     title="Limpar busca"
                                                 >
-                                                    <span className="material-symbols-outlined leading-none" style={{ fontSize: '16px' }}>close</span>
+                                                    <span className="nf-icon nf-icon--xs">close</span>
                                                 </button>
                                             )}
                                         </div>
@@ -506,9 +473,9 @@ export default function Credentials() {
                                             <button
                                                 type="button"
                                                 onClick={() => setIsAccessModalOpen(true)}
-                                                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-white/10 bg-surface-dark px-3.5 py-2.5 text-sm font-medium text-white transition-colors hover:border-primary/40 hover:text-primary"
+                                                className="nf-btn nf-btn--secondary"
                                             >
-                                                <span className="material-symbols-outlined leading-none" style={{ fontSize: '18px' }}>manage_accounts</span>
+                                                <span className="nf-icon nf-icon--md">manage_accounts</span>
                                                 Acessos ({selectedClientAccessUserIds.length})
                                             </button>
                                         )}
@@ -516,25 +483,21 @@ export default function Credentials() {
                                         <button
                                             type="button"
                                             onClick={() => setIsFormOpen(true)}
-                                            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2.5 text-sm font-bold text-black transition-opacity hover:opacity-90"
+                                            className="nf-btn nf-btn--primary"
                                         >
-                                            <span className="material-symbols-outlined leading-none" style={{ fontSize: '18px' }}>add</span>
+                                            <span className="nf-icon nf-icon--md">add</span>
                                             Nova Credencial
                                         </button>
                                     </div>
                                 </div>
 
-                                {/* Animated Split View: 2-column grid by default -> 1-column left list + right detail panel on select */}
+                                {/* Animated Split View */}
                                 {filteredClientCredentials.length > 0 ? (
-                                    <div className="flex flex-col items-start gap-6 lg:flex-row">
-                                        {/* Left Column (full-width 2-col grid when closed; 40% 1-col vertical list when open) */}
+                                    <div className="nf-cred-split">
                                         <motion.div
                                             layout
                                             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                                            className={`w-full ${activeCredential
-                                                ? 'grid grid-cols-1 gap-2.5 lg:w-[40%] lg:shrink-0'
-                                                : 'grid grid-cols-1 gap-3 md:grid-cols-2'
-                                                }`}
+                                            className={`nf-cred-list ${activeCredential ? 'nf-cred-list--narrow' : 'nf-cred-list--two-col'}`}
                                         >
                                             {filteredClientCredentials.map(credential => {
                                                 const domain = extractDomain(credential.url);
@@ -547,58 +510,27 @@ export default function Credentials() {
                                                         transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
                                                         type="button"
                                                         onClick={() => handleSelectCredential(credential.id)}
-                                                        className={`group relative flex w-full items-center justify-between gap-3 rounded-xl border p-4 text-left transition-colors ${isSelected
-                                                            ? 'border-primary/60 bg-surface-highlight shadow-[0_0_20px_rgba(33,197,94,0.08)]'
-                                                            : 'border-white/5 bg-surface-dark hover:border-primary/30 hover:bg-surface-highlight/70'
-                                                            }`}
+                                                        className={`nf-cred-card ${isSelected ? 'nf-cred-card--selected' : ''}`}
                                                     >
-                                                        {isSelected && (
-                                                            <span className="absolute bottom-2.5 left-0 top-2.5 w-1 rounded-r-full bg-primary" />
-                                                        )}
+                                                        {isSelected && <span className="nf-cred-card__indicator" />}
 
-                                                        <div className="flex min-w-0 items-center gap-3">
-                                                            <span
-                                                                className={`flex size-10 shrink-0 items-center justify-center rounded-lg transition-colors ${isSelected
-                                                                    ? 'bg-primary text-black'
-                                                                    : 'bg-primary/15 text-primary'
-                                                                    }`}
-                                                            >
-                                                                <span className="material-symbols-outlined leading-none" style={{ fontSize: '20px' }}>
-                                                                    vpn_key
-                                                                </span>
+                                                        <div className="nf-cred-card__left">
+                                                            <span className="nf-cred-card__icon">
+                                                                <span className="nf-icon nf-icon--lg">vpn_key</span>
                                                             </span>
-                                                            <div className="min-w-0">
-                                                                <h2 className="truncate text-sm font-bold text-white">
-                                                                    {credential.service_name}
-                                                                </h2>
-                                                                {domain && (
-                                                                    <p className="mt-0.5 truncate text-xs text-text-muted">
-                                                                        {domain}
-                                                                    </p>
-                                                                )}
-                                                                {credential.username && (
-                                                                    <p className="mt-0.5 truncate text-xs text-text-secondary">
-                                                                        {credential.username}
-                                                                    </p>
-                                                                )}
+                                                            <div className="nf-cred-card__body">
+                                                                <h2 className="nf-cred-card__title">{credential.service_name}</h2>
+                                                                {domain && <p className="nf-cred-card__meta">{domain}</p>}
+                                                                {credential.username && <p className="nf-cred-card__sub">{credential.username}</p>}
                                                             </div>
                                                         </div>
 
-                                                        <span
-                                                            className={`material-symbols-outlined shrink-0 transition-transform ${isSelected
-                                                                ? 'translate-x-0.5 text-primary'
-                                                                : 'text-text-muted group-hover:translate-x-0.5 group-hover:text-primary'
-                                                                }`}
-                                                            style={{ fontSize: '20px' }}
-                                                        >
-                                                            chevron_right
-                                                        </span>
+                                                        <span className="nf-icon nf-icon--lg nf-cred-card__chevron">chevron_right</span>
                                                     </motion.button>
                                                 );
                                             })}
                                         </motion.div>
 
-                                        {/* Right Column: Animated Live Detail / Inline Edit Panel */}
                                         <AnimatePresence mode="popLayout">
                                             {activeCredential && (
                                                 <motion.div
@@ -607,7 +539,7 @@ export default function Credentials() {
                                                     animate={{ opacity: 1, x: 0 }}
                                                     exit={{ opacity: 0, x: 24 }}
                                                     transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                                                    className="w-full min-w-0 lg:sticky lg:top-6 lg:flex-1"
+                                                    className="nf-cred-detail-col"
                                                 >
                                                     <CredentialDetailPanel
                                                         credential={activeCredential}
@@ -628,11 +560,11 @@ export default function Credentials() {
                                     </div>
                                 ) : (
                                     !loading && (
-                                        <div className="py-16 text-center text-text-muted">
-                                            <span className="material-symbols-outlined mb-3 text-4xl opacity-40">
+                                        <div className="nf-empty-state">
+                                            <span className="nf-icon" style={{ fontSize: '38px', opacity: 0.45 }}>
                                                 {normalizedQuery ? 'search_off' : 'vpn_key_off'}
                                             </span>
-                                            <p>
+                                            <p style={{ margin: 0, fontSize: '14px' }}>
                                                 {normalizedQuery
                                                     ? `Nenhuma credencial de "${selectedClient.name}" encontrada para "${search}".`
                                                     : 'Nenhuma credencial cadastrada para este cliente ainda.'}
@@ -641,13 +573,12 @@ export default function Credentials() {
                                     )
                                 )}
 
-                                {/* Cross-client quick jump when searching on Page 2 */}
                                 {otherMatchingClients.length > 0 && (
-                                    <div className="mt-8 border-t border-white/10 pt-6">
-                                        <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-text-muted">
+                                    <div className="nf-cred-cross-section">
+                                        <h3 className="nf-cred-cross-section__title">
                                             Outros clientes encontrados para &ldquo;{search}&rdquo;
                                         </h3>
-                                        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                                        <div className="nf-cred-grid">
                                             {otherMatchingClients.map(({ client, count, matchedCredentials }) => (
                                                 <div
                                                     key={client.id}
@@ -660,15 +591,15 @@ export default function Credentials() {
                                                             navigate(`/credentials/${client.id}`);
                                                         }
                                                     }}
-                                                    className="group flex cursor-pointer items-center justify-between gap-4 rounded-lg border border-white/5 bg-surface-dark/80 p-4 text-left transition-colors hover:border-primary/40 hover:bg-surface-highlight"
+                                                    className="nf-cred-card"
                                                 >
-                                                    <div className="min-w-0">
-                                                        <p className="truncate font-semibold text-white">{client.name}</p>
-                                                        <p className="mt-0.5 text-xs text-text-muted">
+                                                    <div className="nf-cred-card__body">
+                                                        <p className="nf-cred-card__title">{client.name}</p>
+                                                        <p className="nf-cred-card__meta">
                                                             {count} {count === 1 ? 'credencial' : 'credenciais'}
                                                         </p>
                                                         {matchedCredentials.length > 0 && (
-                                                            <div className="mt-2 flex flex-wrap gap-1.5">
+                                                            <div className="nf-cred-chips">
                                                                 {matchedCredentials.slice(0, 4).map(cred => (
                                                                     <button
                                                                         key={cred.id}
@@ -677,7 +608,7 @@ export default function Credentials() {
                                                                             event.stopPropagation();
                                                                             navigate(`/credentials/${client.id}?credentialId=${encodeURIComponent(cred.id)}`);
                                                                         }}
-                                                                        className="rounded bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary hover:bg-primary/20"
+                                                                        className="nf-cred-chip-btn"
                                                                     >
                                                                         {cred.service_name}
                                                                     </button>
@@ -685,9 +616,7 @@ export default function Credentials() {
                                                             </div>
                                                         )}
                                                     </div>
-                                                    <span className="material-symbols-outlined shrink-0 text-text-muted transition-transform group-hover:translate-x-1 group-hover:text-primary">
-                                                        chevron_right
-                                                    </span>
+                                                    <span className="nf-icon nf-icon--lg nf-cred-card__chevron">chevron_right</span>
                                                 </div>
                                             ))}
                                         </div>
@@ -696,37 +625,33 @@ export default function Credentials() {
                             </>
                         ) : null
                     ) : (
-                        /* =================================================================
-                           PÁGINA 1: LISTA DE CLIENTES COM CREDENCIAIS CADASTRADAS
-                        ================================================================= */
                         <>
-                            <div className="mb-6 flex flex-col gap-4 border-b border-white/5 pb-6 sm:flex-row sm:items-center sm:justify-between">
+                            {/* Page 1 Toolbar */}
+                            <div className="nf-page__toolbar">
                                 <div>
-                                    <h1 className="text-2xl font-bold text-white">Credenciais por cliente</h1>
-                                    <p className="mt-1 text-sm text-text-muted">
+                                    <h1 className="nf-page__title">Credenciais por cliente</h1>
+                                    <p className="nf-page__subtitle">
                                         Selecione um cliente para visualizar e gerenciar suas credenciais de acesso.
                                     </p>
                                 </div>
 
-                                <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-                                    <div className="relative w-full sm:w-72">
-                                        <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-lg text-text-muted">
-                                            search
-                                        </span>
+                                <div className="nf-page__actions">
+                                    <div className="nf-search-field nf-page__search-wrap">
+                                        <span className="nf-icon nf-icon--md nf-search-field__icon">search</span>
                                         <input
                                             value={search}
                                             onChange={event => setSearch(event.target.value)}
                                             placeholder="Buscar por cliente ou credencial"
-                                            className="w-full rounded-lg border border-white/10 bg-surface-dark py-2.5 pl-10 pr-8 text-sm text-white outline-none transition-colors placeholder:text-text-muted focus:border-primary/50"
+                                            className="nf-input nf-search-field__input"
                                         />
                                         {search && (
                                             <button
                                                 type="button"
                                                 onClick={() => setSearch('')}
-                                                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-muted hover:text-white"
+                                                className="nf-search-field__clear"
                                                 title="Limpar busca"
                                             >
-                                                <span className="material-symbols-outlined leading-none" style={{ fontSize: '16px' }}>close</span>
+                                                <span className="nf-icon nf-icon--xs">close</span>
                                             </button>
                                         )}
                                     </div>
@@ -735,16 +660,16 @@ export default function Credentials() {
                                         <button
                                             type="button"
                                             onClick={() => setIsFormOpen(true)}
-                                            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2.5 text-sm font-bold text-black transition-opacity hover:opacity-90"
+                                            className="nf-btn nf-btn--primary"
                                         >
-                                            <span className="material-symbols-outlined leading-none" style={{ fontSize: '18px' }}>add</span>
+                                            <span className="nf-icon nf-icon--md">add</span>
                                             Nova Credencial
                                         </button>
                                     )}
                                 </div>
                             </div>
 
-                            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                            <div className="nf-cred-grid">
                                 {filteredClientsPage1.map(({ client, count, matchedCredentials }) => (
                                     <div
                                         key={client.id}
@@ -757,66 +682,62 @@ export default function Credentials() {
                                                 navigate(`/credentials/${client.id}`);
                                             }
                                         }}
-                                        className="group flex min-h-28 cursor-pointer items-center gap-4 rounded-lg border border-white/5 bg-surface-dark p-5 text-left transition-colors hover:border-primary/40 hover:bg-surface-highlight"
+                                        className="nf-cred-card"
                                     >
-                                        <span className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary">
-                                            <span className="material-symbols-outlined">vpn_key</span>
-                                        </span>
-
-                                        <div className="min-w-0 flex-1">
-                                            <div className="flex items-center gap-2">
-                                                <span className="block truncate text-lg font-bold text-white">
-                                                    {client.name}
-                                                </span>
-                                                {client.status === 'INACTIVE' && (
-                                                    <span className="shrink-0 rounded bg-red-500/10 px-2 py-0.5 text-[10px] font-bold uppercase text-red-400">
-                                                        Inativo
-                                                    </span>
-                                                )}
-                                            </div>
-
-                                            <span className="mt-1 block text-sm text-text-muted">
-                                                {count} {count === 1 ? 'credencial cadastrada' : 'credenciais cadastradas'}
+                                        <div className="nf-cred-card__left">
+                                            <span className="nf-cred-card__icon" style={{ width: '46px', height: '46px' }}>
+                                                <span className="nf-icon nf-icon--lg">vpn_key</span>
                                             </span>
-
-                                            {normalizedQuery && matchedCredentials.length > 0 && (
-                                                <div className="mt-2.5 flex flex-wrap gap-1.5">
-                                                    {matchedCredentials.slice(0, 4).map(cred => (
-                                                        <button
-                                                            key={cred.id}
-                                                            type="button"
-                                                            onClick={event => {
-                                                                event.stopPropagation();
-                                                                navigate(`/credentials/${client.id}?credentialId=${encodeURIComponent(cred.id)}`);
-                                                            }}
-                                                            className="rounded border border-primary/30 bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary transition-colors hover:bg-primary/20"
-                                                            title={`Abrir credencial ${cred.service_name}`}
-                                                        >
-                                                            {cred.service_name}
-                                                        </button>
-                                                    ))}
-                                                    {matchedCredentials.length > 4 && (
-                                                        <span className="px-1 py-0.5 text-[11px] text-text-muted">
-                                                            +{matchedCredentials.length - 4}
-                                                        </span>
+                                            <div className="nf-cred-card__body">
+                                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                                    <span className="nf-cred-card__title" style={{ fontSize: '16px' }}>
+                                                        {client.name}
+                                                    </span>
+                                                    {client.status === 'INACTIVE' && (
+                                                        <span className="nf-badge nf-badge--danger">Inativo</span>
                                                     )}
                                                 </div>
-                                            )}
+                                                <p className="nf-cred-card__meta">
+                                                    {count} {count === 1 ? 'credencial cadastrada' : 'credenciais cadastradas'}
+                                                </p>
+
+                                                {normalizedQuery && matchedCredentials.length > 0 && (
+                                                    <div className="nf-cred-chips">
+                                                        {matchedCredentials.slice(0, 4).map(cred => (
+                                                            <button
+                                                                key={cred.id}
+                                                                type="button"
+                                                                onClick={event => {
+                                                                    event.stopPropagation();
+                                                                    navigate(`/credentials/${client.id}?credentialId=${encodeURIComponent(cred.id)}`);
+                                                                }}
+                                                                className="nf-cred-chip-btn"
+                                                                title={`Abrir credencial ${cred.service_name}`}
+                                                            >
+                                                                {cred.service_name}
+                                                            </button>
+                                                        ))}
+                                                        {matchedCredentials.length > 4 && (
+                                                            <span style={{ fontSize: '11px', color: 'var(--text-muted)', padding: '3px 4px' }}>
+                                                                +{matchedCredentials.length - 4}
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                )}
+                                            </div>
                                         </div>
 
-                                        <span className="material-symbols-outlined shrink-0 text-text-muted transition-transform group-hover:translate-x-1 group-hover:text-primary">
-                                            chevron_right
-                                        </span>
+                                        <span className="nf-icon nf-icon--lg nf-cred-card__chevron">chevron_right</span>
                                     </div>
                                 ))}
                             </div>
 
                             {!loading && filteredClientsPage1.length === 0 && (
-                                <div className="py-20 text-center text-text-muted">
-                                    <span className="material-symbols-outlined mb-3 text-4xl opacity-40">
+                                <div className="nf-empty-state">
+                                    <span className="nf-icon" style={{ fontSize: '38px', opacity: 0.45 }}>
                                         {normalizedQuery ? 'search_off' : 'vpn_key_off'}
                                     </span>
-                                    <p>
+                                    <p style={{ margin: 0, fontSize: '14px' }}>
                                         {normalizedQuery
                                             ? `Nenhum cliente ou credencial encontrado para "${search}".`
                                             : canCreateAnyCredential
@@ -829,14 +750,13 @@ export default function Credentials() {
                     )}
 
                     {loading && (
-                        <div className="flex items-center justify-center py-20 text-text-muted">
-                            <span className="material-symbols-outlined animate-spin">progress_activity</span>
+                        <div className="nf-empty-state">
+                            <span className="nf-icon nf-icon--xl nf-spin">progress_activity</span>
                         </div>
                     )}
                 </div>
             </div>
 
-            {/* Modal de Cadastro de Nova Credencial */}
             <CredentialFormModal
                 isOpen={isFormOpen}
                 clients={eligibleClientsForForm}
@@ -845,7 +765,6 @@ export default function Credentials() {
                 onSubmit={handleCreateCredential}
             />
 
-            {/* Modal de Gestão de Usuários com Acesso ao Cliente */}
             {canManageAccess && selectedClient && (
                 <ClientAccessModal
                     isOpen={isAccessModalOpen}

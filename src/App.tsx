@@ -5,6 +5,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import Layout from './components/Layout';
 import { ToastProvider } from './components/ui/ToastProvider';
 import { SettingsProvider } from './contexts/SettingsContext';
+import { ThemeProvider } from './contexts/ThemeContext';
 
 const LandingPage = lazy(() => import('./pages/LandingPage'));
 const Login = lazy(() => import('./pages/Login'));
@@ -39,7 +40,7 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const location = useLocation();
   const { userProfile } = useAuth();
 
-  if (loading || isRecovery) return <div className="flex min-h-screen items-center justify-center bg-background-dark text-white">Carregando...</div>;
+  if (loading || isRecovery) return <div className="nf-fullscreen-loader">Carregando...</div>;
 
   if (!session) {
     return <Navigate to="/login" replace />;
@@ -81,11 +82,12 @@ function RootHandler() {
 
 function App() {
   return (
-    <Router>
-      <AuthProvider>
-        <SettingsProvider>
-          <ErrorBoundary>
-            <Suspense fallback={<div className="flex min-h-screen items-center justify-center bg-background-dark text-white">Carregando...</div>}>
+    <ThemeProvider>
+      <Router>
+        <AuthProvider>
+          <SettingsProvider>
+            <ErrorBoundary>
+              <Suspense fallback={<div className="nf-fullscreen-loader">Carregando...</div>}>
               <Routes>
               <Route path="/" element={<RootHandler />} />
               <Route path="/login" element={<Login />} />
@@ -135,6 +137,7 @@ function App() {
         </SettingsProvider>
       </AuthProvider>
     </Router>
+    </ThemeProvider>
   );
 }
 

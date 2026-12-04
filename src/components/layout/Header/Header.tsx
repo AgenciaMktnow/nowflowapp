@@ -13,23 +13,17 @@ export default function Header({
     className = ''
 }: HeaderProps) {
     return (
-        <header className={`flex items-center justify-between border-b border-white/5 px-8 py-4 bg-background-dark/95 backdrop-blur z-20 h-[72px] sticky top-0 ${className}`}>
-            <div className="flex items-center gap-4 text-white">
-                {/* Header Title */}
-                <h2 className="text-xl font-bold tracking-tight">{title}</h2>
+        <header className={`nf-header ${className}`.trim()}>
+            <div className="nf-header__title-wrap">
+                <h2 className="nf-header__title">{title}</h2>
             </div>
 
-            <div className="flex-1 flex justify-center px-4">
-                {/* Global Search - Centered */}
+            <div className="nf-header__center">
                 <SearchBar />
             </div>
 
-            <div className="flex items-center gap-6">
-                {rightElement && (
-                    <div className="flex items-center">
-                        {rightElement}
-                    </div>
-                )}
+            <div className="nf-header__right">
+                {rightElement && <div>{rightElement}</div>}
                 <UserActions />
             </div>
         </header>

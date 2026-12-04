@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useState } from 'react';
 
 interface UserAvatarProps {
     user?: {
@@ -6,65 +6,53 @@ interface UserAvatarProps {
         avatar_url?: string | null;
         email?: string;
     } | null;
-    size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | number; // 'xs': 20px, 'sm': 24px, 'md': 32px, 'lg': 40px, 'xl': 64px
+    size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | number;
     showBorder?: boolean;
-    className?: string; // Additional classes
+    className?: string;
 }
 
+const SIZE_MAP: Record<'xs' | 'sm' | 'md' | 'lg' | 'xl', { px: number; fontSize: number }> = {
+    xs: { px: 20, fontSize: 9 },
+    sm: { px: 24, fontSize: 10 },
+    md: { px: 32, fontSize: 12 },
+    lg: { px: 40, fontSize: 14 },
+    xl: { px: 64, fontSize: 18 },
+};
+
 const UserAvatar = ({ user, size = 'sm', showBorder = false, className = '' }: UserAvatarProps) => {
-    // 1. Determine dimensions
-    let sizeClasses = 'w-6 h-6 text-[10px]'; // Default 'sm'
+    const [failedUrl, setFailedUrl] = useState<string | null>(null);
 
-    if (typeof size === 'number') {
-        // Custom pixel size handled via style, but we need base classes for text
-        sizeClasses = 'text-[10px]';
-    } else {
-        switch (size) {
-            case 'xs': sizeClasses = 'w-5 h-5 text-[8px]'; break;
-            case 'sm': sizeClasses = 'w-6 h-6 text-[10px]'; break;
-            case 'md': sizeClasses = 'w-8 h-8 text-xs'; break;
-            case 'lg': sizeClasses = 'w-10 h-10 text-sm'; break;
-            case 'xl': sizeClasses = 'w-16 h-16 text-lg'; break;
-        }
-    }
+    const dimensions =
+        typeof size === 'number'
+            ? { width: size, height: size, fontSize: Math.max(9, Math.round(size * 0.36)) }
+            : { width: SIZE_MAP[size].px, height: SIZE_MAP[size].px, fontSize: SIZE_MAP[size].fontSize };
 
-    const style = typeof size === 'number' ? { width: size, height: size } : {};
-
-    // 2. Safely get user data
     const fullName = user?.full_name || user?.email || '?';
     const avatarUrl = user?.avatar_url;
+    const showImage = Boolean(avatarUrl && failedUrl !== avatarUrl);
 
-    // Initials
-    const initials = fullName !== '?'
-        ? fullName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase()
-        : '?';
+    const initials =
+        fullName !== '?'
+            ? fullName
+                  .split(' ')
+                  .map(n => n[0])
+                  .join('')
+                  .substring(0, 2)
+                  .toUpperCase()
+            : '?';
 
-    // 3. Render
     return (
         <div
-            className={`
-                relative rounded-full flex items-center justify-center overflow-hidden shrink-0 select-none
-                ${showBorder ? 'border border-[#333]' : ''}
-                ${!avatarUrl ? 'bg-surface-border text-text-muted font-bold' : ''}
-                ${sizeClasses}
-                ${className}
-            `}
-            style={style}
+            className={`nf-avatar ${showBorder ? 'nf-avatar--bordered' : ''} ${className}`.trim()}
+            style={dimensions}
             title={fullName}
         >
-            {avatarUrl ? (
+            {showImage && avatarUrl ? (
                 <img
                     src={avatarUrl}
                     alt={fullName}
-                    className="w-full h-full object-cover"
-                    onError={(e) => {
-                        // Fallback on error (broken link)
-                        e.currentTarget.style.display = 'none';
-                        e.currentTarget.parentElement?.classList.add('bg-surface-border', 'text-text-muted', 'font-bold');
-                        const span = document.createElement('span');
-                        span.innerText = initials;
-                        e.currentTarget.parentElement?.appendChild(span);
-                    }}
+                    className="nf-avatar__img"
+                    onError={() => setFailedUrl(avatarUrl)}
                 />
             ) : (
                 <span>{initials}</span>

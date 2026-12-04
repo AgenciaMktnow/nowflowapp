@@ -1,4 +1,5 @@
 import { useAuth } from '../../../contexts/AuthContext';
+import { useTheme } from '../../../contexts/ThemeContext';
 import { useNavigate } from 'react-router-dom';
 import { useState, useRef, useEffect } from 'react';
 import { useNotifications } from '../../../hooks/useNotifications';
@@ -6,6 +7,7 @@ import NotificationDropdown from './NotificationDropdown';
 
 export default function UserActions() {
     const { user, userProfile, signOut } = useAuth();
+    const { isDark, toggleTheme } = useTheme();
     const navigate = useNavigate();
     const [isProfileOpen, setIsProfileOpen] = useState(false);
     const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
@@ -13,7 +15,6 @@ export default function UserActions() {
     const dropdownRef = useRef<HTMLDivElement>(null);
     const notifRef = useRef<HTMLDivElement>(null);
 
-    // Notifications Hook
     const {
         notifications,
         unreadCount,
@@ -23,7 +24,6 @@ export default function UserActions() {
         clearAll
     } = useNotifications();
 
-    // Close dropdowns when clicking outside
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
             if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
@@ -42,24 +42,46 @@ export default function UserActions() {
         navigate('/login');
     };
 
+    const displayName =
+        userProfile?.full_name?.split(' ')[0] ||
+        user?.user_metadata?.full_name?.split(' ')[0] ||
+        'Usuário';
+
+    const avatarInitial =
+        userProfile?.full_name?.charAt(0).toUpperCase() ||
+        user?.user_metadata?.full_name?.charAt(0).toUpperCase() ||
+        user?.email?.charAt(0).toUpperCase() ||
+        'U';
+
+    const avatarUrl = userProfile?.avatar_url || user?.user_metadata?.avatar_url;
+
     return (
-        <div className="flex items-center gap-3">
+        <div className="nf-user-actions">
+            {/* Theme Toggle (Light <-> Dark) */}
+            <button
+                type="button"
+                onClick={toggleTheme}
+                className="nf-icon-btn"
+                title={isDark ? 'Alternar para tema claro' : 'Alternar para tema escuro'}
+                aria-label={isDark ? 'Alternar para tema claro' : 'Alternar para tema escuro'}
+            >
+                <span className="nf-icon nf-icon--lg">
+                    {isDark ? 'light_mode' : 'dark_mode'}
+                </span>
+            </button>
+
             {/* Notifications */}
-            <div className="relative" ref={notifRef}>
+            <div className="nf-user-actions__notif-wrap" ref={notifRef}>
                 <button
+                    type="button"
                     onClick={() => setIsNotificationsOpen(!isNotificationsOpen)}
-                    className={`relative size-10 flex items-center justify-center rounded-full text-gray-400 hover:text-white hover:bg-white/10 transition-all ${isNotificationsOpen ? 'bg-white/10 text-white' : ''}`}
+                    className={`nf-icon-btn ${isNotificationsOpen ? 'nf-icon-btn--active' : ''}`}
+                    title="Notificações"
                 >
-                    <span className="material-symbols-outlined text-[22px]">
+                    <span className="nf-icon nf-icon--lg">
                         {unreadCount > 0 ? 'notifications_active' : 'notifications'}
                     </span>
-                    {/* Badge */}
-                    {unreadCount > 0 && (
-                        <span className="absolute top-2 right-2 flex size-3">
-                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                            <span className="relative inline-flex rounded-full size-3 bg-red-500 border-2 border-background-dark"></span>
-                        </span>
-                    )}
+                    {unreadCount > 0 && <span className="nf-user-actions__badge-dot" />}
                 </button>
 
                 {isNotificationsOpen && (
@@ -76,58 +98,81 @@ export default function UserActions() {
 
             {/* Settings */}
             <button
+                type="button"
                 onClick={() => navigate('/settings')}
-                className="size-10 flex items-center justify-center rounded-full text-gray-400 hover:text-white hover:bg-white/10 transition-all"
+                className="nf-icon-btn"
                 title="Configurações"
             >
-                <span className="material-symbols-outlined text-[22px]">settings</span>
+                <span className="nf-icon nf-icon--lg">settings</span>
             </button>
 
-            {/* Divider */}
-            <div className="h-8 w-[1px] bg-white/10 mx-1"></div>
+            <div className="nf-user-actions__divider" />
 
             {/* Profile Dropdown */}
-            <div className="relative" ref={dropdownRef}>
+            <div className="nf-user-actions__profile-wrap" ref={dropdownRef}>
                 <button
+                    type="button"
                     onClick={() => setIsProfileOpen(!isProfileOpen)}
-                    className={`flex items-center gap-2 hover:bg-white/10 p-1.5 rounded-full pr-3 transition-colors border border-transparent ${isProfileOpen ? 'bg-white/10' : ''}`}
+                    className={`nf-user-actions__profile-btn ${isProfileOpen ? 'nf-user-actions__profile-btn--open' : ''}`}
                 >
-                    {user?.user_metadata?.avatar_url ? (
-                        <img
-                            src={user.user_metadata.avatar_url}
-                            alt="Profile"
-                            className="size-8 rounded-full object-cover ring-2 ring-primary/20"
-                        />
-                    ) : (
-                        <div className="size-8 rounded-full bg-primary/20 flex items-center justify-center text-primary text-xs font-bold ring-2 ring-primary/20">
-                            {user?.user_metadata?.full_name?.charAt(0).toUpperCase() || user?.email?.charAt(0).toUpperCase() || 'U'}
-                        </div>
-                    )}
-                    <span className="text-sm font-medium text-white hidden lg:block max-w-[100px] truncate">
-                        {userProfile?.full_name?.split(' ')[0] || user?.user_metadata?.full_name?.split(' ')[0] || 'Usuário'}
+                    <span className="nf-avatar nf-avatar--sm nf-avatar--bordered">
+                        {avatarUrl ? (
+                            <img src={avatarUrl} alt="Profile" className="nf-avatar__img" />
+                        ) : (
+                            avatarInitial
+                        )}
                     </span>
-                    <span className={`material-symbols-outlined text-gray-400 text-[18px] transition-transform duration-200 ${isProfileOpen ? 'rotate-180' : ''}`}>expand_more</span>
+                    <span className="nf-user-actions__name">{displayName}</span>
+                    <span
+                        className="nf-icon nf-icon--md"
+                        style={{
+                            transform: isProfileOpen ? 'rotate(180deg)' : 'none',
+                            transition: 'transform 180ms ease',
+                            color: 'var(--text-secondary)',
+                        }}
+                    >
+                        expand_more
+                    </span>
                 </button>
 
-                {/* Dropdown Menu */}
                 {isProfileOpen && (
-                    <div className="absolute right-0 top-full mt-2 w-48 bg-[#162e21] border border-[#23482f] rounded-xl shadow-xl py-1 z-50 animate-in fade-in zoom-in-95 duration-100 flex flex-col">
-                        <div className="px-4 py-3 border-b border-white/5">
-                            <p className="text-sm font-bold text-white truncate">{user?.user_metadata?.full_name || 'Usuário'}</p>
-                            <p className="text-xs text-gray-400 truncate">{user?.email}</p>
+                    <div className="nf-popover nf-user-actions__menu">
+                        <div className="nf-user-actions__menu-header">
+                            <p className="nf-user-actions__menu-name">
+                                {userProfile?.full_name || user?.user_metadata?.full_name || 'Usuário'}
+                            </p>
+                            <p className="nf-user-actions__menu-email">{user?.email}</p>
                         </div>
                         <button
-                            onClick={() => navigate('/profile')}
-                            className="text-left px-4 py-2.5 text-sm text-gray-300 hover:bg-white/5 hover:text-white transition-colors flex items-center gap-2"
+                            type="button"
+                            onClick={() => {
+                                setIsProfileOpen(false);
+                                navigate('/profile');
+                            }}
+                            className="nf-dropdown-item"
                         >
-                            <span className="material-symbols-outlined text-[18px]">person</span>
+                            <span className="nf-icon nf-icon--md">person</span>
                             Meu Perfil
                         </button>
                         <button
-                            onClick={handleSignOut}
-                            className="text-left px-4 py-2.5 text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-colors flex items-center gap-2"
+                            type="button"
+                            onClick={() => {
+                                setIsProfileOpen(false);
+                                toggleTheme();
+                            }}
+                            className="nf-dropdown-item"
                         >
-                            <span className="material-symbols-outlined text-[18px]">logout</span>
+                            <span className="nf-icon nf-icon--md">
+                                {isDark ? 'light_mode' : 'dark_mode'}
+                            </span>
+                            {isDark ? 'Tema Claro' : 'Tema Escuro'}
+                        </button>
+                        <button
+                            type="button"
+                            onClick={handleSignOut}
+                            className="nf-dropdown-item nf-dropdown-item--danger"
+                        >
+                            <span className="nf-icon nf-icon--md">logout</span>
                             Sair
                         </button>
                     </div>

@@ -1,0 +1,183 @@
+/* ==========================================================================
+   NowFlow Design System — Theme Tokens (Light default + Dark inverse)
+   ========================================================================== */
+
+:root,
+[data-theme="light"] {
+    /* Core Palette — Light Mode (Default) */
+    --bg-sidebar: #f8f7f4;
+    --bg-page: #ffffff;
+    --bg-overlay: #ffffff61;
+    --bg-surface: #ffffff;
+    --bg-surface-subtle: #f8f7f4;
+    --bg-surface-hover: #f2f0eb;
+    --bg-surface-active: #ebe8e1;
+    --bg-input: #ffffff;
+    --bg-backdrop: rgba(20, 20, 20, 0.45);
+
+    /* Borders — soft, harmonious, never harsh black */
+    --border-subtle: #e7e5e0;
+    --border-strong: #d4d1ca;
+    --border-focus: #b8b4aa;
+    --focus-ring: 0 0 0 3px rgba(43, 43, 43, 0.07);
+
+    /* Primary Action Buttons */
+    --btn-primary-bg: #2b2b2b;
+    --btn-primary-hover: #3d3d3d;
+    --btn-primary-text: #f8f7f4;
+
+    /* Secondary / Ghost Buttons */
+    --btn-secondary-bg: #ffffff;
+    --btn-secondary-hover: #f2f0eb;
+    --btn-secondary-text: #2b2b2b;
+
+    /* Typography */
+    --text-primary: #2b2b2b;
+    --text-secondary: #6b6b6b;
+    --text-muted: #8f8d88;
+    --text-inverse: #f8f7f4;
+
+    /* Accent / Brand Emphasis (neutral dark in light mode, warm off-white in dark mode) */
+    --accent: #2b2b2b;
+    --accent-soft: rgba(43, 43, 43, 0.08);
+    --accent-border: rgba(43, 43, 43, 0.22);
+
+    /* Semantic Status Colors */
+    --status-success: #15803d;
+    --status-success-bg: rgba(21, 128, 61, 0.1);
+    --status-success-border: rgba(21, 128, 61, 0.26);
+
+    --status-danger: #dc2626;
+    --status-danger-bg: rgba(220, 38, 38, 0.09);
+    --status-danger-border: rgba(220, 38, 38, 0.25);
+
+    --status-warning: #b45309;
+    --status-warning-bg: rgba(180, 83, 9, 0.1);
+    --status-warning-border: rgba(180, 83, 9, 0.26);
+
+    --status-info: #2563eb;
+    --status-info-bg: rgba(37, 99, 235, 0.09);
+    --status-info-border: rgba(37, 99, 235, 0.24);
+
+    --status-purple: #7c3aed;
+    --status-purple-bg: rgba(124, 58, 237, 0.09);
+    --status-purple-border: rgba(124, 58, 237, 0.24);
+
+    /* Shadows */
+    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.05);
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.06);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.09);
+    --shadow-lg: 0 18px 40px rgba(0, 0, 0, 0.14);
+
+    /* Scrollbar */
+    --scrollbar-track: #f8f7f4;
+    --scrollbar-thumb: #d4d1ca;
+    --scrollbar-thumb-hover: #b8b4ab;
+
+    /* Logo Adaptation (Logo-nowflow-banco.png is white; invert for light sidebar) */
+    --logo-filter: brightness(0);
+
+    /* Typography Scale & Font Families */
+    --font-display: "Spline Sans", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-body: "Noto Sans", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    /* Radii */
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-xl: 16px;
+    --radius-full: 9999px;
+
+    /* Layout Dimensions */
+    --sidebar-width: 256px;
+    --sidebar-collapsed-width: 68px;
+    --header-height: 68px;
+
+    /* Transitions */
+    --transition-fast: 150ms ease;
+    --transition-normal: 220ms ease;
+
+    /* Z-Index Scale */
+    --z-sticky: 20;
+    --z-dropdown: 40;
+    --z-header-mobile: 50;
+    --z-drawer: 60;
+    --z-modal: 70;
+    --z-toast: 90;
+}
+
+[data-theme="dark"] {
+    /* Core Palette — Dark Mode (Exact Inverse) */
+    --bg-sidebar: #232323;
+    --bg-page: #2b2b2b;
+    --bg-overlay: rgba(35, 35, 35, 0.78);
+    --bg-surface: #323232;
+    --bg-surface-subtle: #282828;
+    --bg-surface-hover: #3a3a3a;
+    --bg-surface-active: #424242;
+    --bg-input: #262626;
+    --bg-backdrop: rgba(0, 0, 0, 0.68);
+
+    /* Borders — soft, harmonious */
+    --border-subtle: #3f3f3f;
+    --border-strong: #525252;
+    --border-focus: #6e6e6e;
+    --focus-ring: 0 0 0 3px rgba(248, 247, 244, 0.09);
+
+    /* Primary Action Buttons */
+    --btn-primary-bg: #f8f7f4;
+    --btn-primary-hover: #e7e5e0;
+    --btn-primary-text: #232323;
+
+    /* Secondary / Ghost Buttons */
+    --btn-secondary-bg: #323232;
+    --btn-secondary-hover: #3c3c3c;
+    --btn-secondary-text: #f5f5f3;
+
+    /* Typography */
+    --text-primary: #f5f5f3;
+    --text-secondary: #b8b8b8;
+    --text-muted: #ffffff61;
+    --text-inverse: #232323;
+
+    /* Accent */
+    --accent: #f8f7f4;
+    --accent-soft: rgba(248, 247, 244, 0.1);
+    --accent-border: rgba(248, 247, 244, 0.25);
+
+    /* Semantic Status Colors */
+    --status-success: #4ade80;
+    --status-success-bg: rgba(74, 222, 128, 0.12);
+    --status-success-border: rgba(74, 222, 128, 0.28);
+
+    --status-danger: #f87171;
+    --status-danger-bg: rgba(248, 113, 113, 0.14);
+    --status-danger-border: rgba(248, 113, 113, 0.3);
+
+    --status-warning: #fbbf24;
+    --status-warning-bg: rgba(251, 191, 36, 0.14);
+    --status-warning-border: rgba(251, 191, 36, 0.3);
+
+    --status-info: #60a5fa;
+    --status-info-bg: rgba(96, 165, 250, 0.14);
+    --status-info-border: rgba(96, 165, 250, 0.3);
+
+    --status-purple: #c084fc;
+    --status-purple-bg: rgba(192, 132, 252, 0.14);
+    --status-purple-border: rgba(192, 132, 252, 0.3);
+
+    /* Shadows */
+    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
+    --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.32);
+    --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.42);
+    --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.55);
+
+    /* Scrollbar */
+    --scrollbar-track: #232323;
+    --scrollbar-thumb: #464646;
+    --scrollbar-thumb-hover: #5c5c5c;
+
+    /* Logo Adaptation (White logo stays white on dark sidebar) */
+    --logo-filter: none;
+}

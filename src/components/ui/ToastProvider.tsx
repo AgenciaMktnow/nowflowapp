@@ -1,24 +1,23 @@
 import { Toaster } from 'sonner';
+import { useTheme } from '../../contexts/ThemeContext';
 
 export function ToastProvider() {
+    const { theme } = useTheme();
+
     return (
         <Toaster
             position="top-right"
-            theme="dark"
+            theme={theme}
             richColors
             closeButton
             toastOptions={{
-                style: {
-                    background: '#1a1d21',
-                    border: '1px solid #23482f',
-                    color: '#fff',
-                },
                 classNames: {
-                    success: 'border-primary/50 text-primary',
-                    error: 'border-red-500/50 text-red-500',
-                    info: 'border-blue-500/50 text-blue-500',
-                    warning: 'border-yellow-500/50 text-yellow-500',
-                }
+                    toast: 'nf-toast',
+                    success: 'nf-toast--success',
+                    error: 'nf-toast--error',
+                    info: 'nf-toast--info',
+                    warning: 'nf-toast--warning',
+                },
             }}
         />
     );

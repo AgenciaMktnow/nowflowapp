@@ -36,9 +36,9 @@ export default function ModernDropdown({
             if (dropdownRef.current) {
                 const rect = dropdownRef.current.getBoundingClientRect();
                 setCoords({
-                    top: rect.bottom + 8, // Added 8px spacing
+                    top: rect.bottom + 6,
                     left: rect.left,
-                    width: rect.width
+                    width: rect.width,
                 });
             }
         };
@@ -78,77 +78,80 @@ export default function ModernDropdown({
     }, [isOpen]);
 
     return (
-        <div className={`relative ${className}`} ref={dropdownRef}>
+        <div className={`nf-select-wrap ${className}`.trim()} ref={dropdownRef}>
             <button
                 type="button"
                 onClick={() => !disabled && setIsOpen(!isOpen)}
                 disabled={disabled}
-                className={`w-full flex items-center justify-between gap-2 px-3 h-12 rounded-xl border hover:border-primary/50 text-sm font-medium transition-all appearance-none
-                    ${disabled ? 'opacity-50 cursor-not-allowed bg-input-bg border-input-border text-text-secondary' : 'cursor-pointer'}
-                    ${value && !disabled
-                        ? 'bg-transparent border-primary/50 text-text-main'
-                        : (!disabled ? 'bg-input-bg border-input-border text-text-secondary hover:text-text-main hover:border-text-secondary/50' : '')
-                    }
-                    ${isOpen ? 'ring-2 ring-primary border-transparent' : ''}
-                `}
+                className={`nf-select-trigger ${isOpen ? 'nf-select-trigger--open' : ''}`}
+                style={{ minHeight: '44px', opacity: disabled ? 0.5 : 1 }}
             >
-                <div className="flex items-center gap-2 truncate">
-                    {icon && <span className="material-symbols-outlined text-[20px]">{icon}</span>}
-                    <span className={value ? 'text-text-main' : ''}>
+                <div className="nf-select-trigger__content">
+                    {icon && (
+                        <span className="nf-icon nf-icon--lg" style={{ color: 'var(--text-secondary)' }}>
+                            {icon}
+                        </span>
+                    )}
+                    <span className={`nf-select-trigger__text ${!selectedOption ? 'nf-select-trigger__placeholder' : ''}`}>
                         {selectedOption ? selectedOption.name : placeholder}
                     </span>
                 </div>
-                <span className={`material-symbols-outlined text-[20px] transition-transform duration-200 ${isOpen ? 'rotate-180 text-primary' : 'text-text-secondary'}`}>
+                <span
+                    className="nf-icon nf-icon--lg"
+                    style={{
+                        color: 'var(--text-secondary)',
+                        transform: isOpen ? 'rotate(180deg)' : 'none',
+                        transition: 'transform 180ms ease',
+                    }}
+                >
                     expand_more
                 </span>
             </button>
 
-            {isOpen && createPortal(
-                <div
-                    ref={menuRef}
-                    style={{
-                        top: coords.top,
-                        left: coords.left,
-                        width: coords.width,
-                    }}
-                    className="fixed bg-surface-card border border-border-main rounded-xl shadow-xl z-[9999] overflow-hidden animate-in fade-in zoom-in-95 duration-100"
-                >
-                    <div className="max-h-60 overflow-y-auto custom-scrollbar p-2 space-y-1">
+            {isOpen &&
+                createPortal(
+                    <div
+                        ref={menuRef}
+                        className="nf-popover nf-select-menu"
+                        style={{
+                            position: 'fixed',
+                            top: coords.top,
+                            left: coords.left,
+                            right: 'auto',
+                            width: coords.width,
+                            zIndex: 9999,
+                        }}
+                    >
                         {options.length > 0 ? (
-                            options.map(option => (
-                                <button
-                                    key={option.id}
-                                    type="button"
-                                    onClick={() => {
-                                        if (value === option.id) {
-                                            onChange('');
-                                        } else {
-                                            onChange(option.id);
-                                        }
-                                        setIsOpen(false);
-                                    }}
-                                    className={`w-full text-left px-3 py-2.5 text-sm rounded-lg transition-colors flex items-center justify-between group
-                                        ${value === option.id
-                                            ? 'bg-primary/20 text-text-main font-bold'
-                                            : 'text-text-secondary hover:bg-surface-highlight hover:text-text-main'
-                                        }
-                                    `}
-                                >
-                                    <span>{option.name}</span>
-                                    {value === option.id && (
-                                        <span className="material-symbols-outlined text-primary text-[16px]">check</span>
-                                    )}
-                                </button>
-                            ))
+                            options.map(option => {
+                                const isSelected = value === option.id;
+                                return (
+                                    <button
+                                        key={option.id}
+                                        type="button"
+                                        onClick={() => {
+                                            if (value === option.id) {
+                                                onChange('');
+                                            } else {
+                                                onChange(option.id);
+                                            }
+                                            setIsOpen(false);
+                                        }}
+                                        className={`nf-select-option ${isSelected ? 'nf-select-option--selected' : ''}`}
+                                    >
+                                        <span>{option.name}</span>
+                                        {isSelected && <span className="nf-icon nf-icon--sm">check</span>}
+                                    </button>
+                                );
+                            })
                         ) : (
-                            <div className="px-4 py-3 text-sm text-gray-400 text-center">
+                            <div style={{ padding: '12px', textAlign: 'center', fontSize: '13px', color: 'var(--text-secondary)' }}>
                                 Nenhuma opção disponível
                             </div>
                         )}
-                    </div>
-                </div>,
-                document.body
-            )}
+                    </div>,
+                    document.body
+                )}
         </div>
     );
 }

@@ -34,10 +34,8 @@ export default function CredentialDetailPanel({
     onUpdate,
     onDelete,
 }: CredentialDetailPanelProps) {
-    // Cache key includes updated_at so edited passwords are always re-fetched fresh
     const versionKey = `${credential.id}:${credential.updated_at}`;
 
-    // View mode password reveal state
     const [revealedState, setRevealedState] = useState<{
         versionKey: string;
         visible: boolean;
@@ -49,11 +47,9 @@ export default function CredentialDetailPanel({
     });
     const [loadingPassword, setLoadingPassword] = useState(false);
 
-    // Delete confirmation state (scoped to credential id)
     const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
     const [deleting, setDeleting] = useState(false);
 
-    // Inline edit state (scoped to credential id so switching credentials exits edit cleanly)
     const [editingId, setEditingId] = useState<string | null>(null);
     const [editClientId, setEditClientId] = useState(credential.client_id);
     const [editServiceName, setEditServiceName] = useState(credential.service_name);
@@ -230,20 +226,17 @@ export default function CredentialDetailPanel({
 
     if (isEditing) {
         return (
-            <div className="overflow-hidden rounded-xl border border-primary/30 bg-surface-dark shadow-lg">
-                {/* Edit Header */}
-                <div className="flex items-center justify-between gap-4 border-b border-white/10 px-6 py-4">
-                    <div className="flex min-w-0 items-center gap-3">
-                        <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary">
-                            <span className="material-symbols-outlined leading-none" style={{ fontSize: '20px' }}>
-                                edit
-                            </span>
+            <div className="nf-cred-panel">
+                <div className="nf-cred-panel__header">
+                    <div className="nf-cred-card__left">
+                        <div className="nf-cred-card__icon">
+                            <span className="nf-icon nf-icon--lg">edit</span>
                         </div>
-                        <div className="min-w-0">
-                            <h2 className="truncate text-lg font-bold text-white">
+                        <div className="nf-cred-card__body">
+                            <h2 className="nf-cred-card__title" style={{ fontSize: '17px' }}>
                                 Editando: {credential.service_name}
                             </h2>
-                            <p className="truncate text-xs text-text-muted">
+                            <p className="nf-cred-card__meta">
                                 Altere os campos abaixo e salve para atualizar
                             </p>
                         </div>
@@ -253,26 +246,21 @@ export default function CredentialDetailPanel({
                         type="button"
                         disabled={saving}
                         onClick={handleCancelEdit}
-                        className="flex size-8 shrink-0 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-white/5 hover:text-white"
+                        className="nf-icon-btn"
                         title="Cancelar edição"
                     >
-                        <span className="material-symbols-outlined leading-none" style={{ fontSize: '20px' }}>
-                            close
-                        </span>
+                        <span className="nf-icon nf-icon--lg">close</span>
                     </button>
                 </div>
 
-                {/* Inline Edit Form */}
-                <form onSubmit={handleSubmitEdit} className="space-y-4 px-6 py-5">
+                <form onSubmit={handleSubmitEdit} className="nf-cred-panel__body">
                     <div>
-                        <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-text-secondary">
-                            Cliente *
-                        </label>
+                        <label className="nf-label">Cliente *</label>
                         <select
                             value={editClientId}
                             onChange={event => setEditClientId(event.target.value)}
                             required
-                            className="w-full rounded-lg border border-white/10 bg-background-dark px-3.5 py-2.5 text-sm text-white outline-none transition-colors focus:border-primary/60"
+                            className="nf-select"
                         >
                             {clients.map(client => (
                                 <option key={client.id} value={client.id}>
@@ -284,64 +272,57 @@ export default function CredentialDetailPanel({
                     </div>
 
                     <div>
-                        <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-text-secondary">
-                            Nome do Acesso / Serviço *
-                        </label>
+                        <label className="nf-label">Nome do Acesso / Serviço *</label>
                         <input
                             type="text"
                             value={editServiceName}
                             onChange={event => setEditServiceName(event.target.value)}
                             placeholder="Ex.: Hostgator, Google Workspace, Instagram..."
                             required
-                            className="w-full rounded-lg border border-white/10 bg-background-dark px-3.5 py-2.5 text-sm text-white outline-none transition-colors placeholder:text-text-muted focus:border-primary/60"
+                            className="nf-input"
                         />
                     </div>
 
                     <div>
-                        <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-text-secondary">
-                            URL / Portal do Cliente
-                        </label>
+                        <label className="nf-label">URL / Portal do Cliente</label>
                         <input
                             type="text"
                             value={editUrl}
                             onChange={event => setEditUrl(event.target.value)}
                             placeholder="https://portal.exemplo.com.br"
-                            className="w-full rounded-lg border border-white/10 bg-background-dark px-3.5 py-2.5 text-sm text-white outline-none transition-colors placeholder:text-text-muted focus:border-primary/60"
+                            className="nf-input"
                         />
                     </div>
 
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div className="nf-form-grid-2">
                         <div>
-                            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-text-secondary">
-                                Usuário / E-mail
-                            </label>
+                            <label className="nf-label">Usuário / E-mail</label>
                             <input
                                 type="text"
                                 value={editUsername}
                                 onChange={event => setEditUsername(event.target.value)}
                                 placeholder="usuario@empresa.com.br"
                                 autoComplete="off"
-                                className="w-full rounded-lg border border-white/10 bg-background-dark px-3.5 py-2.5 text-sm text-white outline-none transition-colors placeholder:text-text-muted focus:border-primary/60"
+                                className="nf-input"
                             />
                         </div>
 
                         <div>
-                            <div className="mb-1.5 flex items-center justify-between gap-2">
-                                <label className="block text-xs font-semibold uppercase tracking-wider text-text-secondary">
-                                    Senha
-                                </label>
+                            <div className="nf-cred-field__top" style={{ marginBottom: '6px' }}>
+                                <label className="nf-label" style={{ marginBottom: 0 }}>Senha</label>
                                 {credential.has_password && !editPasswordDirty && (
                                     <button
                                         type="button"
                                         disabled={loadingEditPassword}
                                         onClick={handleLoadCurrentPasswordForEdit}
-                                        className="text-[11px] font-medium text-primary hover:underline disabled:opacity-50"
+                                        className="nf-notif-panel__action-btn"
+                                        style={{ color: 'var(--text-primary)', textDecoration: 'underline' }}
                                     >
                                         {loadingEditPassword ? 'Carregando...' : 'Ver/editar atual'}
                                     </button>
                                 )}
                             </div>
-                            <div className="relative">
+                            <div className="nf-password-input-wrap">
                                 <input
                                     type={editShowPassword ? 'text' : 'password'}
                                     value={editPassword}
@@ -355,15 +336,15 @@ export default function CredentialDetailPanel({
                                             : '••••••••'
                                     }
                                     autoComplete="new-password"
-                                    className="w-full rounded-lg border border-white/10 bg-background-dark py-2.5 pl-3.5 pr-10 text-sm text-white outline-none transition-colors placeholder:text-text-muted focus:border-primary/60"
+                                    className="nf-input"
                                 />
                                 <button
                                     type="button"
                                     onClick={() => setEditShowPassword(prev => !prev)}
-                                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-muted transition-colors hover:text-white"
+                                    className="nf-password-input-wrap__toggle"
                                     title={editShowPassword ? 'Ocultar senha' : 'Mostrar senha'}
                                 >
-                                    <span className="material-symbols-outlined leading-none" style={{ fontSize: '18px' }}>
+                                    <span className="nf-icon nf-icon--md">
                                         {editShowPassword ? 'visibility_off' : 'visibility'}
                                     </span>
                                 </button>
@@ -372,31 +353,29 @@ export default function CredentialDetailPanel({
                     </div>
 
                     <div>
-                        <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-text-secondary">
-                            Observações
-                        </label>
+                        <label className="nf-label">Observações</label>
                         <textarea
                             rows={3}
                             value={editNotes}
                             onChange={event => setEditNotes(event.target.value)}
                             placeholder="Ex.: Autenticação em 2 fatores, e-mail de recuperação, instruções..."
-                            className="w-full resize-none rounded-lg border border-white/10 bg-background-dark px-3.5 py-2.5 text-sm text-white outline-none transition-colors placeholder:text-text-muted focus:border-primary/60"
+                            className="nf-textarea"
                         />
                     </div>
 
-                    <div className="flex items-center justify-end gap-2.5 border-t border-white/10 pt-4">
+                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', paddingTop: '12px', borderTop: '1px solid var(--border-subtle)' }}>
                         <button
                             type="button"
                             disabled={saving}
                             onClick={handleCancelEdit}
-                            className="rounded-lg border border-white/10 px-4 py-2 text-sm font-medium text-text-secondary transition-colors hover:bg-white/5 hover:text-white"
+                            className="nf-btn nf-btn--secondary"
                         >
                             Cancelar
                         </button>
                         <button
                             type="submit"
                             disabled={saving}
-                            className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2 text-sm font-bold text-black transition-opacity hover:opacity-90 disabled:opacity-50"
+                            className="nf-btn nf-btn--primary"
                         >
                             {saving ? 'Salvando...' : 'Salvar alterações'}
                         </button>
@@ -407,21 +386,18 @@ export default function CredentialDetailPanel({
     }
 
     return (
-        <div className="overflow-hidden rounded-xl border border-white/10 bg-surface-dark shadow-lg">
-            {/* View Header */}
-            <div className="flex items-start justify-between gap-4 border-b border-white/10 px-6 py-5">
-                <div className="flex min-w-0 items-center gap-3.5">
-                    <div className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary">
-                        <span className="material-symbols-outlined leading-none" style={{ fontSize: '22px' }}>
-                            vpn_key
-                        </span>
+        <div className="nf-cred-panel">
+            <div className="nf-cred-panel__header">
+                <div className="nf-cred-card__left">
+                    <div className="nf-cred-card__icon">
+                        <span className="nf-icon nf-icon--lg">vpn_key</span>
                     </div>
-                    <div className="min-w-0">
-                        <h2 className="truncate text-lg font-bold text-white">
+                    <div className="nf-cred-card__body">
+                        <h2 className="nf-cred-card__title" style={{ fontSize: '18px' }}>
                             {credential.service_name}
                         </h2>
-                        <p className="truncate text-xs text-text-muted">
-                            Cliente: <span className="font-medium text-text-secondary">{clientName}</span>
+                        <p className="nf-cred-card__meta">
+                            Cliente: <strong style={{ color: 'var(--text-primary)' }}>{clientName}</strong>
                         </p>
                     </div>
                 </div>
@@ -429,97 +405,82 @@ export default function CredentialDetailPanel({
                 <button
                     type="button"
                     onClick={onClose}
-                    className="flex size-8 shrink-0 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-white/5 hover:text-white"
+                    className="nf-icon-btn"
                     title="Fechar detalhes (Esc)"
                 >
-                    <span className="material-symbols-outlined leading-none" style={{ fontSize: '20px' }}>
-                        close
-                    </span>
+                    <span className="nf-icon nf-icon--lg">close</span>
                 </button>
             </div>
 
-            {/* Body */}
-            <div className="space-y-4 px-6 py-5">
+            <div className="nf-cred-panel__body">
                 {/* URL */}
-                <div className="rounded-lg border border-white/5 bg-background-dark/70 p-3.5">
-                    <div className="mb-1 flex items-center justify-between gap-2">
-                        <span className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
-                            URL
-                        </span>
+                <div className="nf-cred-field">
+                    <div className="nf-cred-field__top">
+                        <span className="nf-cred-field__label">URL</span>
                         {credential.url && (
-                            <div className="flex items-center gap-1">
+                            <div className="nf-cred-field__actions">
                                 <a
                                     href={toSafeHref(credential.url)}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-medium text-primary transition-colors hover:bg-primary/10"
+                                    className="nf-btn nf-btn--sm nf-btn--ghost"
                                 >
-                                    <span className="material-symbols-outlined leading-none" style={{ fontSize: '15px' }}>
-                                        open_in_new
-                                    </span>
+                                    <span className="nf-icon nf-icon--xs">open_in_new</span>
                                     Abrir
                                 </a>
                                 <button
                                     type="button"
                                     onClick={() => handleCopy(credential.url, 'URL')}
-                                    className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-medium text-text-secondary transition-colors hover:bg-white/5 hover:text-white"
+                                    className="nf-btn nf-btn--sm nf-btn--ghost"
                                 >
-                                    <span className="material-symbols-outlined leading-none" style={{ fontSize: '15px' }}>
-                                        content_copy
-                                    </span>
+                                    <span className="nf-icon nf-icon--xs">content_copy</span>
                                     Copiar
                                 </button>
                             </div>
                         )}
                     </div>
                     {credential.url ? (
-                        <p className="break-all text-sm text-white">{credential.url}</p>
+                        <p className="nf-cred-field__value">{credential.url}</p>
                     ) : (
-                        <p className="text-sm italic text-text-muted">Não informada</p>
+                        <p className="nf-cred-field__empty">Não informada</p>
                     )}
                 </div>
 
                 {/* Usuário */}
-                <div className="rounded-lg border border-white/5 bg-background-dark/70 p-3.5">
-                    <div className="mb-1 flex items-center justify-between gap-2">
-                        <span className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
-                            Usuário / E-mail
-                        </span>
+                <div className="nf-cred-field">
+                    <div className="nf-cred-field__top">
+                        <span className="nf-cred-field__label">Usuário / E-mail</span>
                         {credential.username && (
                             <button
                                 type="button"
                                 onClick={() => handleCopy(credential.username, 'Usuário')}
-                                className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-medium text-text-secondary transition-colors hover:bg-white/5 hover:text-white"
+                                className="nf-btn nf-btn--sm nf-btn--ghost"
                             >
-                                <span className="material-symbols-outlined leading-none" style={{ fontSize: '15px' }}>
-                                    content_copy
-                                </span>
+                                <span className="nf-icon nf-icon--xs">content_copy</span>
                                 Copiar
                             </button>
                         )}
                     </div>
                     {credential.username ? (
-                        <p className="break-all font-mono text-sm text-white">{credential.username}</p>
+                        <p className="nf-cred-field__value nf-cred-field__value--mono">{credential.username}</p>
                     ) : (
-                        <p className="text-sm italic text-text-muted">Não informado</p>
+                        <p className="nf-cred-field__empty">Não informado</p>
                     )}
                 </div>
 
-                {/* Senha (descriptografada sob demanda no servidor) */}
-                <div className="rounded-lg border border-white/5 bg-background-dark/70 p-3.5">
-                    <div className="mb-1 flex items-center justify-between gap-2">
-                        <span className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
-                            Senha
-                        </span>
+                {/* Senha */}
+                <div className="nf-cred-field">
+                    <div className="nf-cred-field__top">
+                        <span className="nf-cred-field__label">Senha</span>
                         {credential.has_password && (
-                            <div className="flex items-center gap-1">
+                            <div className="nf-cred-field__actions">
                                 <button
                                     type="button"
                                     disabled={loadingPassword}
                                     onClick={handleTogglePassword}
-                                    className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-medium text-text-secondary transition-colors hover:bg-white/5 hover:text-white disabled:opacity-50"
+                                    className="nf-btn nf-btn--sm nf-btn--ghost"
                                 >
-                                    <span className="material-symbols-outlined leading-none" style={{ fontSize: '15px' }}>
+                                    <span className="nf-icon nf-icon--xs">
                                         {showPassword ? 'visibility_off' : 'visibility'}
                                     </span>
                                     {loadingPassword ? 'Carregando...' : showPassword ? 'Ocultar' : 'Mostrar'}
@@ -528,59 +489,58 @@ export default function CredentialDetailPanel({
                                     type="button"
                                     disabled={loadingPassword}
                                     onClick={handleCopyPassword}
-                                    className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-medium text-primary transition-colors hover:bg-primary/10 disabled:opacity-50"
+                                    className="nf-btn nf-btn--sm nf-btn--secondary"
                                 >
-                                    <span className="material-symbols-outlined leading-none" style={{ fontSize: '15px' }}>
-                                        content_copy
-                                    </span>
+                                    <span className="nf-icon nf-icon--xs">content_copy</span>
                                     Copiar
                                 </button>
                             </div>
                         )}
                     </div>
                     {credential.has_password ? (
-                        <p className="break-all font-mono text-sm text-white">
+                        <p className="nf-cred-field__value nf-cred-field__value--mono">
                             {showPassword && cachedPassword !== null ? cachedPassword : '••••••••••••'}
                         </p>
                     ) : (
-                        <p className="text-sm italic text-text-muted">Não informada</p>
+                        <p className="nf-cred-field__empty">Não informada</p>
                     )}
                 </div>
 
                 {/* Observações */}
-                <div className="rounded-lg border border-white/5 bg-background-dark/70 p-3.5">
-                    <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-text-muted">
-                        Observações
-                    </span>
+                <div className="nf-cred-field">
+                    <div className="nf-cred-field__top">
+                        <span className="nf-cred-field__label">Observações</span>
+                    </div>
                     {credential.notes ? (
-                        <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-text-secondary">
+                        <p className="nf-cred-field__value nf-cred-field__value--notes">
                             {credential.notes}
                         </p>
                     ) : (
-                        <p className="text-sm italic text-text-muted">Sem observações cadastradas</p>
+                        <p className="nf-cred-field__empty">Sem observações cadastradas</p>
                     )}
                 </div>
             </div>
 
-            {/* Footer */}
-            <div className="flex flex-col gap-3 border-t border-white/10 bg-background-dark/40 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
-                <div className="min-w-0 text-xs text-text-muted">
+            <div className="nf-cred-panel__footer">
+                <div className="nf-cred-panel__audit">
                     <p>Atualizado em {formattedUpdatedAt}</p>
                     {updatedByLabel && (
-                        <p className="mt-0.5 truncate">
-                            Por: <span className="text-text-secondary">{updatedByLabel}</span>
+                        <p className="nf-cred-panel__audit-author">
+                            Por: <strong style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{updatedByLabel}</strong>
                         </p>
                     )}
                 </div>
 
                 {confirmDelete ? (
-                    <div className="flex shrink-0 items-center gap-2">
-                        <span className="text-xs font-medium text-red-400">Confirmar exclusão?</span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+                        <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--status-danger)' }}>
+                            Confirmar exclusão?
+                        </span>
                         <button
                             type="button"
                             disabled={deleting}
                             onClick={() => setConfirmDeleteId(null)}
-                            className="rounded-lg border border-white/10 px-3 py-1.5 text-xs font-medium text-text-secondary transition-colors hover:bg-white/5 hover:text-white"
+                            className="nf-btn nf-btn--sm nf-btn--secondary"
                         >
                             Cancelar
                         </button>
@@ -588,31 +548,27 @@ export default function CredentialDetailPanel({
                             type="button"
                             disabled={deleting}
                             onClick={handleConfirmDelete}
-                            className="rounded-lg bg-red-500 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-red-600 disabled:opacity-50"
+                            className="nf-btn nf-btn--sm nf-btn--danger-solid"
                         >
                             {deleting ? 'Excluindo...' : 'Excluir'}
                         </button>
                     </div>
                 ) : (
-                    <div className="flex shrink-0 items-center gap-2">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
                         <button
                             type="button"
                             onClick={() => setConfirmDeleteId(credential.id)}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2 text-xs font-semibold text-red-400 transition-colors hover:bg-red-500/20"
+                            className="nf-btn nf-btn--sm nf-btn--danger"
                         >
-                            <span className="material-symbols-outlined leading-none" style={{ fontSize: '15px' }}>
-                                delete
-                            </span>
+                            <span className="nf-icon nf-icon--xs">delete</span>
                             Excluir
                         </button>
                         <button
                             type="button"
                             onClick={handleStartEdit}
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-xs font-bold text-black transition-opacity hover:opacity-90"
+                            className="nf-btn nf-btn--sm nf-btn--primary"
                         >
-                            <span className="material-symbols-outlined leading-none" style={{ fontSize: '15px' }}>
-                                edit
-                            </span>
+                            <span className="nf-icon nf-icon--xs">edit</span>
                             Editar
                         </button>
                     </div>

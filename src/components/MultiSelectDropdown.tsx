@@ -43,7 +43,6 @@ export default function MultiSelectDropdown({
 
         if (isOpen) {
             document.addEventListener('mousedown', handleClickOutside);
-            // Focus search input when opening
             const searchInput = dropdownRef.current?.querySelector('input');
             if (searchInput) setTimeout(() => searchInput.focus(), 50);
         }
@@ -61,51 +60,63 @@ export default function MultiSelectDropdown({
         }
     };
 
-
+    const triggerLabel =
+        selectedValues.length === 0
+            ? placeholder
+            : selectedValues.length === 1
+                ? selectedOptions[0]?.name
+                : `${selectedValues.length} selecionados`;
 
     return (
-        <div className={`space-y-1 ${className}`} ref={dropdownRef}>
-            {label && <label className="text-xs font-medium text-text-muted">{label}</label>}
+        <div className={className} ref={dropdownRef}>
+            {label && <label className="nf-label">{label}</label>}
 
-            <div className="relative">
+            <div className="nf-select-wrap">
                 <button
                     type="button"
                     onClick={() => setIsOpen(!isOpen)}
-                    className={`flex items-center justify-between gap-2 px-3 py-2 bg-[#112217] border border-[#326744] hover:bg-[#162e21] rounded-lg text-sm transition-colors w-full text-left h-[38px] ${isOpen ? 'ring-1 ring-primary border-primary' : ''}`}
+                    className={`nf-select-trigger ${isOpen ? 'nf-select-trigger--open' : ''}`}
+                    style={{ height: '38px' }}
                 >
-                    <div className="flex items-center gap-2 overflow-hidden">
-                        {icon && <span className="material-symbols-outlined text-[#92c9a4] text-[18px]">{icon}</span>}
-                        <span className={`truncate ${selectedValues.length > 0 ? 'text-white' : 'text-[#92c9a4]'}`}>
-                            {selectedValues.length === 0
-                                ? placeholder
-                                : (selectedValues.length === 1
-                                    ? selectedOptions[0]?.name
-                                    : `${selectedValues.length} selecionados`
-                                )
-                            }
+                    <div className="nf-select-trigger__content">
+                        {icon && (
+                            <span className="nf-icon nf-icon--md" style={{ color: 'var(--text-secondary)' }}>
+                                {icon}
+                            </span>
+                        )}
+                        <span className={`nf-select-trigger__text ${selectedValues.length === 0 ? 'nf-select-trigger__placeholder' : ''}`}>
+                            {triggerLabel}
                         </span>
                     </div>
-                    <span className={`material-symbols-outlined text-[#92c9a4] text-[18px] transition-transform ${isOpen ? 'rotate-180' : ''}`}>
+                    <span
+                        className="nf-icon nf-icon--md"
+                        style={{
+                            color: 'var(--text-secondary)',
+                            transform: isOpen ? 'rotate(180deg)' : 'none',
+                            transition: 'transform 180ms ease',
+                        }}
+                    >
                         expand_more
                     </span>
                 </button>
 
                 {isOpen && (
-                    <div className="absolute top-full left-0 mt-2 w-full bg-[#162e21] border border-[#23482f] rounded-xl shadow-xl z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-100 flex flex-col max-h-[300px]">
-                        <div className="p-2 border-b border-[#23482f]">
-                            <div className="relative">
-                                <span className="absolute left-2 top-1.5 material-symbols-outlined text-[16px] text-text-muted">search</span>
+                    <div className="nf-popover" style={{ left: 0, right: 0, top: 'calc(100% + 6px)' }}>
+                        <div className="nf-select-search">
+                            <div className="nf-search-field">
+                                <span className="nf-icon nf-icon--sm nf-search-field__icon">search</span>
                                 <input
                                     type="text"
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
                                     placeholder="Buscar..."
-                                    className="w-full bg-[#23482f] border-none rounded-md pl-8 pr-2 py-1.5 text-xs text-white placeholder-text-muted focus:ring-1 focus:ring-primary"
+                                    className="nf-input nf-search-field__input"
+                                    style={{ paddingTop: '6px', paddingBottom: '6px', fontSize: '12px' }}
                                 />
                             </div>
                         </div>
 
-                        <div className="overflow-y-auto custom-scrollbar p-1 flex-1">
+                        <div style={{ maxHeight: '240px', overflowY: 'auto', padding: '4px' }}>
                             {filteredOptions.length > 0 ? (
                                 filteredOptions.map(option => {
                                     const isSelected = selectedValues.includes(option.id);
@@ -114,24 +125,17 @@ export default function MultiSelectDropdown({
                                             key={option.id}
                                             type="button"
                                             onClick={() => handleToggleOption(option.id)}
-                                            className={`w-full text-left px-3 py-2 text-sm rounded-lg transition-colors flex items-center justify-between group mb-0.5
-                                                ${isSelected
-                                                    ? 'bg-primary/20 text-white'
-                                                    : 'text-gray-300 hover:bg-white/5 hover:text-white'
-                                                }
-                                            `}
+                                            className={`nf-select-option ${isSelected ? 'nf-select-option--selected' : ''}`}
                                         >
                                             <span>{option.name}</span>
-                                            {isSelected && (
-                                                <span className="material-symbols-outlined text-primary text-[16px]">check</span>
-                                            )}
+                                            {isSelected && <span className="nf-icon nf-icon--sm">check</span>}
                                         </button>
                                     );
                                 })
                             ) : (
-                                <div className="px-4 py-8 text-sm text-text-muted text-center flex flex-col items-center gap-2">
-                                    <span className="material-symbols-outlined text-[24px] opacity-50">search_off</span>
-                                    Nenhum resultado encontrado
+                                <div className="nf-empty-state" style={{ padding: '24px 12px', fontSize: '12px' }}>
+                                    <span className="nf-icon nf-icon--lg" style={{ opacity: 0.45 }}>search_off</span>
+                                    <span>Nenhum resultado encontrado</span>
                                 </div>
                             )}
                         </div>

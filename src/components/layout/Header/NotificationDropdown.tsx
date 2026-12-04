@@ -29,7 +29,6 @@ export default function NotificationDropdown({
         if (notification.task) {
             let targetUrl = `/tasks/${notification.task.task_number}`;
 
-            // Auto-switch to comments tab for specific types
             if (['COMMENT', 'MENTION', 'MOVEMENT'].includes(notification.type)) {
                 targetUrl += `?tab=comments`;
             }
@@ -37,7 +36,6 @@ export default function NotificationDropdown({
             navigate(targetUrl);
             onClose();
         } else if (notification.task_id) {
-            // Fallback for verification/legacy
             navigate(`/tasks/${notification.task_id}`);
             onClose();
         }
@@ -53,36 +51,45 @@ export default function NotificationDropdown({
         }
     };
 
-    const getColor = (type: string) => {
+    const getBadgeStyle = (type: string): React.CSSProperties => {
         switch (type) {
-            case 'ASSIGNMENT': return 'text-blue-400 bg-blue-400/10';
-            case 'MOVEMENT': return 'text-purple-400 bg-purple-400/10';
-            case 'COMMENT': return 'text-yellow-400 bg-yellow-400/10';
-            case 'MENTION': return 'text-orange-400 bg-orange-400/10';
-            default: return 'text-gray-400 bg-gray-400/10';
+            case 'ASSIGNMENT':
+                return { color: 'var(--status-info)', backgroundColor: 'var(--status-info-bg)' };
+            case 'MOVEMENT':
+                return { color: 'var(--status-success)', backgroundColor: 'var(--status-success-bg)' };
+            case 'COMMENT':
+                return { color: 'var(--status-warning)', backgroundColor: 'var(--status-warning-bg)' };
+            case 'MENTION':
+                return { color: 'var(--status-danger)', backgroundColor: 'var(--status-danger-bg)' };
+            default:
+                return { color: 'var(--text-secondary)', backgroundColor: 'var(--bg-surface-hover)' };
         }
     };
 
     return (
-        <div className="absolute right-0 top-full mt-2 w-80 md:w-96 bg-[#162e21] border border-[#23482f] rounded-xl shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-100 flex flex-col max-h-[80vh]">
+        <div className="nf-popover nf-notif-panel">
             {/* Header */}
-            <div className="p-4 border-b border-white/5 flex justify-between items-center bg-black/20">
-                <h3 className="text-white font-bold text-sm">Notificações</h3>
-                <div className="flex items-center gap-2">
+            <div className="nf-notif-panel__header">
+                <h3 className="nf-notif-panel__title">Notificações</h3>
+                <div className="nf-notif-panel__actions">
                     {notifications.length > 0 && (
                         <button
+                            type="button"
                             onClick={onClearAll}
-                            className="text-[10px] text-gray-400 hover:text-red-400 transition-colors flex items-center gap-1"
+                            className="nf-notif-panel__action-btn"
                             title="Limpar todas as notificações"
+                            style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}
                         >
-                            <span className="material-symbols-outlined text-[12px]">delete</span>
+                            <span className="nf-icon nf-icon--xs">delete</span>
                             Limpar
                         </button>
                     )}
                     {notifications.some(n => !n.is_read) && (
                         <button
+                            type="button"
                             onClick={onMarkAllAsRead}
-                            className="text-xs text-primary hover:underline hover:text-primary/80"
+                            className="nf-notif-panel__action-btn"
+                            style={{ color: 'var(--text-primary)' }}
                         >
                             Marcar lidas
                         </button>
@@ -91,39 +98,51 @@ export default function NotificationDropdown({
             </div>
 
             {/* List */}
-            <div className="flex-1 overflow-y-auto custom-scrollbar p-2 space-y-1">
+            <div className="nf-notif-panel__list">
                 {loading ? (
-                    <div className="p-8 text-center text-gray-500 text-xs animate-pulse">Carregando...</div>
+                    <div className="nf-empty-state" style={{ padding: '32px 16px', fontSize: '12px' }}>
+                        Carregando...
+                    </div>
                 ) : notifications.length === 0 ? (
-                    <div className="p-8 text-center flex flex-col items-center gap-2 text-gray-500">
-                        <span className="material-symbols-outlined text-[32px] opacity-50">notifications_off</span>
-                        <p className="text-xs">Nenhuma notificação recente.</p>
+                    <div className="nf-empty-state" style={{ padding: '36px 16px', fontSize: '12px' }}>
+                        <span className="nf-icon nf-icon--xl" style={{ opacity: 0.45 }}>
+                            notifications_off
+                        </span>
+                        <p style={{ margin: 0 }}>Nenhuma notificação recente.</p>
                     </div>
                 ) : (
                     notifications.map(notification => (
                         <button
                             key={notification.id}
+                            type="button"
                             onClick={() => handleClick(notification)}
-                            className={`w-full text-left p-3 rounded-lg flex gap-3 transition-colors group relative ${notification.is_read ? 'hover:bg-white/5 opacity-70 hover:opacity-100' : 'bg-white/5 hover:bg-white/10'
-                                }`}
+                            className={`nf-notif-item ${!notification.is_read ? 'nf-notif-item--unread' : ''}`}
+                            style={{ width: '100%', borderLeft: 'none', borderRight: 'none', borderTop: 'none', textAlign: 'left', background: notification.is_read ? 'transparent' : undefined }}
                         >
-                            <div className={`mt-0.5 size-8 rounded-full flex items-center justify-center flex-shrink-0 ${getColor(notification.type)}`}>
-                                <span className="material-symbols-outlined text-[16px]">{getIcon(notification.type)}</span>
+                            <div
+                                style={{
+                                    ...getBadgeStyle(notification.type),
+                                    width: '32px',
+                                    height: '32px',
+                                    borderRadius: '9999px',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    flexShrink: 0,
+                                }}
+                            >
+                                <span className="nf-icon nf-icon--sm">{getIcon(notification.type)}</span>
                             </div>
-                            <div className="flex-1 min-w-0">
-                                <div className="flex justify-between items-start gap-2">
-                                    <p className={`text-sm truncate pr-4 ${notification.is_read ? 'text-gray-300' : 'text-white font-semibold'}`}>
+                            <div className="nf-notif-item__body">
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' }}>
+                                    <p className="nf-notif-item__title" style={{ fontWeight: notification.is_read ? 500 : 700 }}>
                                         {notification.title}
                                     </p>
-                                    {!notification.is_read && (
-                                        <span className="size-2 rounded-full bg-primary flex-shrink-0 mt-1.5 animate-pulse"></span>
-                                    )}
+                                    {!notification.is_read && <span className="nf-notif-item__dot" />}
                                 </div>
-                                <p className="text-xs text-gray-400 line-clamp-2 leading-relaxed mt-0.5">
-                                    {notification.message}
-                                </p>
-                                <p className="text-[10px] text-gray-500 mt-2 flex items-center gap-1">
-                                    <span className="material-symbols-outlined text-[10px]">schedule</span>
+                                <p className="nf-notif-item__message">{notification.message}</p>
+                                <p className="nf-notif-item__time" style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                    <span className="nf-icon" style={{ fontSize: '12px' }}>schedule</span>
                                     {formatDistanceToNow(new Date(notification.created_at), { addSuffix: true, locale: ptBR })}
                                 </p>
                             </div>
@@ -133,9 +152,17 @@ export default function NotificationDropdown({
             </div>
 
             {/* Footer */}
-            <div className="p-2 border-t border-white/5 bg-black/20 rounded-b-xl text-center">
-                {/* Could link to a full notifications page here if existed */}
-                <span className="text-[10px] text-gray-600 block py-1">NowFlow Notifications System</span>
+            <div
+                style={{
+                    padding: '8px 12px',
+                    borderTop: '1px solid var(--border-subtle)',
+                    backgroundColor: 'var(--bg-surface-subtle)',
+                    textAlign: 'center',
+                    fontSize: '11px',
+                    color: 'var(--text-muted)',
+                }}
+            >
+                NowFlow Notificações
             </div>
         </div>
     );

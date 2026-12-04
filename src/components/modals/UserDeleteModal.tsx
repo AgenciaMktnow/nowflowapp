@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { supabase } from '../../lib/supabase';
 import SelectDropdown from '../SelectDropdown';
 
-
 interface User {
     id: string;
     full_name: string;
@@ -17,45 +16,52 @@ interface UserDeleteModalProps {
     allUsers: User[];
 }
 
-export default function UserDeleteModal({ isOpen, onClose, onConfirm, userToDelete, allUsers }: UserDeleteModalProps) {
+export default function UserDeleteModal({
+    isOpen,
+    onClose,
+    onConfirm,
+    userToDelete,
+    allUsers,
+}: UserDeleteModalProps) {
     const [taskCount, setTaskCount] = useState<number | null>(null);
     const [isLoadingCount, setIsLoadingCount] = useState(false);
     const [selectedOwnerId, setSelectedOwnerId] = useState<string>('');
     const [isSubmitting, setIsSubmitting] = useState(false);
 
-    // Filter out the user being deleted from the potential owners list
     const potentialOwners = allUsers.filter(u => u.id !== userToDelete.id);
-
-    // Map to options for SelectDropdown
     const ownerOptions = potentialOwners.map(u => ({
         label: u.full_name,
-        value: u.id
+        value: u.id,
     }));
 
     useEffect(() => {
-        if (isOpen && userToDelete.id) {
-            fetchTaskCount();
-            setSelectedOwnerId(''); // Reset selection
-        }
+        if (!isOpen || !userToDelete.id) return;
+        let cancelled = false;
+
+        const fetchTaskCount = async () => {
+            setIsLoadingCount(true);
+            setSelectedOwnerId('');
+            try {
+                const { count, error } = await supabase
+                    .from('tasks')
+                    .select('*', { count: 'exact', head: true })
+                    .eq('assignee_id', userToDelete.id);
+
+                if (error) throw error;
+                if (!cancelled) setTaskCount(count || 0);
+            } catch (error) {
+                console.error('Error fetching task count:', error);
+                if (!cancelled) setTaskCount(0);
+            } finally {
+                if (!cancelled) setIsLoadingCount(false);
+            }
+        };
+
+        fetchTaskCount();
+        return () => {
+            cancelled = true;
+        };
     }, [isOpen, userToDelete]);
-
-    const fetchTaskCount = async () => {
-        setIsLoadingCount(true);
-        try {
-            const { count, error } = await supabase
-                .from('tasks')
-                .select('*', { count: 'exact', head: true })
-                .eq('assignee_id', userToDelete.id);
-
-            if (error) throw error;
-            setTaskCount(count || 0);
-        } catch (error) {
-            console.error('Error fetching task count:', error);
-            setTaskCount(0);
-        } finally {
-            setIsLoadingCount(false);
-        }
-    };
 
     const handleConfirm = async () => {
         setIsSubmitting(true);
@@ -63,7 +69,6 @@ export default function UserDeleteModal({ isOpen, onClose, onConfirm, userToDele
             await onConfirm(userToDelete.id, selectedOwnerId || null);
             onClose();
         } catch (error) {
-            // Error handling is usually done in the parent, this catch is just to stop loading state if needed
             console.error(error);
         } finally {
             setIsSubmitting(false);
@@ -73,85 +78,101 @@ export default function UserDeleteModal({ isOpen, onClose, onConfirm, userToDele
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-            <div className="w-full max-w-md bg-[#102216] border border-[#23482f] rounded-xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
-                {/* Header */}
-                <div className="p-6 border-b border-[#23482f] bg-[#162E20]">
-                    <h3 className="text-xl font-bold text-white flex items-center gap-2">
-                        <span className="material-symbols-outlined text-red-500">warning</span>
-                        Excluir Usuário
-                    </h3>
+        <div className="nf-modal-backdrop" onClick={() => !isSubmitting && onClose()}>
+            <div
+                className="nf-modal"
+                style={{ maxWidth: '460px' }}
+                onClick={e => e.stopPropagation()}
+            >
+                <div className="nf-modal__header">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <span className="nf-icon nf-icon--xl" style={{ color: 'var(--status-danger)' }}>
+                            warning
+                        </span>
+                        <h3 className="nf-modal__title">Excluir Usuário</h3>
+                    </div>
+                    <button
+                        type="button"
+                        disabled={isSubmitting}
+                        onClick={onClose}
+                        className="nf-icon-btn"
+                    >
+                        <span className="nf-icon nf-icon--lg">close</span>
+                    </button>
                 </div>
 
-                {/* Body */}
-                <div className="p-6 space-y-6">
-                    <p className="text-slate-300">
-                        Você está prestes a excluir <strong className="text-white">{userToDelete.full_name}</strong>.
+                <div className="nf-modal__body" style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+                    <p style={{ margin: 0, fontSize: '14px', color: 'var(--text-secondary)' }}>
+                        Você está prestes a excluir{' '}
+                        <strong style={{ color: 'var(--text-primary)' }}>{userToDelete.full_name}</strong>.
                     </p>
 
-                    <div className="bg-[#1a3524] rounded-lg p-4 border border-[#2a4e38]">
-                        <div className="flex items-center gap-3 mb-2">
-                            <span className="material-symbols-outlined text-primary">assignment</span>
-                            <span className="text-sm font-medium text-[#92c9a4]">Tarefas Vinculadas</span>
+                    <div className="nf-cred-field">
+                        <div className="nf-cred-field__top">
+                            <span className="nf-cred-field__label" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                                <span className="nf-icon nf-icon--sm">assignment</span>
+                                Tarefas Vinculadas
+                            </span>
                         </div>
                         {isLoadingCount ? (
-                            <div className="h-6 w-24 bg-[#23482f] rounded animate-pulse"></div>
+                            <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>Calculando...</span>
                         ) : (
-                            <p className="text-2xl font-bold text-white">
-                                {taskCount} <span className="text-sm font-normal text-slate-400">tarefas pendentes</span>
+                            <p style={{ margin: 0, fontSize: '22px', fontWeight: 700, color: 'var(--text-primary)' }}>
+                                {taskCount}{' '}
+                                <span style={{ fontSize: '13px', fontWeight: 400, color: 'var(--text-secondary)' }}>
+                                    tarefas pendentes
+                                </span>
                             </p>
                         )}
                     </div>
 
                     {taskCount && taskCount > 0 ? (
-                        <div className="space-y-2">
-                            <label className="text-sm font-medium text-slate-300 block">
-                                Para quem deseja transferi-las?
-                            </label>
+                        <div>
+                            <label className="nf-label">Para quem deseja transferi-las?</label>
                             <SelectDropdown
                                 options={ownerOptions}
                                 value={selectedOwnerId}
                                 onChange={setSelectedOwnerId}
                                 placeholder="Selecione um novo responsável"
-                                className="w-full"
                                 icon="person"
                             />
                             {!selectedOwnerId && (
-                                <p className="text-xs text-amber-500/80 flex items-center gap-1 mt-1">
-                                    <span className="material-symbols-outlined text-[14px]">info</span>
+                                <p style={{ margin: '8px 0 0', fontSize: '12px', color: 'var(--status-warning)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                    <span className="nf-icon nf-icon--xs">info</span>
                                     Se não transferir, as tarefas ficarão sem responsável.
                                 </p>
                             )}
                         </div>
                     ) : (
-                        <p className="text-sm text-slate-400 italic">
+                        <p style={{ margin: 0, fontSize: '13px', fontStyle: 'italic', color: 'var(--text-secondary)' }}>
                             Este usuário não possui tarefas ativas para transferir.
                         </p>
                     )}
                 </div>
 
-                {/* Footer */}
-                <div className="p-4 bg-[#14261d] border-t border-[#23482f] flex justify-end gap-3">
+                <div className="nf-modal__footer">
                     <button
+                        type="button"
                         onClick={onClose}
                         disabled={isSubmitting}
-                        className="px-4 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/5 transition-colors font-medium text-sm"
+                        className="nf-btn nf-btn--secondary"
                     >
                         Cancelar
                     </button>
                     <button
+                        type="button"
                         onClick={handleConfirm}
                         disabled={isSubmitting}
-                        className="px-4 py-2 rounded-lg bg-red-500/10 border border-red-500/50 text-red-500 hover:bg-red-500 hover:text-white transition-all font-bold text-sm flex items-center gap-2 shadow-lg shadow-red-500/10"
+                        className="nf-btn nf-btn--danger"
                     >
                         {isSubmitting ? (
                             <>
-                                <span className="material-symbols-outlined animate-spin text-[18px]">progress_activity</span>
+                                <span className="nf-icon nf-icon--md nf-spin">progress_activity</span>
                                 Processando...
                             </>
                         ) : (
                             <>
-                                <span className="material-symbols-outlined text-[18px]">delete</span>
+                                <span className="nf-icon nf-icon--md">delete</span>
                                 {selectedOwnerId ? 'Transferir e Excluir' : 'Confirmar Exclusão'}
                             </>
                         )}

@@ -8,34 +8,16 @@ export interface DropdownOption {
 }
 
 interface DropdownProps {
-    /** Current selected value */
     value: string;
-    /** Array of options */
     options: DropdownOption[];
-    /** Callback when option is selected */
     onChange: (value: string) => void;
-    /** Optional placeholder text */
     placeholder?: string;
-    /** Optional minimum width (default: 200px) */
     minWidth?: string;
-    /** Optional alignment for dropdown menu (default: left) */
     align?: 'left' | 'right';
-    /** Optional custom className for button */
     className?: string;
-    /** Optional disabled state */
     disabled?: boolean;
 }
 
-/**
- * NowFlow Standard Dropdown Component
- * 
- * Features:
- * - Click-outside detection (auto-close)
- * - Dark/Neon styling with green glow when active
- * - Shadow-2xl for depth
- * - Checkmark on selected option
- * - Smooth animations
- */
 export default function Dropdown({
     value,
     options,
@@ -49,7 +31,6 @@ export default function Dropdown({
     const [isOpen, setIsOpen] = useState(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
 
-    // Click-outside detection
     useClickOutside(dropdownRef, () => setIsOpen(false));
 
     const selectedOption = options.find(opt => opt.value === value);
@@ -61,57 +42,62 @@ export default function Dropdown({
     };
 
     return (
-        <div className="relative" ref={dropdownRef}>
-            {/* Trigger Button */}
+        <div className="nf-select-wrap" style={{ width: 'auto' }} ref={dropdownRef}>
             <button
+                type="button"
                 onClick={() => !disabled && setIsOpen(!isOpen)}
                 disabled={disabled}
-                className={`bg-surface-dark border text-white text-sm font-medium rounded-lg px-4 py-2 cursor-pointer transition-all focus:outline-none flex items-center gap-2 justify-between ${isOpen
-                    ? 'border-primary ring-2 ring-primary/50 shadow-[0_0_20px_rgba(19,236,91,0.3)]'
-                    : 'border-white/10 hover:border-primary/50'
-                    } ${disabled ? 'opacity-50 cursor-not-allowed' : ''} ${className}`}
-                style={{ minWidth }}
+                className={`nf-select-trigger ${isOpen ? 'nf-select-trigger--open' : ''} ${className}`.trim()}
+                style={{ minWidth, opacity: disabled ? 0.5 : 1 }}
             >
-                <span className="flex items-center gap-2">
+                <span className="nf-select-trigger__content">
                     {selectedOption?.icon && (
-                        <span className="material-symbols-outlined text-sm">{selectedOption.icon}</span>
+                        <span className="nf-icon nf-icon--sm">{selectedOption.icon}</span>
                     )}
-                    {displayText}
+                    <span className={`nf-select-trigger__text ${!selectedOption ? 'nf-select-trigger__placeholder' : ''}`}>
+                        {displayText}
+                    </span>
                 </span>
                 <span
-                    className={`material-symbols-outlined text-sm transition-all ${isOpen ? 'rotate-180 text-primary' : 'text-text-muted'
-                        }`}
+                    className="nf-icon nf-icon--md"
+                    style={{
+                        color: 'var(--text-secondary)',
+                        transform: isOpen ? 'rotate(180deg)' : 'none',
+                        transition: 'transform 180ms ease',
+                    }}
                 >
                     expand_more
                 </span>
             </button>
 
-            {/* Dropdown Menu */}
             {isOpen && (
                 <div
-                    className={`absolute top-full mt-2 bg-surface-dark border border-white/10 rounded-xl shadow-2xl z-[100] overflow-hidden animate-scale-in ${align === 'right' ? 'right-0' : 'left-0'
-                        }`}
-                    style={{ minWidth }}
+                    className="nf-popover nf-select-menu"
+                    style={{
+                        minWidth,
+                        left: align === 'right' ? 'auto' : 0,
+                        right: align === 'right' ? 0 : 'auto',
+                    }}
                 >
-                    <div className="p-1">
-                        {options.map((option) => (
+                    {options.map((option) => {
+                        const isSelected = value === option.value;
+                        return (
                             <button
                                 key={option.value}
+                                type="button"
                                 onClick={() => handleSelect(option.value)}
-                                className="w-full text-left px-3 py-2.5 text-sm text-white hover:bg-white/5 rounded-lg transition-colors flex items-center justify-between gap-2"
+                                className={`nf-select-option ${isSelected ? 'nf-select-option--selected' : ''}`}
                             >
-                                <span className="flex items-center gap-2">
+                                <span className="nf-select-option__left">
                                     {option.icon && (
-                                        <span className="material-symbols-outlined text-sm">{option.icon}</span>
+                                        <span className="nf-icon nf-icon--sm">{option.icon}</span>
                                     )}
-                                    {option.label}
+                                    <span>{option.label}</span>
                                 </span>
-                                {value === option.value && (
-                                    <span className="material-symbols-outlined text-primary text-[16px]">check</span>
-                                )}
+                                {isSelected && <span className="nf-icon nf-icon--sm">check</span>}
                             </button>
-                        ))}
-                    </div>
+                        );
+                    })}
                 </div>
             )}
         </div>
