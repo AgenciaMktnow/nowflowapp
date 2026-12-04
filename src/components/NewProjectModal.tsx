@@ -228,7 +228,7 @@ export default function NewProjectModal({ isOpen, onClose, onSuccess, initialDat
                             className="nf-btn nf-btn--primary nf-project-modal-submit"
                         >
                             {loading ? (
-                                <span className="material-symbols-outlined animate-spin text-sm">progress_activity</span>
+                                <span className="nf-icon nf-icon--xs nf-icon--spinning">progress_activity</span>
                             ) : (
                                 initialData ? 'Salvar' : 'Criar Projeto'
                             )}

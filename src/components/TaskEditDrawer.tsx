@@ -37,7 +37,7 @@ export default function TaskEditDrawer({ isOpen, onClose, taskNumber, onSuccess 
             <div className="nf-drawer-panel">
                 <div className="nf-drawer-header">
                     <h2 className="nf-drawer-title">
-                        <span className="material-symbols-outlined text-primary">edit_document</span>
+                        <span className="nf-icon nf-icon--lg nf-task-edit-drawer-icon">edit_document</span>
                         Editar Tarefa <span className="nf-text-muted">#{taskNumber}</span>
                     </h2>
                     <button

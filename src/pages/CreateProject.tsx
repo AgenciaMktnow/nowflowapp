@@ -112,46 +112,46 @@ export default function CreateProject() {
     return (
         <div className="nf-project-create-page">
             <header className="nf-project-create-header">
-                <div className="flex items-center gap-4">
-                    <button className="md:hidden text-white">
+                <div className="nf-project-create-header-inner">
+                    <button className="nf-project-create-mobile-menu">
                         <span className="material-symbols-outlined">menu</span>
                     </button>
-                    <div className="hidden md:flex items-center text-white gap-2">
-                        <span className="material-symbols-outlined text-primary">add_circle</span>
-                        <h2 className="text-lg font-bold tracking-tight">Novo Projeto</h2>
+                    <div className="nf-project-create-brand">
+                        <span className="material-symbols-outlined nf-project-create-accent-icon">add_circle</span>
+                        <h2>Novo Projeto</h2>
                     </div>
                 </div>
             </header>
 
-            <main className="flex-1 overflow-y-auto bg-background-dark p-6 lg:p-10 scroll-smooth">
-                <div className="max-w-5xl mx-auto flex flex-col gap-8 pb-20">
-                    <nav className="flex items-center text-sm font-medium">
-                        <Link className="text-text-muted hover:text-primary transition-colors" to="/">Home</Link>
-                        <span className="mx-2 text-text-muted/50">/</span>
-                        <Link className="text-text-muted hover:text-primary transition-colors" to="/kanban">Projetos</Link>
-                        <span className="mx-2 text-text-muted/50">/</span>
-                        <span className="text-primary">Novo Projeto</span>
+            <main className="nf-project-create-main">
+                <div className="nf-project-create-content">
+                    <nav className="nf-project-create-breadcrumbs">
+                        <Link to="/">Home</Link>
+                        <span>/</span>
+                        <Link to="/kanban">Projetos</Link>
+                        <span>/</span>
+                        <span>Novo Projeto</span>
                     </nav>
 
-                    <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-                        <div className="flex flex-col gap-2">
-                            <h1 className="text-3xl md:text-4xl font-black text-white tracking-tight">Cadastro de Projeto</h1>
-                            <p className="text-text-muted max-w-2xl">O fluxo segue a hierarquia: Quadro &gt; Cliente &gt; Projeto &gt; Equipe &gt; Usuário.</p>
+                    <div className="nf-project-create-title-row">
+                        <div className="nf-project-create-title-group">
+                            <h1>Cadastro de Projeto</h1>
+                            <p>O fluxo segue a hierarquia: Quadro &gt; Cliente &gt; Projeto &gt; Equipe &gt; Usuário.</p>
                         </div>
                     </div>
 
                     <div className="nf-project-create-card">
                         <div className="nf-project-create-card-header">
-                            <h3 className="text-white text-base font-bold flex items-center gap-2">
-                                <span className="material-symbols-outlined text-primary">info</span>
+                            <h3 className="nf-project-create-card-title">
+                                <span className="material-symbols-outlined nf-project-create-accent-icon">info</span>
                                 Informações do Projeto
                             </h3>
                         </div>
 
-                        <div className="p-6 md:p-8">
-                            <form className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
-                                <div className="md:col-span-2 space-y-2">
-                                    <label className="text-sm font-semibold text-text-muted uppercase tracking-wider">Nome do Projeto *</label>
+                        <div className="nf-project-create-card-body">
+                            <form className="nf-project-create-form">
+                                <div className="nf-project-create-field nf-project-create-field--wide">
+                                    <label>Nome do Projeto *</label>
                                     <input
                                         className="nf-project-create-control"
                                         placeholder="Ex: Redesign do E-commerce"
@@ -161,9 +161,9 @@ export default function CreateProject() {
                                     />
                                 </div>
 
-                                <div className="space-y-2">
-                                    <label className="text-sm font-semibold text-text-muted uppercase tracking-wider flex items-center gap-2">
-                                        <span className="material-symbols-outlined text-sm text-primary">grid_view</span>
+                                <div className="nf-project-create-field">
+                                    <label>
+                                        <span className="material-symbols-outlined nf-project-create-field-icon">grid_view</span>
                                         Quadro *
                                     </label>
                                     <div className="relative">
@@ -175,15 +175,15 @@ export default function CreateProject() {
                                             <option value="">Selecione um quadro</option>
                                             {boards.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
                                         </select>
-                                        <div className="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none text-text-muted">
+                                        <div className="nf-project-create-select-icon">
                                             <span className="material-symbols-outlined">expand_more</span>
                                         </div>
                                     </div>
                                 </div>
 
-                                <div className="space-y-2">
-                                    <label className="text-sm font-semibold text-text-muted uppercase tracking-wider flex items-center gap-2">
-                                        <span className="material-symbols-outlined text-sm text-primary">business</span>
+                                <div className="nf-project-create-field">
+                                    <label>
+                                        <span className="material-symbols-outlined nf-project-create-field-icon">business</span>
                                         Cliente *
                                     </label>
                                     <div className="relative">
@@ -195,15 +195,15 @@ export default function CreateProject() {
                                             <option value="">Selecione um cliente</option>
                                             {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
                                         </select>
-                                        <div className="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none text-text-muted">
+                                        <div className="nf-project-create-select-icon">
                                             <span className="material-symbols-outlined">expand_more</span>
                                         </div>
                                     </div>
                                 </div>
 
-                                <div className="space-y-2">
-                                    <label className="text-sm font-semibold text-text-muted uppercase tracking-wider flex items-center gap-2">
-                                        <span className="material-symbols-outlined text-sm text-primary">groups</span>
+                                <div className="nf-project-create-field">
+                                    <label>
+                                        <span className="material-symbols-outlined nf-project-create-field-icon">groups</span>
                                         Equipe Resp. (Núcleo) *
                                     </label>
                                     <div className="relative">
@@ -215,15 +215,15 @@ export default function CreateProject() {
                                             <option value="">Selecione um núcleo</option>
                                             {teams.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
                                         </select>
-                                        <div className="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none text-text-muted">
+                                        <div className="nf-project-create-select-icon">
                                             <span className="material-symbols-outlined">expand_more</span>
                                         </div>
                                     </div>
                                 </div>
 
-                                <div className="space-y-2">
-                                    <label className="text-sm font-semibold text-text-muted uppercase tracking-wider flex items-center gap-2">
-                                        <span className="material-symbols-outlined text-sm text-primary">person</span>
+                                <div className="nf-project-create-field">
+                                    <label>
+                                        <span className="material-symbols-outlined nf-project-create-field-icon">person</span>
                                         Gerente do Projeto
                                     </label>
                                     <div className="relative">
@@ -235,14 +235,14 @@ export default function CreateProject() {
                                             <option value="">Selecione um gerente</option>
                                             {managers.map(m => <option key={m.id} value={m.id}>{m.full_name}</option>)}
                                         </select>
-                                        <div className="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none text-text-muted">
+                                        <div className="nf-project-create-select-icon">
                                             <span className="material-symbols-outlined">expand_more</span>
                                         </div>
                                     </div>
                                 </div>
 
-                                <div className="md:col-span-2 space-y-2">
-                                    <label className="text-sm font-semibold text-text-muted uppercase tracking-wider">Descrição</label>
+                                <div className="nf-project-create-field nf-project-create-field--wide">
+                                    <label>Descrição</label>
                                     <textarea
                                         className="nf-project-create-control nf-project-create-control--description"
                                         placeholder="Breve descrição do escopo..."
@@ -251,9 +251,9 @@ export default function CreateProject() {
                                     />
                                 </div>
 
-                                <div className="space-y-2">
-                                    <label className="text-sm font-semibold text-text-muted uppercase tracking-wider flex items-center gap-2">
-                                        <span className="material-symbols-outlined text-sm">calendar_today</span>
+                                <div className="nf-project-create-field">
+                                    <label>
+                                        <span className="material-symbols-outlined nf-project-create-field-icon">calendar_today</span>
                                         Data de Início
                                     </label>
                                     <input
@@ -264,9 +264,9 @@ export default function CreateProject() {
                                     />
                                 </div>
 
-                                <div className="space-y-2">
-                                    <label className="text-sm font-semibold text-text-muted uppercase tracking-wider flex items-center gap-2">
-                                        <span className="material-symbols-outlined text-sm">event_available</span>
+                                <div className="nf-project-create-field">
+                                    <label>
+                                        <span className="material-symbols-outlined nf-project-create-field-icon">event_available</span>
                                         Prazo Final
                                     </label>
                                     <input
@@ -277,35 +277,35 @@ export default function CreateProject() {
                                     />
                                 </div>
 
-                                <div className="md:col-span-2 space-y-4">
-                                    <label className="text-sm font-semibold text-text-muted uppercase tracking-wider flex items-center gap-2">
-                                        <span className="material-symbols-outlined text-sm text-primary">person_add</span>
+                                <div className="nf-project-create-field nf-project-create-field--wide nf-project-create-team-field">
+                                    <label>
+                                        <span className="material-symbols-outlined nf-project-create-field-icon">person_add</span>
                                         Equipe do Projeto (Usuários Escalados)
                                     </label>
                                     <div className="nf-project-create-members">
                                         {!formData.team_id && (
-                                            <p className="text-text-muted text-xs italic">Selecione um núcleo para escalar profissionais.</p>
+                                            <p className="nf-project-create-empty">Selecione um núcleo para escalar profissionais.</p>
                                         )}
                                         {selectedMembers.map(member => (
                                             <div key={member.id} className="nf-project-member-chip">
-                                                <div className="size-6 rounded-full bg-slate-700 bg-cover bg-center" style={{ backgroundImage: member.avatar_url ? `url(${member.avatar_url})` : 'none' }}></div>
-                                                <span className="text-xs text-white font-medium">{member.full_name}</span>
+                                                <div className="nf-project-member-avatar" style={{ backgroundImage: member.avatar_url ? `url(${member.avatar_url})` : 'none' }}></div>
+                                                <span className="nf-project-member-name">{member.full_name}</span>
                                                 <button onClick={() => setSelectedMembers(selectedMembers.filter(m => m.id !== member.id))} className="nf-project-member-remove" type="button">
                                                     <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>close</span>
                                                 </button>
                                             </div>
                                         ))}
                                         {formData.team_id && (
-                                            <div className="relative group">
+                                            <div className="nf-project-member-picker">
                                                 <button className="nf-project-member-add" type="button">
                                                     <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>add</span>
                                                     Escalar Profissional
                                                 </button>
                                                 <div className="nf-project-member-menu">
                                                     {sortedUsers.length === 0 ? (
-                                                        <p className="p-4 text-xs text-text-muted text-center tracking-tight">Nenhum profissional disponível.</p>
+                                                        <p className="nf-project-member-empty">Nenhum profissional disponível.</p>
                                                     ) : (
-                                                        <div className="max-h-60 overflow-y-auto">
+                                                <div className="nf-project-member-options">
                                                             {sortedUsers.map(u => {
                                                                 const isTeam = teamMemberIds.has(u.id);
                                                                 return (
@@ -315,17 +315,17 @@ export default function CreateProject() {
                                                                         type="button"
                                                                         className="nf-project-member-option"
                                                                     >
-                                                                        <div className="flex items-center gap-3">
-                                                                            <div className="size-8 rounded-full bg-slate-800 flex items-center justify-center text-[10px] font-bold border border-slate-700" style={{ backgroundImage: u.avatar_url ? `url(${u.avatar_url})` : 'none', backgroundSize: 'cover' }}>
+                                                                        <div className="nf-project-member-option-person">
+                                                                            <div className="nf-project-member-option-avatar" style={{ backgroundImage: u.avatar_url ? `url(${u.avatar_url})` : 'none' }}>
                                                                                 {!u.avatar_url && u.full_name.charAt(0)}
                                                                             </div>
-                                                                            <div className="flex flex-col">
+                                                                            <div className="nf-project-member-option-details">
                                                                                 <span className="font-medium">{u.full_name}</span>
-                                                                                <span className="text-[10px] text-text-muted">{u.email}</span>
+                                                                                <span className="nf-project-member-option-email">{u.email}</span>
                                                                             </div>
                                                                         </div>
                                                                         {isTeam && (
-                                                                            <span className="text-[9px] font-black text-primary px-1.5 py-0.5 rounded bg-primary/10 border border-primary/20 shrink-0">TIME</span>
+                                                    <span className="nf-project-member-team-badge">TIME</span>
                                                                         )}
                                                                     </button>
                                                                 );
@@ -341,7 +341,7 @@ export default function CreateProject() {
                         </div>
 
                         <div className="nf-project-create-footer">
-                            <button className="w-full md:w-auto px-6 py-2.5 rounded-lg text-white font-medium hover:bg-white/5 transition-colors" onClick={() => navigate('/kanban')} type="button">Cancelar</button>
+                            <button className="nf-project-create-cancel" onClick={() => navigate('/kanban')} type="button">Cancelar</button>
                             <button
                                 onClick={handleSave}
                                 disabled={isSubmitting}

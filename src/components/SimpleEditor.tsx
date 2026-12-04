@@ -156,7 +156,7 @@ const SimpleEditor = ({ value, onChange, placeholder, onImageUpload, hideToolbar
                     // For non-image files, insert a "card" simulation
                     const content = `
                         <div class="nf-editor-file-card">
-                             <span class="material-symbols-outlined text-primary">description</span>
+                             <span class="nf-icon nf-icon--lg nf-editor-file-icon">description</span>
                              <div class="nf-editor-file-meta">
                                 <span class="nf-editor-file-name">${file.name}</span>
                                 <span class="nf-editor-file-size">${(file.size / 1024).toFixed(1)}kb</span>
@@ -244,7 +244,7 @@ const SimpleEditor = ({ value, onChange, placeholder, onImageUpload, hideToolbar
                             }
                         }}
                         value={editor.getAttributes('textStyle').fontFamily || 'default'}
-                        className="h-8 bg-transparent text-text-muted hover:text-text-main text-xs font-bold border border-transparent hover:bg-surface-highlight rounded px-2 outline-none cursor-pointer appearance-none transition-colors"
+                        className="nf-editor-select"
                         style={{ maxWidth: '100px' }}
                     >
                         <option value="default">Fonte</option>
@@ -265,7 +265,7 @@ const SimpleEditor = ({ value, onChange, placeholder, onImageUpload, hideToolbar
                             }
                         }}
                         value={editor.getAttributes('textStyle').fontSize || 'default'}
-                        className="h-8 bg-transparent text-text-muted hover:text-text-main text-xs font-bold border border-transparent hover:bg-surface-highlight rounded px-2 outline-none cursor-pointer appearance-none transition-colors"
+                        className="nf-editor-select"
                     >
                         <option value="default">Size</option>
                         <option value="12px">12</option>
@@ -278,14 +278,14 @@ const SimpleEditor = ({ value, onChange, placeholder, onImageUpload, hideToolbar
                         <option value="36px">36</option>
                     </select>
 
-                    <div className="h-5 w-px bg-border-main mx-2"></div>
+                    <div className="nf-editor-divider"></div>
 
                     {/* Headings Selector */}
                     <button
                         type="button"
                         onMouseDown={(e) => e.preventDefault()}
                         onClick={() => editor.chain().focus().setParagraph().run()}
-                        className={`px-2 h-8 flex items-center justify-center rounded text-xs font-bold transition-colors ${editor.isActive('paragraph') ? 'bg-surface-highlight text-text-main' : 'text-text-muted hover:text-text-main hover:bg-surface-highlight'}`}
+                        className={`nf-editor-btn nf-editor-btn--text ${editor.isActive('paragraph') ? 'nf-editor-btn--active' : ''}`}
                     >
                         Normal
                     </button>
@@ -293,60 +293,60 @@ const SimpleEditor = ({ value, onChange, placeholder, onImageUpload, hideToolbar
                         type="button"
                         onMouseDown={(e) => e.preventDefault()}
                         onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
-                        className={`size-8 flex items-center justify-center rounded text-text-muted hover:text-text-main transition-colors ${editor.isActive('heading', { level: 1 }) ? 'bg-primary/10 text-primary' : 'hover:bg-surface-highlight'}`}
+                        className={`nf-editor-btn ${editor.isActive('heading', { level: 1 }) ? 'nf-editor-btn--active' : ''}`}
                         title="Título 1"
                     >
-                        <span className="font-bold text-sm">H1</span>
+                        <span className="nf-editor-heading-label">H1</span>
                     </button>
 
 
-                    <div className="h-5 w-px bg-border-main mx-2"></div>
+                    <div className="nf-editor-divider"></div>
 
                     <button
                         type="button"
                         onMouseDown={(e) => e.preventDefault()}
                         onClick={() => editor.chain().focus().toggleBold().run()}
-                        className={`size-8 flex items-center justify-center rounded text-text-muted hover:text-text-main transition-colors ${editor.isActive('bold') ? 'bg-primary/10 text-primary' : 'hover:bg-surface-highlight'}`}
+                        className={`nf-editor-btn ${editor.isActive('bold') ? 'nf-editor-btn--active' : ''}`}
                         title="Negrito"
                     >
-                        <span className="material-symbols-outlined text-[20px]">format_bold</span>
+                        <span className="nf-icon nf-icon--lg">format_bold</span>
                     </button>
                     <button
                         type="button"
                         onMouseDown={(e) => e.preventDefault()}
                         onClick={() => editor.chain().focus().toggleItalic().run()}
-                        className={`size-8 flex items-center justify-center rounded text-text-muted hover:text-text-main transition-colors ${editor.isActive('italic') ? 'bg-primary/10 text-primary' : 'hover:bg-surface-highlight'}`}
+                        className={`nf-editor-btn ${editor.isActive('italic') ? 'nf-editor-btn--active' : ''}`}
                         title="Itálico"
                     >
-                        <span className="material-symbols-outlined text-[20px]">format_italic</span>
+                        <span className="nf-icon nf-icon--lg">format_italic</span>
                     </button>
                     <button
                         type="button"
                         onMouseDown={(e) => e.preventDefault()}
                         onClick={() => editor.chain().focus().toggleUnderline().run()}
-                        className={`size-8 flex items-center justify-center rounded text-text-muted hover:text-text-main transition-colors ${editor.isActive('underline') ? 'bg-primary/10 text-primary' : 'hover:bg-surface-highlight'}`}
+                        className={`nf-editor-btn ${editor.isActive('underline') ? 'nf-editor-btn--active' : ''}`}
                         title="Sublinhado"
                     >
-                        <span className="material-symbols-outlined text-[20px]">format_underlined</span>
+                        <span className="nf-icon nf-icon--lg">format_underlined</span>
                     </button>
                     <button
                         type="button"
                         onMouseDown={(e) => e.preventDefault()}
                         onClick={() => editor.chain().focus().toggleStrike().run()}
-                        className={`size-8 flex items-center justify-center rounded text-text-muted hover:text-text-main transition-colors ${editor.isActive('strike') ? 'bg-primary/10 text-primary' : 'hover:bg-surface-highlight'}`}
+                        className={`nf-editor-btn ${editor.isActive('strike') ? 'nf-editor-btn--active' : ''}`}
                         title="Tachado"
                     >
-                        <span className="material-symbols-outlined text-[20px]">strikethrough_s</span>
+                        <span className="nf-icon nf-icon--lg">strikethrough_s</span>
                     </button>
-                    <label className="size-8 flex items-center justify-center rounded text-text-muted hover:text-text-main transition-colors cursor-pointer hover:bg-surface-highlight" title="Cor de Destaque">
+                    <label className="nf-editor-btn nf-editor-color-control" title="Cor de Destaque">
                         <input
                             type="color"
                             onInput={(e) => editor.chain().focus().setColor((e.target as HTMLInputElement).value).run()}
                             value={editor.getAttributes('textStyle').color || '#000000'}
-                            className="sr-only"
+                            className="nf-visually-hidden"
                         />
                         <span
-                            className="material-symbols-outlined text-[20px]"
+                            className="nf-icon nf-icon--lg"
                             style={{ color: editor.getAttributes('textStyle').color }}
                         >
                             format_color_text
@@ -358,106 +358,106 @@ const SimpleEditor = ({ value, onChange, placeholder, onImageUpload, hideToolbar
                         type="button"
                         onMouseDown={(e) => e.preventDefault()}
                         onClick={setLink}
-                        className={`size-8 flex items-center justify-center rounded text-text-muted hover:text-text-main transition-colors ${editor.isActive('link') ? 'bg-primary/10 text-primary' : 'hover:bg-surface-highlight'}`}
+                        className={`nf-editor-btn ${editor.isActive('link') ? 'nf-editor-btn--active' : ''}`}
                         title="Link"
                     >
-                        <span className="material-symbols-outlined text-[20px]">link</span>
+                        <span className="nf-icon nf-icon--lg">link</span>
                     </button>
 
-                    <div className="h-5 w-px bg-border-main mx-2"></div>
+                    <div className="nf-editor-divider"></div>
 
                     <button
                         type="button"
                         onMouseDown={(e) => e.preventDefault()}
                         onClick={() => editor.chain().focus().toggleOrderedList().run()}
-                        className={`size-8 flex items-center justify-center rounded text-text-muted hover:text-text-main transition-colors ${editor.isActive('orderedList') ? 'bg-primary/10 text-primary' : 'hover:bg-surface-highlight'}`}
+                        className={`nf-editor-btn ${editor.isActive('orderedList') ? 'nf-editor-btn--active' : ''}`}
                         title="Lista Numerada"
                     >
-                        <span className="material-symbols-outlined text-[20px]">format_list_numbered</span>
+                        <span className="nf-icon nf-icon--lg">format_list_numbered</span>
                     </button>
 
                     <button
                         type="button"
                         onMouseDown={(e) => e.preventDefault()}
                         onClick={() => editor.chain().focus().toggleBulletList().run()}
-                        className={`size-8 flex items-center justify-center rounded text-text-muted hover:text-text-main transition-colors ${editor.isActive('bulletList') ? 'bg-primary/10 text-primary' : 'hover:bg-surface-highlight'}`}
+                        className={`nf-editor-btn ${editor.isActive('bulletList') ? 'nf-editor-btn--active' : ''}`}
                         title="Lista com marcadores"
                     >
-                        <span className="material-symbols-outlined text-[20px]">format_list_bulleted</span>
+                        <span className="nf-icon nf-icon--lg">format_list_bulleted</span>
                     </button>
 
                     <button
                         type="button"
                         onMouseDown={(e) => e.preventDefault()}
                         onClick={() => editor.chain().focus().setTextAlign('left').run()}
-                        className={`size-8 flex items-center justify-center rounded text-text-muted hover:text-text-main transition-colors ${editor.isActive({ textAlign: 'left' }) ? 'bg-primary/10 text-primary' : 'hover:bg-surface-highlight'}`}
+                        className={`nf-editor-btn ${editor.isActive({ textAlign: 'left' }) ? 'nf-editor-btn--active' : ''}`}
                         title="Alinhar Esquerda"
                     >
-                        <span className="material-symbols-outlined text-[20px]">format_align_left</span>
+                        <span className="nf-icon nf-icon--lg">format_align_left</span>
                     </button>
 
                     <button
                         type="button"
                         onMouseDown={(e) => e.preventDefault()}
                         onClick={() => editor.chain().focus().toggleTaskList().run()}
-                        className={`size-8 flex items-center justify-center rounded text-text-muted hover:text-text-main transition-colors ${editor.isActive('taskList') ? 'bg-primary/10 text-primary' : 'hover:bg-surface-highlight'}`}
+                        className={`nf-editor-btn ${editor.isActive('taskList') ? 'nf-editor-btn--active' : ''}`}
                         title="Checklist"
                     >
-                        <span className="material-symbols-outlined text-[20px]">check_box</span>
+                        <span className="nf-icon nf-icon--lg">check_box</span>
                     </button>
 
-                    <div className="h-5 w-px bg-border-main mx-2"></div>
+                    <div className="nf-editor-divider"></div>
 
                     <button
                         type="button"
                         onMouseDown={(e) => e.preventDefault()}
                         onClick={() => editor.chain().focus().toggleBlockquote().run()}
-                        className={`size-8 flex items-center justify-center rounded text-text-muted hover:text-text-main transition-colors ${editor.isActive('blockquote') ? 'bg-primary/10 text-primary' : 'hover:bg-surface-highlight'}`}
+                        className={`nf-editor-btn ${editor.isActive('blockquote') ? 'nf-editor-btn--active' : ''}`}
                         title="Citação"
                     >
-                        <span className="material-symbols-outlined text-[20px]">format_quote</span>
+                        <span className="nf-icon nf-icon--lg">format_quote</span>
                     </button>
 
                     <button
                         type="button"
                         onMouseDown={(e) => e.preventDefault()}
                         onClick={() => editor.chain().focus().toggleCodeBlock().run()}
-                        className={`size-8 flex items-center justify-center rounded text-text-muted hover:text-text-main transition-colors ${editor.isActive('codeBlock') ? 'bg-primary/10 text-primary' : 'hover:bg-surface-highlight'}`}
+                        className={`nf-editor-btn ${editor.isActive('codeBlock') ? 'nf-editor-btn--active' : ''}`}
                         title="Código"
                     >
-                        <span className="material-symbols-outlined text-[20px]">code</span>
+                        <span className="nf-icon nf-icon--lg">code</span>
                     </button>
 
                     <button
                         type="button"
                         onMouseDown={(e) => e.preventDefault()}
                         onClick={addImage}
-                        className="size-8 flex items-center justify-center rounded hover:bg-surface-highlight text-text-muted hover:text-text-main transition-colors"
+                        className="nf-editor-btn"
                         title="Inserir Imagem"
                     >
-                        <span className="material-symbols-outlined text-[20px]">image</span>
+                        <span className="nf-icon nf-icon--lg">image</span>
                     </button>
 
                     <button
                         type="button"
                         onMouseDown={(e) => e.preventDefault()}
                         onClick={() => alert('Arraste um arquivo para o editor para anexar.')}
-                        className="size-8 flex items-center justify-center rounded hover:bg-surface-highlight text-text-muted hover:text-text-main transition-colors"
+                        className="nf-editor-btn"
                         title="Arquivo"
                     >
-                        <span className="material-symbols-outlined text-[20px]">description</span>
+                        <span className="nf-icon nf-icon--lg">description</span>
                     </button>
 
-                    <div className={isFullscreen ? 'hidden' : 'flex-1'}></div>
+                    <div className={isFullscreen ? 'nf-editor-spacer--hidden' : 'nf-editor-spacer'}></div>
 
                     <button
                         type="button"
                         onMouseDown={(e) => e.preventDefault()}
                         onClick={() => setIsFullscreen(!isFullscreen)}
-                        className={`size-8 flex items-center justify-center rounded hover:bg-surface-highlight text-text-main transition-colors ${isFullscreen ? 'bg-primary/20 text-primary absolute right-4 top-1/2 -translate-y-1/2' : ''}`}
+                        className={`nf-editor-btn nf-editor-fullscreen-button ${isFullscreen ? 'nf-editor-btn--active nf-editor-fullscreen-button--open' : ''}`}
                         title={isFullscreen ? "Sair da Tela Cheia" : "Tela Cheia"}
                     >
-                        <span className="material-symbols-outlined text-[20px]">{isFullscreen ? 'close_fullscreen' : 'open_in_full'}</span>
+                        <span className="nf-icon nf-icon--lg">{isFullscreen ? 'close_fullscreen' : 'open_in_full'}</span>
                     </button>
                 </div>
             )}

@@ -121,10 +121,10 @@ const TaskCard = ({ task, index, columnVariant, isOverdue, clientsList, activeTe
                         {/* Metadata Footer */}
                         <div className="nf-task-card-footer">
                             {/* Left: Date / Continuous */}
-                            <div className="flex items-center gap-2">
+                            <div className="nf-task-card-date-row">
                                 {task.due_date ? (
                                     <div className={`nf-task-date ${isOverdue || new Date(task.due_date).toDateString() === new Date().toDateString() ? 'nf-task-date--danger' : ''}`}>
-                                        <span className="material-symbols-outlined text-[13px]">calendar_today</span>
+                                        <span className="material-symbols-outlined nf-task-card-meta-icon">calendar_today</span>
                                         <span>
                                             {(() => {
                                                 const [y, m, d] = task.due_date!.split('T')[0].split('-').map(Number);
@@ -136,12 +136,12 @@ const TaskCard = ({ task, index, columnVariant, isOverdue, clientsList, activeTe
                                     <>
                                         {task.is_continuous ? (
                                             <div className="nf-task-date nf-task-date--muted" title="Tarefa Contínua (Sem Prazo por Estratégia)">
-                                                <span className="material-symbols-outlined text-[14px]">all_inclusive</span>
+                                                <span className="material-symbols-outlined nf-task-card-meta-icon nf-task-card-meta-icon--small">all_inclusive</span>
                                                 <span>Contínua</span>
                                             </div>
                                         ) : (
                                             <div className="nf-task-date nf-task-date--warning" title="Sem Prazo Definido (Atenção: Data Esquecida)">
-                                                <span className="material-symbols-outlined text-[14px]">warning</span>
+                                                <span className="material-symbols-outlined nf-task-card-meta-icon nf-task-card-meta-icon--small">warning</span>
                                                 <span>Sem Prazo</span>
                                             </div>
                                         )}
@@ -161,13 +161,13 @@ const TaskCard = ({ task, index, columnVariant, isOverdue, clientsList, activeTe
                                         className="nf-task-cred-btn"
                                         title="Abrir credenciais do cliente"
                                     >
-                                        <span className="material-symbols-outlined leading-none" style={{ fontSize: '14px' }}>vpn_key</span>
+                                        <span className="material-symbols-outlined nf-task-card-credential-icon">vpn_key</span>
                                     </button>
                                 )}
                                 {task.board_ids && task.board_ids.length > 1 && (
                                     <div className="nf-task-chip nf-task-chip--info" title="Tarefa Espelhada em Múltiplos Quadros">
-                                        <span className="material-symbols-outlined text-[12px] font-bold">dashboard_customize</span>
-                                        <span className="text-[10px] font-bold">+{task.board_ids.length - 1}</span>
+                                        <span className="material-symbols-outlined nf-task-card-count-icon">dashboard_customize</span>
+                                        <span className="nf-task-card-count-label">+{task.board_ids.length - 1}</span>
                                     </div>
                                 )}
                                 {task.task_assignees && task.task_assignees.length > 1 && (
@@ -175,8 +175,8 @@ const TaskCard = ({ task, index, columnVariant, isOverdue, clientsList, activeTe
                                         ? 'nf-task-chip--success'
                                         : 'nf-task-chip--warning'
                                         }`} title="Participantes que entregaram sua parte">
-                                        <span className="material-symbols-outlined text-[12px]">group_add</span>
-                                        <span className="text-[10px] font-bold">
+                                        <span className="material-symbols-outlined nf-task-card-count-icon">group_add</span>
+                                        <span className="nf-task-card-count-label">
                                             {task.task_assignees.filter(t => t.completed_at).length}/{task.task_assignees.length}
                                         </span>
                                     </div>
@@ -184,12 +184,12 @@ const TaskCard = ({ task, index, columnVariant, isOverdue, clientsList, activeTe
                                 {(hasChecklist || attachmentCount > 0) && (
                                     <div className="nf-task-card-icons">
                                         {hasChecklist && (
-                                            <span className="material-symbols-outlined text-[14px]" title="Contém Checklist">check_box</span>
+                                            <span className="material-symbols-outlined nf-task-card-detail-icon" title="Contém Checklist">check_box</span>
                                         )}
                                         {attachmentCount > 0 && (
-                                            <div className="flex items-center gap-0.5" title={`${attachmentCount} Anexos`}>
-                                                <span className="material-symbols-outlined text-[14px] -rotate-45">attach_file</span>
-                                                <span className="text-[10px] font-bold">{attachmentCount}</span>
+                                            <div className="nf-task-card-attachment-count" title={`${attachmentCount} Anexos`}>
+                                                <span className="material-symbols-outlined nf-task-card-detail-icon nf-task-card-attachment-icon">attach_file</span>
+                                                <span className="nf-task-card-count-label">{attachmentCount}</span>
                                             </div>
                                         )}
                                     </div>

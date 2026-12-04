@@ -48,7 +48,7 @@ export default function ColumnMenu({ columnId, onEdit, onDeleteSuccess }: Column
                 onClick={() => setIsOpen(!isOpen)}
                 className={`nf-menu-trigger ${isOpen ? 'nf-menu-trigger--open' : ''}`}
             >
-                <span className="material-symbols-outlined text-[20px]">more_horiz</span>
+                <span className="nf-icon nf-icon--lg">more_horiz</span>
             </button>
 
             {isOpen && (
@@ -60,14 +60,14 @@ export default function ColumnMenu({ columnId, onEdit, onDeleteSuccess }: Column
                             }}
                             className="nf-menu-item"
                         >
-                            <span className="material-symbols-outlined text-[18px]">edit</span>
+                            <span className="nf-icon nf-icon--md">edit</span>
                             Editar
                         </button>
                         <button
                             onClick={handleDelete}
                             className="nf-menu-item nf-menu-item--danger"
                         >
-                            <span className="material-symbols-outlined text-[18px]">delete</span>
+                            <span className="nf-icon nf-icon--md">delete</span>
                             Excluir
                         </button>
                 </div>

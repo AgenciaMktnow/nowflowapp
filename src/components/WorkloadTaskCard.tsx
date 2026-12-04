@@ -73,7 +73,7 @@ const WorkloadTaskCard = ({ task, index, onClick }: WorkloadTaskCardProps) => {
                             {/* Due Date Badge */}
                             {task.due_date ? (
                                 <div className={`nf-workload-task-date ${isOverdue ? 'nf-workload-task-date--overdue' : ''}`}>
-                                    <span className="material-symbols-outlined text-[12px]">calendar_today</span>
+                                    <span className="material-symbols-outlined nf-workload-task-date-icon">calendar_today</span>
                                     <span>
                                         {new Date(task.due_date).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'UTC' })}
                                     </span>
@@ -82,13 +82,13 @@ const WorkloadTaskCard = ({ task, index, onClick }: WorkloadTaskCardProps) => {
                                 <>
                                     {task.is_continuous ? (
                                         <div className="nf-workload-task-meta" title="Tarefa Contínua">
-                                            <span className="material-symbols-outlined text-[12px]">all_inclusive</span>
-                                            <span className="text-[10px]">Contínua</span>
+                                            <span className="material-symbols-outlined nf-workload-task-date-icon">all_inclusive</span>
+                                            <span className="nf-workload-task-meta-label">Contínua</span>
                                         </div>
                                     ) : (
                                         <div className="nf-workload-task-meta nf-workload-task-meta--warning" title="Sem Prazo Definido">
-                                            <span className="material-symbols-outlined text-[12px]">warning</span>
-                                            <span className="text-[10px]">Sem Prazo</span>
+                                            <span className="material-symbols-outlined nf-workload-task-date-icon">warning</span>
+                                            <span className="nf-workload-task-meta-label">Sem Prazo</span>
                                         </div>
                                     )}
                                 </>
@@ -105,7 +105,7 @@ const WorkloadTaskCard = ({ task, index, onClick }: WorkloadTaskCardProps) => {
                                         className="nf-task-cred-btn"
                                         title="Abrir credenciais do cliente"
                                     >
-                                        <span className="material-symbols-outlined leading-none" style={{ fontSize: '13px' }}>vpn_key</span>
+                                        <span className="material-symbols-outlined nf-workload-task-credential-icon">vpn_key</span>
                                     </button>
                                 )}
 

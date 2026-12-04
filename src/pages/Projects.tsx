@@ -621,12 +621,12 @@ export default function Projects() {
     const QuickFilterChip = ({ label, active, onClick, icon }: any) => (
         <button
             onClick={onClick}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border ${active
-                ? 'bg-primary/20 text-primary border-primary/30'
-                : 'bg-surface-dark text-text-muted border-border-dark hover:border-text-muted'
+            className={`nf-op-filter-chip ${active
+                ? 'nf-op-filter-chip--active'
+                : ''
                 }`}
         >
-            {icon && <span className="material-symbols-outlined text-[14px]">{icon}</span>}
+            {icon && <span className="material-symbols-outlined nf-op-filter-icon">{icon}</span>}
             {label}
         </button>
     );
@@ -639,10 +639,10 @@ export default function Projects() {
             />
 
             {/* Toolbar */}
-            <div className="flex-shrink-0 px-6 py-3 border-b border-border-light dark:border-border-dark bg-background-dark min-h-[64px] flex items-center justify-between gap-4">
+            <div className="nf-op-toolbar">
 
                 {/* Left Side: Filters (Scrollable) */}
-                <div className="flex items-center gap-3 flex-1 overflow-x-auto no-scrollbar pb-1 mask-gradient-right">
+                <div className="nf-op-filters">
                     <SelectDropdown
                         value={selectedBoard}
                         onChange={(val) => {
@@ -658,7 +658,7 @@ export default function Projects() {
                         ]}
                         placeholder="Todos os Quadros"
                         icon="dashboard"
-                        className="min-w-[180px] flex-shrink-0"
+                        className="nf-op-filter-select"
                     />
 
                     <SelectDropdown
@@ -675,7 +675,7 @@ export default function Projects() {
                         ]}
                         placeholder="Todos os Clientes"
                         icon="business"
-                        className="min-w-[180px] flex-shrink-0"
+                        className="nf-op-filter-select"
                     />
 
                     <SelectDropdown
@@ -691,7 +691,7 @@ export default function Projects() {
                         ]}
                         placeholder="Selecione um Projeto"
                         icon="folder"
-                        className="min-w-[200px] flex-shrink-0"
+                        className="nf-op-filter-select nf-op-filter-select--project"
                     />
 
                     <SelectDropdown
@@ -706,7 +706,7 @@ export default function Projects() {
                         ]}
                         placeholder="Todas as Equipes"
                         icon="group"
-                        className="min-w-[180px] flex-shrink-0"
+                        className="nf-op-filter-select"
                     />
 
                     <SelectDropdown
@@ -718,13 +718,13 @@ export default function Projects() {
                         ]}
                         placeholder="Responsável"
                         icon="person"
-                        className="min-w-[180px] flex-shrink-0"
+                        className="nf-op-filter-select"
                     />
 
-                    <div className="h-6 w-px bg-border-dark mx-1 flex-shrink-0 hidden xl:block"></div>
+                    <div className="nf-op-toolbar-divider"></div>
 
                     {/* Quick Filters */}
-                    <div className="flex items-center gap-2 flex-shrink-0">
+                    <div className="nf-op-quick-filters">
                         <QuickFilterChip
                             label="Minhas"
                             active={filterMine}
@@ -747,11 +747,11 @@ export default function Projects() {
                 </div>
 
                 {/* Right Side: Actions (Fixed) */}
-                <div className="flex items-center gap-3 flex-shrink-0 pl-2 border-l border-border-dark bg-background-dark z-10">
+                <div className="nf-op-toolbar-actions">
                     <button
                         onClick={() => navigate(selectedProject ? `/tasks/new?projectId=${selectedProject}` : '/tasks/new')}
                         className="nf-btn nf-btn--primary">
-                        <span className="material-symbols-outlined text-[18px]">add</span>
+                        <span className="material-symbols-outlined nf-op-action-icon">add</span>
                         Tarefa
                     </button>
 
@@ -764,12 +764,9 @@ export default function Projects() {
                             setIsNewColumnModalOpen(true);
                         }}
                         title={!selectedBoard ? "Selecione um Quadro" : "Adicionar nova coluna"}
-                        className={`flex items-center justify-center gap-2 border text-xs font-bold py-1.5 px-3 rounded-lg transition-all whitespace-nowrap flex-shrink-0 min-w-fit shadow-lg shadow-primary/5 ${!selectedBoard
-                            ? 'bg-surface-dark/50 border-border-dark/50 text-text-muted cursor-not-allowed'
-                            : 'bg-surface-dark border-primary/30 text-primary hover:bg-primary hover:text-black hover:shadow-primary/20'
-                            }`}
+                        className={`nf-op-add-column ${!selectedBoard ? 'nf-op-add-column--disabled' : ''}`}
                     >
-                        <span className="material-symbols-outlined text-[18px]">view_column</span>
+                        <span className="material-symbols-outlined nf-op-action-icon">view_column</span>
                         Coluna
                     </button>
                 </div>
@@ -777,17 +774,17 @@ export default function Projects() {
 
             {/* Kanban Board */}
             {loadingTasks ? (
-                <div className="flex gap-4 p-6 overflow-hidden">
+                <div className="nf-kanban-loading">
                     {[1, 2, 3, 4].map(i => (
-                        <div key={i} className="min-w-[300px] h-[70vh] bg-surface-dark/30 rounded-xl p-4 space-y-4 border border-white/5 animate-pulse">
-                            <div className="flex justify-between items-center">
-                                <div className="h-6 bg-white/5 rounded w-1/3"></div>
-                                <div className="h-5 w-8 bg-white/5 rounded"></div>
+                        <div key={i} className="nf-kanban-loading-column">
+                            <div className="nf-kanban-loading-header">
+                                <div className="nf-kanban-skeleton nf-kanban-skeleton--title"></div>
+                                <div className="nf-kanban-skeleton nf-kanban-skeleton--count"></div>
                             </div>
-                            <div className="space-y-4 pt-4">
-                                <div className="h-32 bg-background-dark/50 rounded-lg"></div>
-                                <div className="h-24 bg-background-dark/50 rounded-lg"></div>
-                                <div className="h-40 bg-background-dark/50 rounded-lg"></div>
+                            <div className="nf-kanban-loading-cards">
+                                <div className="nf-kanban-skeleton nf-kanban-skeleton--card-large"></div>
+                                <div className="nf-kanban-skeleton nf-kanban-skeleton--card-medium"></div>
+                                <div className="nf-kanban-skeleton nf-kanban-skeleton--card-tall"></div>
                             </div>
                         </div>
                     ))}
@@ -824,13 +821,13 @@ export default function Projects() {
                                                             className="nf-kanban-col-header"
                                                         >
                                                             <div className="nf-kanban-col-title-wrap">
-                                                                <div className="flex items-center gap-2">
+                                                                <div className="nf-kanban-col-title-row">
                                                                     {editingColumnId === column.id ? (
                                                                         <input
                                                                             autoFocus
                                                                             defaultValue={column.title}
                                                                             onBlur={(e) => handleRenameColumn(column.id, e.target.value)}
-                                                                            className="bg-black/20 text-white text-xs font-bold px-1 rounded outline-none w-full"
+                                                                            className="nf-kanban-col-rename"
                                                                         />
                                                                     ) : (
                                                                         <h3 className="nf-kanban-col-title" title={column.title}>{column.title}</h3>
@@ -840,8 +837,8 @@ export default function Projects() {
 
                                                                 {/* Column Intelligence */}
                                                                 {totalTime && (
-                                                                    <div className="text-[10px] text-text-subtle flex items-center gap-1">
-                                                                        <span className="material-symbols-outlined text-[12px]">schedule</span>
+                                                                    <div className="nf-kanban-col-total-time">
+                                                                        <span className="material-symbols-outlined nf-kanban-col-time-icon">schedule</span>
                                                                         {totalTime} estimados
                                                                     </div>
                                                                 )}
@@ -928,15 +925,15 @@ export default function Projects() {
                                         if (unmappedTasks.length === 0) return null;
 
                                         return (
-                                            <div className="w-[85vw] md:w-[300px] flex-shrink-0 flex flex-col max-h-full bg-red-500/10 rounded-xl border border-red-500/30 snap-center">
-                                                <div className="p-3 flex items-center justify-between sticky top-0 bg-inherit rounded-t-xl z-10 border-b border-red-500/30">
-                                                    <div className="flex flex-col gap-1 flex-1 min-w-0">
-                                                        <div className="flex items-center gap-2">
-                                                            <h3 className="font-bold text-red-400 text-sm uppercase tracking-wider truncate">Sem Coluna</h3>
-                                                            <span className="bg-red-500/20 text-red-400 px-1.5 py-0.5 rounded text-[10px] font-bold">{unmappedTasks.length}</span>
+                                            <div className="nf-kanban-orphan-column">
+                                                <div className="nf-kanban-orphan-header">
+                                                    <div className="nf-kanban-orphan-heading">
+                                                        <div className="nf-kanban-orphan-title-row">
+                                                            <h3>Sem Coluna</h3>
+                                                            <span>{unmappedTasks.length}</span>
                                                         </div>
-                                                        <div className="text-[10px] text-red-400/70 flex items-center gap-1">
-                                                            <span className="material-symbols-outlined text-[12px]">warning</span>
+                                                        <div className="nf-kanban-orphan-warning">
+                                                            <span className="material-symbols-outlined">warning</span>
                                                             Tarefas órfãs identificadas
                                                         </div>
                                                     </div>

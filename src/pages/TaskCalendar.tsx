@@ -185,7 +185,7 @@ export default function TaskCalendar() {
         return (
             <Link
                 to={taskUrl}
-                className="group relative w-full h-full flex items-center overflow-hidden pl-1 cursor-pointer block hover:overflow-visible"
+                className="nf-cal-event"
                 onMouseEnter={(e) => {
                     if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
                     const rect = e.currentTarget.getBoundingClientRect();
@@ -207,8 +207,8 @@ export default function TaskCalendar() {
                 }}
             >
                 {/* Tiny status indicator strip */}
-                <div className={`absolute left-0 top-0 bottom-0 w-1 rounded-l-md`} style={{ backgroundColor: clientColor }}></div>
-                <span className="truncate text-xs font-semibold ml-1">{event.title} <span className="opacity-70">#{resource.task_number}</span></span>
+                <div className="nf-cal-event-indicator" style={{ backgroundColor: clientColor }}></div>
+                <span className="nf-cal-event-title">{event.title} <span>#{resource.task_number}</span></span>
             </Link>
         );
     };
@@ -305,7 +305,7 @@ export default function TaskCalendar() {
                         }}
                     >
                         Ir para Tarefa
-                        <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
+                        <span className="material-symbols-outlined nf-cal-action-icon">arrow_forward</span>
                     </button>
                 </div>
 
@@ -364,13 +364,13 @@ export default function TaskCalendar() {
         return (
             <div className="nf-cal-toolbar">
 
-                <div className="flex items-center gap-4 w-full md:w-auto justify-center md:justify-start">
+                <div className="nf-cal-toolbar-navigation">
                     {/* Left Arrow */}
                     <button
                         onClick={goToBack}
                         className="nf-cal-toolbar-arrow"
                     >
-                        <span className="material-symbols-outlined text-[24px]">chevron_left</span>
+                        <span className="material-symbols-outlined nf-cal-navigation-icon">chevron_left</span>
                     </button>
 
                     {/* Today Button */}
@@ -391,18 +391,18 @@ export default function TaskCalendar() {
                         onClick={goToNext}
                         className="nf-cal-toolbar-arrow"
                     >
-                        <span className="material-symbols-outlined text-[24px]">chevron_right</span>
+                        <span className="material-symbols-outlined nf-cal-navigation-icon">chevron_right</span>
                     </button>
                 </div>
 
-                <div className="flex items-center gap-3 w-full md:w-auto">
+                <div className="nf-cal-toolbar-view-select">
                     <SelectDropdown
                         options={viewOptions}
                         value={currentView}
                         onChange={(val) => handleViewChange(val)}
                         placeholder="Visualização"
                         icon="view_agenda"
-                        className="min-w-[140px] w-full"
+                        className="nf-cal-view-select"
                     />
                 </div>
             </div>
@@ -414,7 +414,7 @@ export default function TaskCalendar() {
 {/* Header / Filters */}
             <div className="nf-cal-header">
                 <h1 className="nf-op-title">
-                    <span className="material-symbols-outlined text-primary">calendar_month</span>
+                    <span className="material-symbols-outlined nf-cal-header-icon">calendar_month</span>
                     Calendário de Tarefas
                 </h1>
 
@@ -425,7 +425,7 @@ export default function TaskCalendar() {
                         onChange={setSelectedBoardId}
                         placeholder="Quadro"
                         icon="dashboard"
-                        className="min-w-[160px]"
+                        className="nf-cal-filter-select"
                     />
                     <SelectDropdown
                         options={[{ label: 'Todos os Clientes', value: '' }, ...clients.map(c => ({ label: c.name, value: c.id }))]}
@@ -433,7 +433,7 @@ export default function TaskCalendar() {
                         onChange={setSelectedClientId}
                         placeholder="Cliente"
                         icon="domain"
-                        className="min-w-[160px]"
+                        className="nf-cal-filter-select"
                     />
                     <SelectDropdown
                         options={[{ label: 'Todos os Colaboradores', value: '' }, ...users.map(u => ({ label: u.full_name, value: u.id }))]}
@@ -441,7 +441,7 @@ export default function TaskCalendar() {
                         onChange={setSelectedUserId}
                         placeholder="Colaborador"
                         icon="group"
-                        className="min-w-[160px]"
+                        className="nf-cal-filter-select"
                     />
                 </div>
             </div>
@@ -449,8 +449,8 @@ export default function TaskCalendar() {
             {/* Calendar */}
             <div className="nf-cal-content">
                 {loading ? (
-                    <div className="flex items-center justify-center h-full">
-                        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
+                    <div className="nf-cal-loading">
+                        <div className="nf-cal-spinner"></div>
                     </div>
                 ) : (
                     <>

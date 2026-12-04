@@ -32,7 +32,7 @@ const WorkloadColumn = ({ userId, user, tasks, onTaskClick }: WorkloadColumnProp
                     <div className="relative">
                         {userId === 'unassigned' ? (
                             <div className="nf-workload-unassigned-avatar">
-                                <span className="material-symbols-outlined text-sm">person_off</span>
+                                <span className="nf-icon nf-icon--xs">person_off</span>
                             </div>
                         ) : (
                             <UserAvatar

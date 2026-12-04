@@ -81,9 +81,9 @@ export default function AttachmentList({ attachments, onDelete, currentUser }: A
     if (attachments.length === 0) return null;
 
     return (
-        <div className="mt-4 space-y-2">
-            <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 flex items-center gap-2">
-                <span className="material-symbols-outlined text-sm">attachment</span>
+        <div className="nf-attach-section">
+            <h4 className="nf-attach-heading">
+                <span className="material-symbols-outlined nf-attach-heading-icon">attachment</span>
                 Anexos ({attachments.length})
             </h4>
 
@@ -107,7 +107,7 @@ export default function AttachmentList({ attachments, onDelete, currentUser }: A
                             </div>
 
                             {/* File Info */}
-                            <div className="flex-1 min-w-0">
+                            <div className="nf-attach-info">
                                 <p className="nf-attach-name" title={file.name}>
                                     {file.name}
                                 </p>
@@ -123,7 +123,7 @@ export default function AttachmentList({ attachments, onDelete, currentUser }: A
                                     className="nf-attach-action"
                                     title="Baixar"
                                 >
-                                    <span className="material-symbols-outlined text-[18px]">download</span>
+                                    <span className="material-symbols-outlined nf-attach-action-icon">download</span>
                                 </button>
 
                                 {canDelete && (
@@ -132,7 +132,7 @@ export default function AttachmentList({ attachments, onDelete, currentUser }: A
                                         className="nf-attach-action nf-attach-action--danger"
                                         title="Excluir"
                                     >
-                                        <span className="material-symbols-outlined text-[18px]">delete</span>
+                                        <span className="material-symbols-outlined nf-attach-action-icon">delete</span>
                                     </button>
                                 )}
                             </div>

@@ -191,7 +191,7 @@ export default function CloneTaskModal({ isOpen, onClose, task, onClone }: Clone
                 {/* Header */}
                 <div className="nf-drawer-header">
                     <h2 className="nf-drawer-title">
-                        <span className="material-symbols-outlined text-primary">content_copy</span>
+                        <span className="nf-icon nf-icon--xl nf-clone-modal-icon">content_copy</span>
                         Clonar Tarefa
                     </h2>
                     <button onClick={onClose} className="nf-icon-btn">
@@ -273,12 +273,12 @@ export default function CloneTaskModal({ isOpen, onClose, task, onClone }: Clone
                     >
                         {loading ? (
                             <>
-                                <span className="material-symbols-outlined animate-spin text-[18px]">progress_activity</span>
+                                <span className="nf-icon nf-icon--md nf-icon--spinning">progress_activity</span>
                                 Clonando...
                             </>
                         ) : (
                             <>
-                                <span className="material-symbols-outlined text-[18px]">difference</span>
+                                <span className="nf-icon nf-icon--md">difference</span>
                                 Confirmar Clonagem
                             </>
                         )}

@@ -63,29 +63,29 @@ type Task = {
 };
 
 const QueueLoadingSkeleton = () => (
-    <div className="flex flex-col gap-4" role="status" aria-label="Carregando tarefas">
+    <div className="nf-queue-loading-list" role="status" aria-label="Carregando tarefas">
         {[0, 1, 2].map(index => (
             <div
                 key={index}
-                className="flex min-h-[156px] items-center gap-5 rounded-xl border border-white/5 bg-surface-highlight p-6 animate-pulse"
+                className="nf-queue-loading-row"
             >
-                <div className="h-8 w-8 shrink-0 rounded-lg bg-white/5" />
-                <div className="flex min-w-0 flex-1 flex-col gap-3">
-                    <div className="flex gap-2">
-                        <div className="h-6 w-28 rounded bg-white/10" />
-                        <div className="h-6 w-16 rounded bg-white/5" />
+                <div className="nf-queue-skeleton nf-queue-skeleton--icon" />
+                <div className="nf-queue-loading-copy">
+                    <div className="nf-queue-loading-tags">
+                        <div className="nf-queue-skeleton nf-queue-skeleton--tag-wide" />
+                        <div className="nf-queue-skeleton nf-queue-skeleton--tag" />
                     </div>
-                    <div className="h-6 w-full max-w-xl rounded bg-white/10" />
-                    <div className="h-4 w-44 rounded bg-white/5" />
+                    <div className="nf-queue-skeleton nf-queue-skeleton--title" />
+                    <div className="nf-queue-skeleton nf-queue-skeleton--meta" />
                 </div>
-                <div className="hidden h-10 w-72 rounded-xl bg-white/5 lg:block" />
-                <div className="flex shrink-0 gap-3">
-                    <div className="size-14 rounded-full bg-white/10" />
-                    <div className="size-14 rounded-full bg-white/10" />
+                <div className="nf-queue-skeleton nf-queue-skeleton--controls" />
+                <div className="nf-queue-loading-avatars">
+                    <div className="nf-queue-skeleton nf-queue-skeleton--avatar" />
+                    <div className="nf-queue-skeleton nf-queue-skeleton--avatar" />
                 </div>
             </div>
         ))}
-        <span className="sr-only">Carregando tarefas da sua fila...</span>
+        <span className="nf-visually-hidden">Carregando tarefas da sua fila...</span>
     </div>
 );
 
@@ -581,12 +581,12 @@ export default function MyQueue() {
 
     const getStatusConfig = (status: Task['status']) => {
         const configs = {
-            'BACKLOG': { label: 'Backlog', color: 'bg-gray-500/10 text-gray-400 border-gray-500/20' },
-            'TODO': { label: 'A Fazer', color: 'bg-blue-500/10 text-blue-400 border-blue-500/20' },
-            'IN_PROGRESS': { label: 'Em Andamento', color: 'bg-primary/10 text-primary border-primary/20' },
-            'WAITING_CLIENT': { label: 'Em Pausa', color: 'bg-orange-500/10 text-orange-400 border-orange-500/20' },
-            'REVIEW': { label: 'Revisão', color: 'bg-purple-500/10 text-purple-400 border-purple-500/20' },
-            'DONE': { label: 'Concluído', color: 'bg-green-500/10 text-green-400 border-green-500/20' }
+            'BACKLOG': { label: 'Backlog', variant: 'neutral' },
+            'TODO': { label: 'A Fazer', variant: 'info' },
+            'IN_PROGRESS': { label: 'Em Andamento', variant: 'primary' },
+            'WAITING_CLIENT': { label: 'Em Pausa', variant: 'warning' },
+            'REVIEW': { label: 'Revisão', variant: 'review' },
+            'DONE': { label: 'Concluído', variant: 'success' }
         };
         return configs[status] || configs['TODO'];
     };
@@ -608,7 +608,7 @@ export default function MyQueue() {
                                 onClick={() => setViewMode('PERSONAL')}
                                 className={`nf-segmented-btn ${viewMode === 'PERSONAL' ? 'nf-segmented-btn--active' : ''}`}
                             >
-                                <span className="material-symbols-outlined text-[18px]">list</span>
+                                <span className="material-symbols-outlined nf-queue-view-icon">list</span>
                                 Minha Fila
                             </button>
 
@@ -618,7 +618,7 @@ export default function MyQueue() {
                                     onClick={() => setViewMode('WORKLOAD')}
                                     className={`nf-segmented-btn ${viewMode === 'WORKLOAD' ? 'nf-segmented-btn--active' : ''}`}
                                 >
-                                    <span className="material-symbols-outlined text-[18px]">view_kanban</span>
+                                    <span className="material-symbols-outlined nf-queue-view-icon">view_kanban</span>
                                     Gestão
                                 </button>
                             )}
@@ -626,13 +626,13 @@ export default function MyQueue() {
 
                         {/* WORKLOAD FILTERS */}
                         {viewMode === 'WORKLOAD' && (
-                            <div className="flex items-center gap-3 w-full md:w-auto">
+                            <div className="nf-queue-workload-filters">
                                 <SelectDropdown
                                     options={[{ label: 'Todas as Equipes', value: '' }, ...teams.map(t => ({ label: t.name, value: t.id }))]}
                                     value={selectedTeam}
                                     onChange={setSelectedTeam}
                                     placeholder="Filtrar Equipe"
-                                    className="min-w-[180px]"
+                                    className="nf-queue-team-filter"
                                     icon="groups"
                                 />
                                 <MultiSelectDropdown
@@ -640,7 +640,7 @@ export default function MyQueue() {
                                     selectedValues={selectedUserIds}
                                     onChange={setSelectedUserIds}
                                     placeholder="Selecionar Usuários"
-                                    className="min-w-[240px]"
+                                    className="nf-queue-user-filter"
                                     icon="person_add"
                                 />
                             </div>
@@ -648,7 +648,7 @@ export default function MyQueue() {
 
                         {/* PERSONAL FILTERS - Only show in Personal Mode */}
                         {viewMode === 'PERSONAL' && (
-                            <div className="flex items-center gap-4 w-full md:w-auto justify-between md:justify-end">
+                            <div className="nf-queue-personal-filters">
                                 <div className="nf-segmented">
                                     {(['MINE', 'CREATED', 'REVIEW'] as const).map(tab => (
                                         <button
@@ -665,7 +665,7 @@ export default function MyQueue() {
                                     onClick={() => navigate('/tasks/new')}
                                     className="nf-btn nf-btn--primary"
                                 >
-                                    <span className="material-symbols-outlined text-xl">add</span>
+                                    <span className="material-symbols-outlined nf-queue-add-icon">add</span>
                                     <span>Nova Tarefa</span>
                                 </button>
                             </div>
@@ -674,10 +674,10 @@ export default function MyQueue() {
 
                     {/* Toolbar - Status Filter, Counter, Sort (PERSONAL ONLY) */}
                     {viewMode === 'PERSONAL' && (
-                        <div className="flex items-center justify-between bg-surface-highlight/30 px-6 py-3 rounded-xl border border-white/5">
+                        <div className="nf-queue-toolbar">
                             {/* Status Filter - Custom Dropdown */}
-                            <div className="flex items-center gap-3">
-                                <span className="text-xs font-bold text-text-muted uppercase tracking-wider">Exibir:</span>
+                            <div className="nf-queue-toolbar-group">
+                                <span className="nf-queue-toolbar-label">Exibir:</span>
                                 <Dropdown
                                     value={statusFilter}
                                     onChange={(val) => setStatusFilter(val as any)}
@@ -691,16 +691,16 @@ export default function MyQueue() {
                             </div>
 
                             {/* Task Counter */}
-                            <div className="flex items-center gap-2 text-text-secondary">
-                                <span className={`material-symbols-outlined text-lg ${isLoadingTasks && tasks.length > 0 ? 'animate-spin text-primary' : ''}`}>
+                            <div className="nf-queue-task-count">
+                                <span className={`material-symbols-outlined nf-queue-count-icon ${isLoadingTasks && tasks.length > 0 ? 'nf-queue-count-icon--loading' : ''}`}>
                                     {isLoadingTasks && tasks.length > 0 ? 'progress_activity' : 'task_alt'}
                                 </span>
-                                <span className="text-sm font-medium">{displayTasks.length} {displayTasks.length === 1 ? 'tarefa' : 'tarefas'}</span>
+                                <span>{displayTasks.length} {displayTasks.length === 1 ? 'tarefa' : 'tarefas'}</span>
                             </div>
 
                             {/* Sort Dropdown - Custom */}
-                            <div className="flex items-center gap-3">
-                                <span className="text-xs font-bold text-text-muted uppercase tracking-wider">Ordenar:</span>
+                            <div className="nf-queue-toolbar-group">
+                                <span className="nf-queue-toolbar-label">Ordenar:</span>
                                 <Dropdown
                                     value={sortOrder}
                                     onChange={(val) => setSortOrder(val as any)}
@@ -743,12 +743,12 @@ export default function MyQueue() {
                                                             className={`nf-queue-row ${isTimerActive ? 'nf-queue-row--active' : ''} ${snapshot.isDragging ? 'nf-queue-row--dragging' : ''} ${task.priority === 'HIGH' ? 'nf-queue-row--high' : task.priority === 'MEDIUM' ? 'nf-queue-row--medium' : ''}`}
                                                         >
                                                             {/* Drag Handle */}
-                                                            <div {...provided.dragHandleProps} className="flex items-center justify-center p-2 rounded hover:bg-white/5 text-text-secondary/30 hover:text-text-secondary/60 cursor-grab active:cursor-grabbing transition-colors touch-none">
-                                                                <span className="material-symbols-outlined text-lg">drag_indicator</span>
+                                                            <div {...provided.dragHandleProps} className="nf-queue-drag-handle">
+                                                                <span className="material-symbols-outlined">drag_indicator</span>
                                                             </div>
 
                                                             {/* Quick Actions Menu */}
-                                                            <div className="absolute top-3 right-3 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                            <div className="nf-queue-row-actions-menu">
                                                                 <TaskActionMenu
                                                                     task={task}
                                                                     onEdit={() => handleEdit(task)}
@@ -758,8 +758,8 @@ export default function MyQueue() {
                                                             </div>
 
                                                             {/* Content */}
-                                                            <div className="flex-1 min-w-0">
-                                                                <div className="flex items-center gap-2 mb-2">
+                                                            <div className="nf-queue-row-content">
+                                                                <div className="nf-queue-row-tags">
                                                                     {(() => {
                                                                         const taskClientName = (task as any).client?.name;
                                                                         const projectClientName = (task.project as any)?.client?.name;
@@ -783,10 +783,10 @@ export default function MyQueue() {
                                                                                     e.stopPropagation();
                                                                                     navigate(`/credentials/${resolvedClientId}`);
                                                                                 }}
-                                                                                className="inline-flex items-center gap-1 rounded border border-primary/30 bg-primary/10 px-2 py-1 text-[10px] font-bold leading-none text-primary transition-colors hover:bg-primary/20"
+                                                                                className="nf-queue-credentials-button"
                                                                                 title="Abrir credenciais do cliente"
                                                                             >
-                                                                                <span className="material-symbols-outlined leading-none" style={{ fontSize: '13px' }}>vpn_key</span>
+                                                                                <span className="material-symbols-outlined nf-queue-credentials-icon">vpn_key</span>
                                                                             </button>
                                                                         );
                                                                     })()}
@@ -794,7 +794,7 @@ export default function MyQueue() {
                                                                 <h3 className={`nf-queue-row-title ${isTimerActive ? 'nf-queue-row-title--active' : ''}`}>{task.title}</h3>
 
                                                                 {/* Project / Client / Type Context */}
-                                                                <div className="flex items-center gap-2 mb-2 text-xs text-text-muted">
+                                                                <div className="nf-queue-row-context">
                                                                     {(() => {
                                                                         const taskClientName = (task as any).client?.name;
                                                                         const projectClientName = (task.project as any)?.client?.name;
@@ -802,17 +802,17 @@ export default function MyQueue() {
                                                                         return displayText ? (
                                                                             <>
                                                                                 <span>{displayText}</span>
-                                                                                <span className="size-1 rounded-full bg-white/20"></span>
+                                                                                <span className="nf-queue-context-separator"></span>
                                                                             </>
                                                                         ) : null;
                                                                     })()}
                                                                     <span>Tarefa</span>
                                                                 </div>
 
-                                                                <div className="flex items-center gap-3 text-sm text-text-secondary">
+                                                                <div className="nf-queue-row-metadata">
                                                                     {task.due_date && (
-                                                                        <div className="flex items-center gap-1">
-                                                                            <span className="material-symbols-outlined text-base">calendar_today</span>
+                                                                        <div className="nf-queue-row-due-date">
+                                                                            <span className="material-symbols-outlined">calendar_today</span>
                                                                             <span>{new Date(task.due_date).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'UTC' })}</span>
                                                                         </div>
                                                                     )}
@@ -833,26 +833,26 @@ export default function MyQueue() {
 
                                                                         return (
                                                                             <div
-                                                                                className="flex min-w-0 items-center gap-1.5"
+                                                                                className="nf-queue-row-assignees"
                                                                                 title={assignees.map(assignee => assignee.full_name).join(', ')}
                                                                             >
-                                                                                <div className="flex shrink-0 -space-x-1.5">
+                                                                                <div className="nf-queue-row-avatar-stack">
                                                                                     {assignees.slice(0, 3).map(assignee => (
-                                                                                        <div key={assignee.id} className="relative">
+                                                                                            <div key={assignee.id} className="nf-queue-row-avatar-wrap">
                                                                                             <UserAvatar
                                                                                                 user={assignee}
                                                                                                 size="xs"
-                                                                                                className="ring-2 ring-surface-highlight"
+                                                                                                className="nf-queue-row-avatar"
                                                                                             />
                                                                                             {assignee.completed_at && (
-                                                                                                <span className="absolute -bottom-0.5 -right-0.5 flex size-2.5 items-center justify-center rounded-full bg-green-500 text-[7px] font-bold text-black ring-1 ring-surface-highlight">
+                                                                                                <span className="nf-queue-assignee-complete-mark">
                                                                                                     &#10003;
                                                                                                 </span>
                                                                                             )}
                                                                                         </div>
                                                                                     ))}
                                                                                 </div>
-                                                                                <span className="max-w-[220px] truncate text-xs">
+                                                                                <span className="nf-queue-row-assignee-names">
                                                                                     {assignees.map(assignee => assignee.full_name || 'Desconhecido').join(', ')}
                                                                                 </span>
                                                                             </div>
@@ -864,21 +864,21 @@ export default function MyQueue() {
                                                             {/* Timer Display */}
                                                             {isTimerActive && (
                                                                 <div className="nf-timer-banner nf-timer-banner--running">
-                                                                    <span className="material-symbols-outlined text-primary text-2xl animate-pulse">timelapse</span>
+                                                                    <span className="material-symbols-outlined nf-queue-timer-icon">timelapse</span>
                                                                     <span className="nf-timer-digits">{formatTimer(historicTime + timerElapsedTime)}</span>
                                                                 </div>
                                                             )}
 
                                                             {/* Info Bar - Status, Due Date, Assignee, Total Time */}
                                                             {!isTimerActive && (
-                                                                <div className="flex items-center gap-4 bg-surface-dark/50 px-4 py-2.5 rounded-xl border border-white/5">
+                                                                <div className="nf-queue-row-info-bar">
                                                                     {/* Total Time Badge (Inactive) */}
                                                                     {(() => {
                                                                         const totalSeconds = task.time_logs?.reduce((acc: number, log: any) => acc + (log.duration_seconds || 0), 0) || 0;
                                                                         if (totalSeconds > 0) {
                                                                             return (
-                                                                                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-primary/10 text-primary border border-primary/20 min-w-[80px] justify-center" title="Tempo Total Investido">
-                                                                                    <span className="material-symbols-outlined text-sm">schedule</span>
+                                                                                <div className="nf-queue-time-total" title="Tempo Total Investido">
+                                                                                    <span className="material-symbols-outlined">schedule</span>
                                                                                     <span>{formatTimer(totalSeconds)}</span>
                                                                                 </div>
                                                                             );
@@ -887,13 +887,13 @@ export default function MyQueue() {
                                                                     })()}
 
                                                                     {/* Status Selector - Custom Dropdown */}
-                                                                    <div className="relative min-w-[140px]">
+                                                                    <div className="nf-queue-status-wrap">
                                                                         <button
                                                                             onClick={(e) => {
                                                                                 e.stopPropagation();
                                                                                 setOpenDropdownId(openDropdownId === task.id ? null : task.id);
                                                                             }}
-                                                                            className={`w-full px-3 pr-8 py-1.5 rounded-lg text-xs font-bold border cursor-pointer transition-all hover:scale-105 bg-surface-dark flex items-center justify-between ${getStatusConfig(task.status).color}`}
+                                                                            className={`nf-queue-status-button nf-queue-status-button--${getStatusConfig(task.status).variant}`}
                                                                         >
                                                                             <span>{(() => {
                                                                                 if (task.board_id && kanbanColumns[task.board_id]) {
@@ -905,13 +905,13 @@ export default function MyQueue() {
                                                                                 }
                                                                                 return getStatusConfig(task.status).label;
                                                                             })()}</span>
-                                                                            <span className={`material-symbols-outlined text-sm transition-transform ${openDropdownId === task.id ? 'rotate-180' : ''}`}>expand_more</span>
+                                                                            <span className={`material-symbols-outlined nf-queue-status-chevron ${openDropdownId === task.id ? 'nf-queue-status-chevron--open' : ''}`}>expand_more</span>
                                                                         </button>
 
                                                                         {/* Dropdown Menu */}
                                                                         {openDropdownId === task.id && (
-                                                                            <div className="absolute top-full left-0 mt-2 w-[180px] bg-surface-dark border border-white/10 rounded-xl shadow-xl z-[100] overflow-hidden animate-scale-in">
-                                                                                <div className="p-1">
+                                                                            <div className="nf-queue-status-menu">
+                                                                                <div className="nf-queue-status-options">
                                                                                     {(task.board_id && kanbanColumns[task.board_id] ? kanbanColumns[task.board_id] : [
                                                                                         { id: 'todo', title: 'TODO' },
                                                                                         { id: 'in_progress', title: 'IN_PROGRESS' },
@@ -958,12 +958,12 @@ export default function MyQueue() {
                                                                                                     }
                                                                                                     setOpenDropdownId(null);
                                                                                                 }}
-                                                                                                className="w-full text-left px-3 py-2.5 text-sm hover:bg-white/5 rounded-lg transition-colors flex items-center justify-between group"
+                                                                                                className="nf-queue-status-option"
                                                                                             >
-                                                                                                <span className={isDynamic ? "text-white" : getStatusConfig(column.title).color.split(' ')[1]}>
+                                                                                                <span className={isDynamic ? "nf-queue-status-option-label" : `nf-queue-status-option-label nf-queue-status-option-label--${getStatusConfig(column.title).variant}`}>
                                                                                                     {displayLabel}
                                                                                                 </span>
-                                                                                                {isSelected && <span className="material-symbols-outlined text-primary text-[16px]">check</span>}
+                                                                                                {isSelected && <span className="material-symbols-outlined nf-queue-status-option-check">check</span>}
                                                                                             </button>
                                                                                         );
                                                                                     })}
@@ -973,41 +973,41 @@ export default function MyQueue() {
                                                                     </div>
 
                                                                     {/* Due Date - Always render for alignment */}
-                                                                    <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium min-w-[90px] justify-center ${task.due_date ? (new Date(task.due_date).getTime() < new Date().setHours(0, 0, 0, 0) ? 'bg-red-500/10 text-red-400 border border-red-500/20' : 'bg-white/5 text-text-secondary border border-white/5') : (task.is_continuous ? 'bg-white/5 text-text-muted border border-white/5' : 'bg-amber-500/10 text-amber-500 border border-amber-500/20')}`}>
-                                                                        <span className="material-symbols-outlined text-sm">{task.due_date ? 'calendar_today' : (task.is_continuous ? 'all_inclusive' : 'warning')}</span>
+                                                                    <div className={`nf-queue-due-badge ${task.due_date ? (new Date(task.due_date).getTime() < new Date().setHours(0, 0, 0, 0) ? 'nf-queue-due-badge--overdue' : '') : (task.is_continuous ? 'nf-queue-due-badge--continuous' : 'nf-queue-due-badge--missing')}`}>
+                                                                        <span className="material-symbols-outlined">{task.due_date ? 'calendar_today' : (task.is_continuous ? 'all_inclusive' : 'warning')}</span>
                                                                         <span>{task.due_date ? new Date(task.due_date).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'UTC' }) : (task.is_continuous ? 'Contínua' : 'Sem Prazo')}</span>
                                                                     </div>
 
                                                                     {/* Assignee Avatar - Always render for alignment */}
                                                                     {task.assignee ? (
-                                                                        <div className="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-white/5 border border-white/5 min-w-[100px]">
+                                                                        <div className="nf-queue-assignee-badge">
                                                                             <UserAvatar user={task.assignee} size="xs" />
-                                                                            <span className="text-xs text-text-secondary font-medium truncate">{task.assignee?.full_name?.split(' ')[0] || 'User'}</span>
+                                                                            <span>{task.assignee?.full_name?.split(' ')[0] || 'User'}</span>
                                                                         </div>
                                                                     ) : (
-                                                                        <div className="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-white/5 border border-white/5 min-w-[100px] opacity-50">
-                                                                            <div className="size-6 rounded-full bg-white/10 flex items-center justify-center">
-                                                                                <span className="material-symbols-outlined text-xs text-text-muted">person</span>
+                                                                        <div className="nf-queue-assignee-badge nf-queue-assignee-badge--empty">
+                                                                            <div className="nf-queue-empty-avatar">
+                                                                                <span className="material-symbols-outlined">person</span>
                                                                             </div>
-                                                                            <span className="text-xs text-text-muted">Sem atribuição</span>
+                                                                            <span>Sem atribuição</span>
                                                                         </div>
                                                                     )}
                                                                 </div>
                                                             )}
 
                                                             {/* Action Buttons */}
-                                                            <div className="flex items-center gap-3">
+                                                            <div className="nf-queue-row-action-buttons">
                                                                 {isTimerActive ? (
                                                                     <button onClick={handlePauseTimer} className="nf-round-action nf-round-action--pause" title="Pausar">
-                                                                        <span className="material-symbols-outlined fill text-3xl">pause</span>
+                                                                        <span className="material-symbols-outlined fill nf-queue-round-icon">pause</span>
                                                                     </button>
                                                                 ) : (
                                                                     <button onClick={(e) => handleStartTask(e, task)} className="nf-round-action nf-round-action--start" title="Iniciar">
-                                                                        <span className="material-symbols-outlined fill text-3xl">play_arrow</span>
+                                                                        <span className="material-symbols-outlined fill nf-queue-round-icon">play_arrow</span>
                                                                     </button>
                                                                 )}
                                                                 <button onClick={(e) => handleQuickComplete(e, task)} className="nf-round-action nf-round-action--complete" title="Concluir">
-                                                                    <span className="material-symbols-outlined text-3xl group-hover/check:scale-110 transition-transform">check</span>
+                                                                    <span className="material-symbols-outlined nf-queue-complete-icon">check</span>
                                                                 </button>
                                                             </div>
                                                         </div>
@@ -1017,10 +1017,10 @@ export default function MyQueue() {
                                         })}
                                         {provided.placeholder}
                                         {!isLoadingTasks && displayTasks.length === 0 && (
-                                            <div className="text-center py-32 text-text-secondary">
-                                                <span className="material-symbols-outlined text-6xl mb-4 opacity-30">inbox</span>
-                                                <p className="text-lg font-medium">Sua fila está vazia.</p>
-                                                <p className="text-sm mt-2">Crie uma nova tarefa ou aguarde atribuições.</p>
+                                            <div className="nf-queue-empty-state">
+                                                <span className="material-symbols-outlined">inbox</span>
+                                                <p>Sua fila está vazia.</p>
+                                                <p>Crie uma nova tarefa ou aguarde atribuições.</p>
                                             </div>
                                         )}
                                     </div>

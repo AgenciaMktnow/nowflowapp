@@ -144,13 +144,13 @@ export default function ActivityFeed({ taskId }: ActivityFeedProps) {
         return details?.content_snippet || details?.content || 'Realizou uma ação';
     };
 
-    if (loading) return <div className="text-center py-4 text-text-muted-dark text-xs">Carregando atividades...</div>;
+    if (loading) return <div className="nf-activity-state">Carregando atividades...</div>;
 
-    if (activities.length === 0) return <div className="text-center py-4 text-text-muted-dark text-xs">Nenhuma atividade recente.</div>;
+    if (activities.length === 0) return <div className="nf-activity-state">Nenhuma atividade recente.</div>;
 
     return (
         <div className="nf-activity-feed">
-            <h3 className="text-xs font-bold text-text-muted-dark uppercase tracking-wider mb-2">Atividade Recente</h3>
+            <h3 className="nf-activity-feed-title">Atividade Recente</h3>
             <div className="nf-activity-list nf-activity-feed-scroll">
                 <div className="nf-activity-timeline"></div>
 
@@ -162,12 +162,12 @@ export default function ActivityFeed({ taskId }: ActivityFeedProps) {
                             <UserAvatar
                                 user={user}
                                 size="md" // size-8 = 32px (md)
-                                className="border-2 border-background-dark text-text-muted-dark bg-surface-dark font-bold shrink-0"
+                                className="nf-activity-feed-avatar"
                             />
 
                             <div className="nf-activity-feed-card">
                                 <div className="nf-activity-feed-header">
-                                    <span className={`material-symbols-outlined text-[16px] p-1 rounded-full ${getActivityColor(activity.action_type)}`}>
+                                    <span className={`material-symbols-outlined nf-activity-feed-action-icon ${getActivityColor(activity.action_type)}`}>
                                         {getActivityIcon(activity.action_type)}
                                     </span>
                                     <span className="nf-activity-feed-name">

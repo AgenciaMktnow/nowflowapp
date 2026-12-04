@@ -79,7 +79,7 @@ const TaskActivityLog = ({ taskId }: TaskActivityLogProps) => {
 
         switch (action_type) {
             case 'CREATED':
-                return <span className="text-gray-300"><b>{actorName}</b> criou a tarefa.</span>;
+                return <span className="nf-task-log-message"><b>{actorName}</b> criou a tarefa.</span>;
             case 'STATUS_CHANGE':
                 if (details.from && details.to) {
                     const statusLabels: Record<string, string> = {
@@ -95,8 +95,8 @@ const TaskActivityLog = ({ taskId }: TaskActivityLogProps) => {
                     const toLabel = statusLabels[details.to] || details.to;
 
                     return (
-                        <span className="text-gray-300">
-                            <b>{actorName}</b> moveu de <span className="px-1.5 py-0.5 rounded bg-white/5 text-xs border border-white/10">{fromLabel}</span> para <span className="px-1.5 py-0.5 rounded bg-white/5 text-xs border border-white/10">{toLabel}</span>
+                        <span className="nf-task-log-message">
+                            <b>{actorName}</b> moveu de <span className="nf-task-log-status">{fromLabel}</span> para <span className="nf-task-log-status">{toLabel}</span>
                         </span>
                     );
                 }
@@ -121,49 +121,49 @@ const TaskActivityLog = ({ taskId }: TaskActivityLogProps) => {
 
                 fallbackContent = fallbackContent.replace('moveu a tarefa para', 'alterou o status para');
 
-                return <span className="text-gray-300"><b>{actorName}</b> {fallbackContent}.</span>;
+                return <span className="nf-task-log-message"><b>{actorName}</b> {fallbackContent}.</span>;
             case 'ASSIGNED':
-                return <span className="text-gray-300"><b>{actorName}</b> adicionou <b>{details.assigned_to?.split(' ')[0]}</b> como responsável.</span>;
+                return <span className="nf-task-log-message"><b>{actorName}</b> adicionou <b>{details.assigned_to?.split(' ')[0]}</b> como responsável.</span>;
             case 'UNASSIGNED':
-                return <span className="text-gray-300"><b>{actorName}</b> removeu <b>{details.removed_user?.split(' ')[0]}</b> dos responsáveis.</span>;
+                return <span className="nf-task-log-message"><b>{actorName}</b> removeu <b>{details.removed_user?.split(' ')[0]}</b> dos responsáveis.</span>;
             case 'MY_PART':
                 if (details.status === 'delivered') {
-                    return <span className="text-green-400"><b>{actorName}</b> entregou a parte dele. ✋</span>;
+                    return <span className="nf-task-log-message nf-task-log-message--success"><b>{actorName}</b> entregou a parte dele. ✋</span>;
                 } else {
-                    return <span className="text-orange-400"><b>{actorName}</b> cancelou a entrega.</span>;
+                    return <span className="nf-task-log-message nf-task-log-message--warning"><b>{actorName}</b> cancelou a entrega.</span>;
                 }
             case 'REOPENED':
-                return <span className="text-purple-400 font-bold"><b>{actorName}</b> reabriu a tarefa! 🔄</span>;
+                return <span className="nf-task-log-message nf-task-log-message--review"><b>{actorName}</b> reabriu a tarefa! 🔄</span>;
 
             // --- NEW ACTIONS ---
             case 'CHECKLIST_COMPLETE':
-                return <span className="text-gray-300"><b>{actorName}</b> marcou <i>"{details.content_snippet}"</i> como feito.</span>;
+                return <span className="nf-task-log-message"><b>{actorName}</b> marcou <i>"{details.content_snippet}"</i> como feito.</span>;
             case 'CHECKLIST_UNCOMPLETE':
-                return <span className="text-gray-300"><b>{actorName}</b> desmarcou <i>"{details.content_snippet}"</i>.</span>;
+                return <span className="nf-task-log-message"><b>{actorName}</b> desmarcou <i>"{details.content_snippet}"</i>.</span>;
             case 'ATTACHMENT_ADD':
-                return <span className="text-gray-300"><b>{actorName}</b> anexou um arquivo. 📎</span>;
+                return <span className="nf-task-log-message"><b>{actorName}</b> anexou um arquivo. 📎</span>;
             case 'ATTACHMENT_REMOVE':
-                return <span className="text-gray-300"><b>{actorName}</b> removeu um anexo.</span>;
+                return <span className="nf-task-log-message"><b>{actorName}</b> removeu um anexo.</span>;
             case 'PRIORITY_CHANGE':
-                return <span className="text-gray-300"><b>{actorName}</b> alterou a prioridade para <b>{details.content_snippet}</b>.</span>;
+                return <span className="nf-task-log-message"><b>{actorName}</b> alterou a prioridade para <b>{details.content_snippet}</b>.</span>;
             case 'DUE_DATE_CHANGE':
-                return <span className="text-gray-300"><b>{actorName}</b> alterou o prazo para <b>{details.content_snippet}</b>.</span>;
+                return <span className="nf-task-log-message"><b>{actorName}</b> alterou o prazo para <b>{details.content_snippet}</b>.</span>;
             case 'RETURN_TASK':
-                return <span className="text-red-400 font-bold"><b>{actorName}</b> devolveu e tarefa. Motivo: "{details.content_snippet || 'Não informado'}"</span>;
+                return <span className="nf-task-log-message nf-task-log-message--danger"><b>{actorName}</b> devolveu e tarefa. Motivo: "{details.content_snippet || 'Não informado'}"</span>;
             case 'COMMENT':
-                return <span className="text-gray-300"><b>{actorName}</b> comentou na tarefa.</span>;
+                return <span className="nf-task-log-message"><b>{actorName}</b> comentou na tarefa.</span>;
             default:
                 // Fallback for legacy "SYSTEM_LEGACY" or unknown types
-                if (action_type === 'SYSTEM_LEGACY') return <span className="text-gray-400 italic"><b>{actorName}</b> realizou uma ação (sistema).</span>;
-                return <span className="text-gray-300"><b>{actorName}</b> realizou uma ação ({action_type}).</span>;
+                if (action_type === 'SYSTEM_LEGACY') return <span className="nf-task-log-message nf-task-log-message--muted"><b>{actorName}</b> realizou uma ação (sistema).</span>;
+                return <span className="nf-task-log-message"><b>{actorName}</b> realizou uma ação ({action_type}).</span>;
         }
     };
 
 
 
-    if (loading) return <div className="p-4 text-center text-xs text-gray-500">Carregando histórico...</div>;
+    if (loading) return <div className="nf-task-log-state">Carregando histórico...</div>;
 
-    if (activities.length === 0) return <div className="p-4 text-center text-xs text-gray-500 italic">Nenhuma atividade registrada ainda.</div>;
+    if (activities.length === 0) return <div className="nf-task-log-state nf-task-log-state--empty">Nenhuma atividade registrada ainda.</div>;
 
     return (
         <div className="nf-activity-list">
@@ -174,12 +174,12 @@ const TaskActivityLog = ({ taskId }: TaskActivityLogProps) => {
 
                     {/* Content */}
                     <div className="nf-activity-body">
-                        <div className="flex items-center gap-2">
+                        <div className="nf-task-log-message-row">
                             {/* Avatar */}
                             <UserAvatar
                                 user={activity.user}
                                 size={20}
-                                className="bg-white/5"
+                                className="nf-task-log-avatar"
                             />
 
                             {/* Message */}
@@ -189,7 +189,7 @@ const TaskActivityLog = ({ taskId }: TaskActivityLogProps) => {
                         </div>
 
                         {/* Timestamp */}
-                        <span className="text-[10px] text-gray-500 ml-7">
+                        <span className="nf-task-log-timestamp">
                             {formatDistanceToNow(new Date(activity.created_at), { addSuffix: true, locale: ptBR })}
                         </span>
                     </div>

@@ -106,6 +106,7 @@ button:disabled {
 .nf-icon--md { font-size: 18px !important; }
 .nf-icon--lg { font-size: 20px !important; }
 .nf-icon--xl { font-size: 24px !important; }
+.nf-icon--spinning { animation: nf-spin 1s linear infinite; }
 
 /* Animations */
 @keyframes nf-spin {

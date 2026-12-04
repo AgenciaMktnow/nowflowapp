@@ -29,6 +29,20 @@
 .nf-cal-toolbar-today { padding: 8px 14px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-surface); color: var(--text-secondary); font-size: .8125rem; font-weight: 700; text-transform: uppercase; cursor: pointer; }
 .nf-cal-toolbar-today:hover { border-color: var(--border-strong); background: var(--bg-surface-hover); color: var(--text-primary); }
 .nf-cal-toolbar-label { min-width: 200px; margin: 0; color: var(--text-primary); text-align: center; font-size: 1.25rem; font-weight: 700; text-transform: capitalize; }
+.nf-cal-toolbar-navigation { display: flex; width: 100%; align-items: center; justify-content: center; gap: 16px; }
+.nf-cal-toolbar-view-select { display: flex; width: 100%; align-items: center; gap: 12px; }
+.nf-cal-view-select { width: 100%; min-width: 140px; }
+.nf-cal-filter-select { min-width: 160px; }
+.nf-cal-navigation-icon { font-size: 24px; }
+.nf-cal-header-icon { color: var(--accent); }
+.nf-cal-action-icon { font-size: 14px; }
+.nf-cal-event { position: relative; display: flex; width: 100%; height: 100%; align-items: center; overflow: hidden; padding-left: 8px; cursor: pointer; text-decoration: none; }
+.nf-cal-event:hover { overflow: visible; }
+.nf-cal-event-indicator { position: absolute; inset: 0 auto 0 0; width: 4px; border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+.nf-cal-event-title { overflow: hidden; margin-left: 4px; font-size: .75rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.nf-cal-event-title > span { opacity: .7; }
+.nf-cal-loading { display: flex; height: 100%; align-items: center; justify-content: center; }
+.nf-cal-spinner { width: 48px; height: 48px; border: 2px solid var(--border-subtle); border-top-color: var(--accent); border-bottom-color: var(--accent); border-radius: var(--radius-full); animation: nf-spin 1s linear infinite; }
 
 .nf-cal-filters {
     display: flex;
@@ -38,8 +52,8 @@
     flex-shrink: 0;
 }
 
-.nf-cal-content { flex: 1; min-height: 0; overflow: hidden; position: relative; }
-.nf-cal-min-width { min-width: 700px; height: 100%; }
+.nf-cal-content { display: flex; flex: 1; flex-direction: column; min-height: 0; overflow: hidden; position: relative; }
+.nf-cal-min-width { min-width: 700px; height: 100%; min-height: 0; }
 
 .nf-cal-surface {
     flex: 1;
@@ -258,3 +272,4 @@
     .nf-cal-filters { width: 100%; }
     .nf-cal-surface { padding: 10px; }
 }
+@media (min-width: 768px) { .nf-cal-toolbar-navigation,.nf-cal-toolbar-view-select { width: auto; } }

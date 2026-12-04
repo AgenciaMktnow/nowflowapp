@@ -1442,17 +1442,17 @@ export default function TaskDetail() {
 
     if (loading) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-background-dark">
-                <div className="text-white animate-pulse">Carregando detalhes da tarefa...</div>
+            <div className="nf-td-state">
+                <div className="nf-td-state-message nf-td-state-message--loading">Carregando detalhes da tarefa...</div>
             </div>
         );
     }
 
     if (!task) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-background-dark">
-                <div className="text-white text-lg font-bold">Tarefa não encontrada</div>
-                <button onClick={() => navigate('/dashboard')} className="mt-4 text-primary hover:underline">Voltar ao Dashboard</button>
+            <div className="nf-td-state nf-td-state--missing">
+                <div className="nf-td-state-message">Tarefa não encontrada</div>
+                <button onClick={() => navigate('/dashboard')} className="nf-td-state-link">Voltar ao Dashboard</button>
             </div>
         );
     }
@@ -1466,10 +1466,10 @@ export default function TaskDetail() {
             onDrop={handleDrop}
         >
             {isDragging && (
-                <div className="absolute inset-0 z-50 bg-primary/20 backdrop-blur-sm border-2 border-primary border-dashed m-4 rounded-xl flex items-center justify-center pointer-events-none">
-                    <div className="bg-background-dark p-6 rounded-xl border border-primary shadow-xl flex flex-col items-center gap-4 animate-in zoom-in duration-200">
-                        <span className="material-symbols-outlined text-6xl text-primary animate-bounce">cloud_upload</span>
-                        <h3 className="text-xl font-bold text-white">Solte os arquivos para anexar</h3>
+                <div className="nf-td-drop-overlay">
+                    <div className="nf-td-drop-panel">
+                        <span className="material-symbols-outlined nf-td-drop-icon">cloud_upload</span>
+                        <h3 className="nf-td-drop-title">Solte os arquivos para anexar</h3>
                     </div>
                 </div>
             )}
@@ -1481,9 +1481,9 @@ export default function TaskDetail() {
             <main className="nf-td-container">
                 <div className="nf-td-breadcrumb">
                     {task.client && (
-                        <div className="flex items-center gap-1.5 text-primary transition-colors cursor-default group bg-surface-dark border border-border-dark px-2.5 py-1 rounded-lg">
-                            <span className="material-symbols-outlined text-[18px]">domain</span>
-                            <span className="font-bold text-sm leading-normal">{task.client.name}</span>
+                        <div className="nf-td-breadcrumb-client">
+                            <span className="material-symbols-outlined">domain</span>
+                            <span>{task.client.name}</span>
                         </div>
                     )}
                     {(() => {
@@ -1493,76 +1493,76 @@ export default function TaskDetail() {
                             <button
                                 type="button"
                                 onClick={() => navigate(`/credentials/${resolvedClientId}`)}
-                                className="flex items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/10 px-2.5 py-1 text-sm font-bold leading-normal text-primary transition-colors hover:bg-primary/20"
+                                className="nf-td-credentials-link"
                                 title={`Abrir credenciais de ${task.client?.name || 'cliente'}`}
                             >
-                                <span className="material-symbols-outlined leading-none" style={{ fontSize: '16px' }}>vpn_key</span>
+                                <span className="material-symbols-outlined">vpn_key</span>
                                 <span>Credenciais</span>
                             </button>
                         );
                     })()}
                     {task.project && (
                         <>
-                            <span className="text-text-muted text-sm font-medium leading-normal">/</span>
+                            <span className="nf-td-breadcrumb-separator">/</span>
                             <a className="nf-td-breadcrumb-link" onClick={() => navigate(`/kanban`)}>
-                                <span className="material-symbols-outlined text-[18px]">folder</span>
+                                <span className="material-symbols-outlined nf-td-icon--md">folder</span>
                                 {task.project.name}
                             </a>
                         </>
                     )}
-                    <span className="text-text-muted text-sm font-medium leading-normal">/</span>
-                    <span className="text-white text-sm font-medium leading-normal">{task.title}</span>
+                    <span className="nf-td-breadcrumb-separator">/</span>
+                    <span className="nf-td-breadcrumb-current">{task.title}</span>
                 </div>
 
                 <div className="nf-td-layout">
                     <div className="nf-td-main">
                         {/* Task Header Info - Compact */}
-                        <div className="flex flex-col gap-3">
-                            <div className="flex flex-col gap-1">
-                                <div className="flex items-center gap-2 text-text-muted text-xs">
-                                    <span className="bg-surface-border px-1.5 py-0.5 rounded font-mono">#{task.task_number}</span>
+                        <div className="nf-td-task-header">
+                            <div className="nf-td-task-meta">
+                                <div className="nf-td-task-meta-line">
+                                    <span className="nf-td-task-number">#{task.task_number}</span>
                                     <span>•</span>
                                     <span>{task.creator?.full_name || 'Sistema'}</span>
                                 </div>
                             </div>
-                            <div className="flex flex-wrap items-start justify-between gap-3">
-                                <div className="flex flex-col gap-1.5">
-                                    <h1 className="text-white text-2xl md:text-3xl font-black leading-tight tracking-[-0.033em]">{task.title}</h1>
-                                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                            <div className="nf-td-header-row">
+                                <div className="nf-td-heading-content">
+                                    <h1 className="nf-td-title">{task.title}</h1>
+                                    <div className="nf-td-tags">
                                         <span className={`nf-td-priority nf-td-priority--${task.priority === 'HIGH' ? 'high' : task.priority === 'MEDIUM' ? 'medium' : 'low'}`}>
-                                            <span className="material-symbols-outlined text-[14px]">priority_high</span>
+                                            <span className="material-symbols-outlined nf-td-icon--sm">priority_high</span>
                                             {task.priority === 'HIGH' ? 'Alta' : task.priority === 'MEDIUM' ? 'Média' : 'Baixa'}
                                         </span>
-                                        <span className="flex items-center gap-1 text-text-muted bg-surface-dark px-1.5 py-0.5 rounded border border-border-dark">
-                                            <span className="material-symbols-outlined text-[14px]">{task.due_date ? 'calendar_today' : (task.is_continuous ? 'all_inclusive' : 'warning')}</span>
+                                        <span className="nf-td-meta-chip">
+                                            <span className="material-symbols-outlined">{task.due_date ? 'calendar_today' : (task.is_continuous ? 'all_inclusive' : 'warning')}</span>
                                             {formatDate(task)}
                                         </span>
                                         {task.workflow && (
-                                            <span className="flex items-center gap-1 text-purple-400 bg-purple-500/10 px-1.5 py-0.5 rounded border border-purple-500/20">
-                                                <span className="material-symbols-outlined text-[14px]">view_kanban</span>
+                                            <span className="nf-td-meta-chip nf-td-meta-chip--workflow">
+                                                <span className="material-symbols-outlined">view_kanban</span>
                                                 {task.workflow.name}
                                             </span>
                                         )}
                                         {task.tags?.map(tag => (
-                                            <span key={tag} className="flex items-center gap-1 text-text-muted bg-surface-dark px-1.5 py-0.5 rounded border border-border-dark">
-                                                <span className="material-symbols-outlined text-[14px]">tag</span> {tag}
+                                            <span key={tag} className="nf-td-meta-chip">
+                                                <span className="material-symbols-outlined">tag</span> {tag}
                                             </span>
                                         ))}
                                     </div>
                                 </div>
-                                <div className="flex items-center gap-2">
+                                <div className="nf-td-header-actions">
                                     <button
                                         onClick={handleEditTask}
-                                        className="flex items-center gap-1.5 px-3 py-1.5 bg-surface-dark hover:bg-surface-dark/80 text-white text-xs font-bold uppercase tracking-wider rounded-lg border border-border-dark transition-colors"
+                                        className="nf-td-header-action"
                                     >
-                                        <span className="material-symbols-outlined text-[16px]">edit</span>
+                                        <span className="material-symbols-outlined">edit</span>
                                         Editar
                                     </button>
                                     <button
                                         onClick={handleCloneTask}
-                                        className="flex items-center gap-1.5 px-3 py-1.5 bg-surface-dark hover:bg-surface-dark/80 text-white text-xs font-bold uppercase tracking-wider rounded-lg border border-border-dark transition-colors"
+                                        className="nf-td-header-action"
                                     >
-                                        <span className="material-symbols-outlined text-[16px]">content_copy</span>
+                                        <span className="material-symbols-outlined">content_copy</span>
                                         Clonar
                                     </button>
 
@@ -1572,9 +1572,9 @@ export default function TaskDetail() {
                                     ) && (
                                             <button
                                                 onClick={handleDeleteTask}
-                                                className="flex items-center gap-1.5 px-3 py-1.5 bg-red-500/10 hover:bg-red-500/20 text-red-500 text-xs font-bold uppercase tracking-wider rounded-lg border border-red-500/20 transition-colors"
+                                                className="nf-td-header-action nf-td-header-action--danger"
                                             >
-                                                <span className="material-symbols-outlined text-[16px]">delete</span>
+                                                <span className="material-symbols-outlined">delete</span>
                                                 Excluir
                                             </button>
                                         )}
@@ -1582,7 +1582,7 @@ export default function TaskDetail() {
                             </div>
                         </div>
 
-                        <div className="flex bg-surface-dark border border-border-dark border-b-0 rounded-t-xl px-2 pt-2 gap-1 sm:gap-2 overflow-x-auto custom-scrollbar-horizontal">
+                        <div className="nf-td-tabs">
                             {[
                                 { id: 'overview', label: 'Visão Geral', icon: 'description' },
                                 { id: 'execution', label: 'Checklist', icon: 'checklist', badge: checklistItems.filter(i => !i.completed).length || null },
@@ -1609,21 +1609,21 @@ export default function TaskDetail() {
                         </div>
 
                         {/* UNIFIED CONTENT CONTAINER */}
-                        <div className="bg-surface-dark border border-border-dark border-t-0 rounded-b-xl p-6 md:p-8 animate-fade-in relative z-20 shadow-lg min-h-[300px]">
+                        <div className="nf-td-tab-panel">
 
                             {/* TAB CONTENT - OVERVIEW */}
                             {activeTab === 'overview' && (
-                                <div className="animate-fade-in">
-                                    <h3 className="text-white text-lg font-bold mb-4 flex items-center gap-2">
-                                        <span className="material-symbols-outlined text-primary">description</span>
+                                <div className="nf-td-content-section">
+                                    <h3 className="nf-td-section-title">
+                                        <span className="material-symbols-outlined">description</span>
                                         Descrição
                                     </h3>
                                     <div
-                                        className="prose prose-invert max-w-none text-gray-300 leading-relaxed font-body whitespace-pre-wrap"
+                                        className="nf-rich-text nf-rich-text--description"
                                         dangerouslySetInnerHTML={{
                                             __html: (() => {
                                                 const html = task.description || '';
-                                                if (!html) return '<p class="text-slate-500 italic">Sem descrição.</p>';
+                                                if (!html) return '<p class="nf-rich-text-empty">Sem descrição.</p>';
                                                 const parser = new DOMParser();
                                                 const doc = parser.parseFromString(html, 'text/html');
                                                 doc.querySelectorAll('ul[data-type="taskList"]').forEach(ul => ul.remove());
@@ -1636,14 +1636,14 @@ export default function TaskDetail() {
 
                             {/* TAB CONTENT - FILES */}
                             {activeTab === 'files' && (
-                                <div className="animate-fade-in">
-                                    <div className="flex items-center justify-between mb-6">
-                                        <h3 className="text-lg font-bold text-slate-100 flex items-center gap-2">
-                                            <span className="material-symbols-outlined text-primary">attach_file</span>
+                                <div className="nf-td-content-section">
+                                    <div className="nf-td-section-header">
+                                        <h3 className="nf-td-section-title">
+                                            <span className="material-symbols-outlined">attach_file</span>
                                             Arquivos & Anexos
                                         </h3>
                                         <label className={`nf-td-upload-button ${uploading ? 'nf-td-upload-button--disabled' : ''}`}>
-                                            <span className="material-symbols-outlined text-[16px]">add_circle</span>
+                                            <span className="material-symbols-outlined">add_circle</span>
                                             {uploading ? 'Enviando...' : 'Adicionar'}
                                             <input
                                                 type="file"
@@ -1665,9 +1665,9 @@ export default function TaskDetail() {
 
                                     {attachments.length === 0 && (
                                         <div className="nf-td-empty-attachments">
-                                            <span className="material-symbols-outlined text-5xl text-slate-700 mb-4">cloud_upload</span>
-                                            <p className="text-white font-medium">Nenhum arquivo anexado</p>
-                                            <p className="text-sm text-slate-500 mt-1">Clique em "Adicionar" para enviar documentos.</p>
+                                            <span className="material-symbols-outlined nf-td-empty-icon">cloud_upload</span>
+                                            <p className="nf-td-empty-title">Nenhum arquivo anexado</p>
+                                            <p className="nf-td-empty-copy">Clique em "Adicionar" para enviar documentos.</p>
                                         </div>
                                     )}
                                 </div>
@@ -1675,43 +1675,39 @@ export default function TaskDetail() {
 
                             {/* TAB CONTENT - EXECUTION */}
                             {activeTab === 'execution' && (
-                                <div className="animate-fade-in">
-                                    <div className="flex items-center justify-between mb-6">
-                                        <h3 className="text-white text-lg font-bold flex items-center gap-2">
-                                            <span className="material-symbols-outlined text-primary">checklist</span>
+                                <div className="nf-td-content-section">
+                                    <div className="nf-td-section-header">
+                                        <h3 className="nf-td-section-title">
+                                            <span className="material-symbols-outlined">checklist</span>
                                             Checklist
                                         </h3>
-                                        <div className="flex items-center gap-3">
-                                            <span className="text-sm font-semibold text-text-muted tabular-nums">{completionPercentage}%</span>
-                                            <span className="text-xs font-bold bg-primary/10 text-primary px-2.5 py-1 rounded border border-primary/20">{completedCount}/{checklistItems.length} Concluído</span>
+                                        <div className="nf-td-checklist-summary">
+                                            <span>{completionPercentage}%</span>
+                                            <span className="nf-td-checklist-badge">{completedCount}/{checklistItems.length} Concluído</span>
                                         </div>
                                     </div>
                                     <div className="nf-checklist-progress-track">
                                         <div className="nf-checklist-progress-fill" style={{ width: `${completionPercentage}%` }}></div>
                                     </div>
-                                    <div className="flex flex-col gap-3">
+                                    <div className="nf-td-checklist-items">
                                         {checklistItems.map(item => (
-                                            <label key={item.id} className={`flex items-start gap-3 p-3.5 rounded-lg transition-all group cursor-pointer ${item.completed
-                                                ? 'bg-background-dark/40 border border-transparent opacity-60 hover:opacity-100'
-                                                : 'nf-td-attachment-card'
-                                                }`}>
-                                                <div className="relative flex items-center mt-0.5">
+                                            <label key={item.id} className={`nf-td-checklist-item ${item.completed ? 'nf-td-checklist-item--complete' : ''}`}>
+                                                <div className="nf-td-checklist-control">
                                                     <input
                                                         type="checkbox"
                                                         checked={item.completed}
                                                         onChange={() => handleToggleChecklistItem(item.id)}
-                                                        className="peer h-5 w-5 cursor-pointer appearance-none rounded border border-text-muted bg-transparent checked:border-primary checked:bg-primary transition-all"
+                                                        className="nf-checkbox-input"
                                                     />
-                                                    <span className="material-symbols-outlined absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-background-dark text-[16px] opacity-0 peer-checked:opacity-100 pointer-events-none font-bold">check</span>
+                                                    <span className="material-symbols-outlined nf-checkbox-check">check</span>
                                                 </div>
-                                                <span className={`transition-colors select-none ${item.completed ? 'text-text-muted line-through group-hover:text-gray-400' : 'text-white font-medium group-hover:text-primary'
-                                                    }`}>
+                                                <span className={`nf-td-checklist-label ${item.completed ? 'nf-td-checklist-label--complete' : ''}`}>
                                                     {item.text}
                                                 </span>
                                             </label>
                                         ))}
                                         {checklistItems.length === 0 && (
-                                            <p className="text-center text-slate-500 py-10 italic">Nenhum item no checklist.</p>
+                                            <p className="nf-td-checklist-empty">Nenhum item no checklist.</p>
                                         )}
                                     </div>
                                 </div>
@@ -1719,39 +1715,39 @@ export default function TaskDetail() {
 
                             {/* TAB CONTENT - COMMENTS */}
                             {activeTab === 'comments' && (
-                                <div className="animate-fade-in flex flex-col gap-6">
-                                    <div className="flex items-center justify-between">
-                                        <h3 className="text-white text-lg font-bold flex items-center gap-2">
-                                            <span className="material-symbols-outlined text-primary">chat</span>
+                                <div className="nf-td-comments">
+                                    <div className="nf-td-section-header">
+                                        <h3 className="nf-td-section-title">
+                                            <span className="material-symbols-outlined">chat</span>
                                             Comentários da Tarefa
                                         </h3>
-                                        <span className="text-xs font-medium text-text-muted bg-background-dark px-2 py-1 rounded border border-border-dark">{comments.length} notas</span>
+                                        <span className="nf-td-count-badge">{comments.length} notas</span>
                                     </div>
 
-                                    <div className="flex justify-center">
-                                        <button className="text-xs text-text-muted hover:text-primary transition-colors flex items-center gap-1 py-1 px-3 rounded hover:bg-background-dark">
-                                            <span className="material-symbols-outlined text-[14px]">history</span>
+                                    <div className="nf-td-center-action">
+                                        <button className="nf-td-load-comments">
+                                            <span className="material-symbols-outlined">history</span>
                                             Carregar comentários anteriores
                                         </button>
                                     </div>
 
-                                    <div className="flex flex-col gap-6">
+                                    <div className="nf-td-comment-list">
                                         {comments.map(comment => {
                                             const isSystemLog = comment.content.startsWith('[SISTEMA]:');
 
                                             if (isSystemLog) {
                                                 return (
-                                                    <div key={comment.id} className="flex gap-4 items-start py-2 opacity-80 group hover:opacity-100 transition-opacity">
-                                                        <div className="size-10 rounded-full bg-white/5 flex items-center justify-center shrink-0 border border-white/10">
-                                                            <span className="material-symbols-outlined text-[18px] text-gray-400">smart_toy</span>
+                                                    <div key={comment.id} className="nf-td-system-comment">
+                                                        <div className="nf-td-system-icon">
+                                                            <span className="material-symbols-outlined">smart_toy</span>
                                                         </div>
-                                                        <div className="flex-1 pt-1.5 flex flex-col">
-                                                            <p className="text-sm text-gray-400 leading-relaxed font-mono">
+                                                        <div className="nf-td-system-body">
+                                                            <p className="nf-td-system-copy">
                                                                 {comment.content.replace('[SISTEMA]:', '').trim().replace(/\*\*/g, '')}
                                                             </p>
-                                                            <div className="flex items-center gap-2 mt-1">
-                                                                <span className="text-[10px] text-gray-600 uppercase font-bold tracking-wider">{formatDateTime(comment.created_at)}</span>
-                                                                <span className="h-px w-8 bg-gray-800"></span>
+                                                            <div className="nf-td-system-meta">
+                                                                <span>{formatDateTime(comment.created_at)}</span>
+                                                                <span></span>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -1762,22 +1758,19 @@ export default function TaskDetail() {
                                             const isMe = user?.email && commentUser.email === user.email;
 
                                             return (
-                                                <div key={comment.id} className={`flex gap-4 group ${isMe ? 'flex-row-reverse' : ''}`}>
+                                                <div key={comment.id} className={`nf-td-comment-row ${isMe ? 'nf-td-comment-row--mine' : ''}`}>
                                                     <UserAvatar
                                                         user={comment.user}
                                                         size="lg" // 40px
-                                                        className={`ring-2 transition-all ${isMe ? 'ring-primary/40 group-hover:ring-primary' : 'ring-transparent group-hover:ring-border-dark'}`}
+                                                        className="nf-td-comment-avatar"
                                                     />
-                                                    <div className={`flex-1 flex flex-col gap-2 ${isMe ? 'items-end' : ''}`}>
-                                                        <div className={`flex items-center gap-2 ${isMe ? 'justify-end' : ''}`}>
-                                                            <span className="text-white text-sm font-bold">{isMe ? 'Você' : (comment.user?.full_name || comment.user?.email || 'Usuário Removido')}</span>
-                                                            <span className="text-text-muted text-xs">{formatDateTime(comment.created_at)}</span>
+                                                    <div className={`nf-td-comment-content ${isMe ? 'nf-td-comment-content--mine' : ''}`}>
+                                                        <div className={`nf-td-comment-meta ${isMe ? 'nf-td-comment-meta--mine' : ''}`}>
+                                                            <span className="nf-td-comment-author">{isMe ? 'Você' : (comment.user?.full_name || comment.user?.email || 'Usuário Removido')}</span>
+                                                            <span className="nf-td-comment-date">{formatDateTime(comment.created_at)}</span>
                                                         </div>
-                                                        <div className={`p-3.5 rounded-lg border text-sm leading-relaxed shadow-sm ${isMe
-                                                            ? 'nf-td-comment-bubble nf-td-comment-bubble--mine'
-                                                            : 'nf-td-comment-bubble nf-td-comment-bubble--other'
-                                                            }`}>
-                                                            <div className="prose prose-invert prose-sm max-w-none text-gray-300 [&_img]:rounded-lg [&_img]:max-w-full [&_img]:h-auto" dangerouslySetInnerHTML={{ __html: comment.content }} />
+                                                        <div className={`nf-td-comment-bubble ${isMe ? 'nf-td-comment-bubble--mine' : 'nf-td-comment-bubble--other'}`}>
+                                                            <div className="nf-rich-text nf-rich-text--comment" dangerouslySetInnerHTML={{ __html: comment.content }} />
                                                         </div>
                                                     </div>
                                                 </div>
@@ -1785,11 +1778,11 @@ export default function TaskDetail() {
                                         })}
                                     </div>
 
-                                    <hr className="border-border-dark" />
+                                    <hr className="nf-td-divider" />
 
-                                    <div className="flex gap-4">
-                                        <div className="hidden sm:block size-10 rounded-full bg-cover bg-center shrink-0" style={{ backgroundImage: 'url("https://lh3.googleusercontent.com/aida-public/AB6AXuD0j0lEspGG79bejLev2TcmdFsrfIeiQ9Pv18Ow0OfMD3Rn47uH6P84XFEZ6VCDqOF__vKddpeFF-j2mVGMvwieIwbIY3N68MPSOfr_X5-jLcpynlKbrhJAIHUZ9CqPbwhMPixK1Y_iKyYiHniwZ-3wgg_WLQIZ9f5VnWa7oa590FgR3CFcVWFoXC5N_l9iV16Pl4HYmT3A2cccTgonqY8ccOXMRfNy5r9M5urxD1kXxu6BtWSeAxBYmQmzIkBByKVwV0YtPSzWeZQ")' }}></div>
-                                        <div className="flex-1">
+                                    <div className="nf-td-comment-form">
+                                        <div className="nf-td-comment-form-avatar" aria-hidden="true" style={{ backgroundImage: 'url("https://lh3.googleusercontent.com/aida-public/AB6AXuD0j0lEspGG79bejLev2TcmdFsrfIeiQ9Pv18Ow0OfMD3Rn47uH6P84XFEZ6VCDqOF__vKddpeFF-j2mVGMvwieIwbIY3N68MPSOfr_X5-jLcpynlKbrhJAIHUZ9CqPbwhMPixK1Y_iKyYiHniwZ-3wgg_WLQIZ9f5VnWa7oa590FgR3CFcVWFoXC5N_l9iV16Pl4HYmT3A2cccTgonqY8ccOXMRfNy5r9M5urxD1kXxu6BtWSeAxBYmQmzIkBByKVwV0YtPSzWeZQ")' }}></div>
+                                        <div className="nf-td-comment-form-body">
                                             <div className="relative group">
 
                                                 <div className="nf-td-comment-editor">
@@ -1810,21 +1803,21 @@ export default function TaskDetail() {
                                                         onChange={handleFileChange}
                                                     />
                                                 </div>
-                                                <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between">
-                                                    <div className="flex items-center gap-1 relative">
+                                                <div className="nf-td-comment-editor-actions">
+                                                    <div className="nf-td-comment-tools">
                                                         <button
                                                             onClick={() => fileInputRef.current?.click()}
                                                             className="nf-td-comment-tool"
                                                             title="Adicionar anexo"
                                                         >
-                                                            <span className="material-symbols-outlined text-[20px]">attach_file</span>
+                                                            <span className="material-symbols-outlined">attach_file</span>
                                                         </button>
                                                         <button
                                                             onClick={() => editor?.chain().focus().insertContent('@').run()}
                                                             className="nf-td-comment-tool"
                                                             title="Mencionar alguém"
                                                         >
-                                                            <span className="material-symbols-outlined text-[20px]">alternate_email</span>
+                                                            <span className="material-symbols-outlined">alternate_email</span>
                                                         </button>
 
                                                         <div className="relative">
@@ -1833,13 +1826,13 @@ export default function TaskDetail() {
                                                                 className="nf-td-comment-tool"
                                                                 title="Adicionar emoji"
                                                             >
-                                                                <span className="material-symbols-outlined text-[20px]">add_reaction</span>
+                                                                <span className="material-symbols-outlined">add_reaction</span>
                                                             </button>
 
                                                             {showEmojiPicker && (
-                                                                <div className="absolute bottom-full mb-2 left-0 z-50">
+                                                                <div className="nf-td-emoji-menu">
                                                                     <div className="fixed inset-0 z-40" onClick={() => setShowEmojiPicker(false)}></div>
-                                                                    <div className="relative z-50 shadow-2xl rounded-lg overflow-hidden">
+                                                    <div className="nf-td-emoji-picker">
                                                                         <EmojiPicker
                                                                             onEmojiClick={(emojiData) => {
                                                                                 if (editor) {
@@ -1858,15 +1851,15 @@ export default function TaskDetail() {
                                                     <button
                                                         onClick={handleAddComment}
                                                         disabled={submitting}
-                                                        className="px-4 py-1.5 bg-primary hover:bg-primary-dark text-background-dark text-sm font-bold rounded shadow-lg shadow-primary/20 transition-all transform active:scale-95 hover:-translate-y-0.5"
+                                                        className="nf-btn nf-btn--primary nf-td-comment-submit"
                                                     >
                                                         {submitting ? 'Enviando...' : 'Enviar'}
                                                     </button>
                                                 </div>
                                             </div>
-                                            <p className="mt-2 text-xs text-text-muted flex items-center gap-2">
-                                                <span className="material-symbols-outlined text-[14px]">info</span>
-                                                Pressione <span className="font-mono bg-background-dark px-1.5 py-0.5 rounded border border-border-dark text-[10px] tracking-wider">CTRL + ENTER</span> para enviar
+                                            <p className="nf-td-comment-hint">
+                                                <span className="material-symbols-outlined">info</span>
+                                                Pressione <span className="nf-task-shortcut-key">CTRL + ENTER</span> para enviar
                                             </p>
                                         </div>
                                     </div>
@@ -1875,9 +1868,9 @@ export default function TaskDetail() {
 
                             {/* TAB CONTENT - HISTORY */}
                             {activeTab === 'history' && (
-                                <div className="animate-fade-in">
-                                    <h3 className="text-white text-lg font-bold mb-6 flex items-center gap-2">
-                                        <span className="material-symbols-outlined text-primary">history</span>
+                                <div className="nf-td-content-section">
+                                    <h3 className="nf-td-section-title">
+                                        <span className="material-symbols-outlined">history</span>
                                         Histórico de Atividades
                                     </h3>
                                     <TaskActivityLog taskId={task.id} />
@@ -1893,19 +1886,19 @@ export default function TaskDetail() {
 
                     <div className="nf-td-sidebar">
                         {/* Boards (Read-Only) */}
-                        <div className="bg-surface-dark rounded-xl border border-border-dark p-4 shadow-lg flex flex-col gap-2">
-                            <div className="flex items-center gap-2 mb-1">
-                                <span className="material-symbols-outlined text-primary text-[18px]">dashboard</span>
-                                <span className="text-white text-xs font-bold uppercase tracking-wider">Quadros</span>
+                        <div className="nf-td-card nf-td-sidebar-card">
+                            <div className="nf-td-sidebar-heading">
+                                <span className="material-symbols-outlined">dashboard</span>
+                                <span>Quadros</span>
                             </div>
-                            <div className="flex flex-wrap gap-2">
+                            <div className="nf-td-chip-list">
                                 {selectedBoardIds.length > 0 ? (
                                     selectedBoardIds.map(boardId => {
                                         const board = boards.find(b => b.id === boardId);
                                         if (!board) return null;
                                         return (
-                                            <div key={boardId} className="flex items-center gap-1.5 bg-background-dark border border-border-dark rounded-full pl-2 pr-3 py-1 transition-colors hover:border-primary/50 group cursor-default">
-                                                <span className="material-symbols-outlined text-[16px] text-primary">view_kanban</span>
+                                            <div key={boardId} className="nf-td-board-chip">
+                                                <span className="material-symbols-outlined">view_kanban</span>
                                                 <span className="nf-td-board-chip-name">
                                                     {board.name}
                                                 </span>
@@ -1913,8 +1906,8 @@ export default function TaskDetail() {
                                         );
                                     })
                                 ) : (
-                                    <div className="text-text-muted text-xs italic flex items-center gap-1">
-                                        <span className="material-symbols-outlined text-[14px]">visibility_off</span>
+                                    <div className="nf-td-empty-inline">
+                                        <span className="material-symbols-outlined">visibility_off</span>
                                         Nenhum
                                     </div>
                                 )}
@@ -1922,29 +1915,26 @@ export default function TaskDetail() {
                         </div>
 
                         {/* Assignees */}
-                        <div className="bg-surface-dark rounded-xl border border-border-dark p-4 shadow-lg flex flex-col gap-2">
-                            <div className="flex items-center gap-2 mb-1">
-                                <span className="material-symbols-outlined text-primary text-[18px]">group</span>
-                                <span className="text-white text-xs font-bold uppercase tracking-wider">Responsáveis</span>
+                        <div className="nf-td-card nf-td-sidebar-card">
+                            <div className="nf-td-sidebar-heading">
+                                <span className="material-symbols-outlined">group</span>
+                                <span>Responsáveis</span>
                             </div>
-                            <div className="flex flex-wrap gap-2">
+                            <div className="nf-td-chip-list">
                                 {task.task_assignees && task.task_assignees.length > 0 ? (
                                     task.task_assignees.filter(a => a.user).map((assignee) => (
                                         <div key={assignee.user!.id}
-                                            className={`flex items-center gap-1.5 border rounded-full pl-1 pr-2 py-1 transition-colors group cursor-default ${assignee.completed_at
-                                                ? 'bg-green-500/10 border-green-500/30'
-                                                : 'bg-background-dark border-border-dark hover:border-primary/50'
-                                                }`}
+                                            className={`nf-td-assignee-chip ${assignee.completed_at ? 'nf-td-assignee-chip--complete' : ''}`}
                                         >
                                             <div className="relative">
                                                 <UserAvatar
                                                     user={assignee.user}
                                                     size="xs"
-                                                    className={`ring-1 ${assignee.completed_at ? 'ring-green-500' : 'ring-white/10'}`}
+                                                    className={`nf-td-assignee-avatar ${assignee.completed_at ? 'nf-td-assignee-avatar--complete' : ''}`}
                                                 />
                                                 {assignee.completed_at && (
-                                                    <div className="absolute -bottom-0.5 -right-0.5 bg-green-500 rounded-full p-[1px] z-10">
-                                                        <span className="material-symbols-outlined text-[8px] text-black font-bold">check</span>
+                                                    <div className="nf-td-assignee-checkmark">
+                                                        <span className="material-symbols-outlined">check</span>
                                                     </div>
                                                 )}
                                             </div>
@@ -1954,8 +1944,8 @@ export default function TaskDetail() {
                                         </div>
                                     ))
                                 ) : (
-                                    <div className="text-text-muted text-xs italic flex items-center gap-1">
-                                        <span className="material-symbols-outlined text-[14px]">person_off</span>
+                                    <div className="nf-td-empty-inline">
+                                        <span className="material-symbols-outlined">person_off</span>
                                         Nenhum
                                     </div>
                                 )}
@@ -1963,45 +1953,43 @@ export default function TaskDetail() {
                         </div>
 
                         {/* Timer Card */}
-                        <div className="bg-surface-dark rounded-xl border border-border-dark p-6 shadow-2xl shadow-black/50 relative overflow-hidden group">
-                            {isTracking && <div className="absolute top-0 left-0 w-full h-1 bg-primary animate-pulse"></div>}
-                            <div className="flex items-center justify-between mb-6">
-                                <div className="flex items-center gap-2">
-                                    <span className="text-text-muted text-sm font-medium uppercase tracking-wider">Tempo Decorrido</span>
+                        <div className="nf-td-card nf-td-timer-card">
+                            {isTracking && <div className="nf-td-timer-progress"></div>}
+                            <div className="nf-td-timer-header">
+                                <div className="nf-td-timer-heading">
+                                    <span>Tempo Decorrido</span>
                                     {(historicTime + elapsedTime) > 43200 && (
-                                        <div className="bg-yellow-500/10 text-yellow-500 border border-yellow-500/20 text-[10px] px-2 py-0.5 rounded uppercase font-bold tracking-wider animate-pulse flex items-center gap-1">
-                                            <span className="material-symbols-outlined text-[14px]">warning</span>
+                                        <div className="nf-td-timer-warning">
+                                            <span className="material-symbols-outlined">warning</span>
                                             12h+
                                         </div>
                                     )}
                                 </div>
                                 {isTracking && (
-                                    <div className="flex items-center gap-1.5 px-2 py-1 rounded bg-background-dark/50 border border-primary/20">
-                                        <div className="size-2 rounded-full bg-primary animate-ping"></div>
-                                        <span className="text-primary text-xs font-bold">Gravando</span>
+                                    <div className="nf-td-timer-recording">
+                                        <div></div>
+                                        <span>Gravando</span>
                                     </div>
                                 )}
                             </div>
-                            <div className="flex justify-center items-baseline gap-1 mb-8 font-mono tabular-nums select-none">
-                                <div className="flex flex-col items-center">
-                                    <div className="relative">
-                                        <span className="text-5xl md:text-6xl font-black text-white tracking-tighter">{time.hours}</span>
+                            <div className="nf-td-timer-display">
+                                <div className="nf-td-timer-unit">
+                                        <span className="nf-td-timer-value">{time.hours}</span>
 
-                                    </div>
-                                    <span className="text-text-muted text-xs mt-1">h</span>
+                                    <span className="nf-td-timer-label">h</span>
                                 </div>
-                                <span className="text-5xl md:text-6xl font-black text-primary/50 pb-2">:</span>
-                                <div className="flex flex-col items-center">
-                                    <span className="text-5xl md:text-6xl font-black text-white tracking-tighter">{time.minutes}</span>
-                                    <span className="text-text-muted text-xs mt-1">m</span>
+                                <span className="nf-td-timer-separator">:</span>
+                                <div className="nf-td-timer-unit">
+                                    <span className="nf-td-timer-value">{time.minutes}</span>
+                                    <span className="nf-td-timer-label">m</span>
                                 </div>
-                                <span className="text-5xl md:text-6xl font-black text-primary/50 pb-2">:</span>
-                                <div className="flex flex-col items-center">
-                                    <span className="text-5xl md:text-6xl font-black text-primary tracking-tighter">{time.seconds}</span>
-                                    <span className="text-text-muted text-xs mt-1">s</span>
+                                <span className="nf-td-timer-separator">:</span>
+                                <div className="nf-td-timer-unit">
+                                    <span className="nf-td-timer-value nf-td-timer-value--active">{time.seconds}</span>
+                                    <span className="nf-td-timer-label">s</span>
                                 </div>
                             </div>
-                            <div className="flex gap-3">
+                            <div className="nf-td-timer-actions">
                                 {!isTracking ? (
                                     <button onClick={handleStartTimer} className="nf-btn nf-btn--primary nf-task-timer-action">
                                         <span className="material-symbols-outlined fill-current">play_arrow</span>
@@ -2014,7 +2002,7 @@ export default function TaskDetail() {
                                     </button>
                                 )}
                                 {isTracking && (
-                                    <button onClick={handleStopTimer} className="h-12 w-12 bg-red-500/10 hover:bg-red-500/20 text-red-500 rounded-lg flex items-center justify-center border border-red-500/20 transition-all">
+                                    <button onClick={handleStopTimer} className="nf-btn nf-btn--danger nf-td-timer-stop">
                                         <span className="material-symbols-outlined">stop</span>
                                     </button>
                                 )}
@@ -2025,18 +2013,18 @@ export default function TaskDetail() {
                                 onClick={() => setShowManualTimeModal(true)}
                                 className="nf-manual-time-trigger"
                             >
-                                <span className="material-symbols-outlined text-[16px]">edit</span>
+                                <span className="material-symbols-outlined nf-td-icon--sm">edit</span>
                                 Lançar Horas Manualmente
                             </button>
 
                             {/* Manual Time Modal */}
                             {showManualTimeModal && (
-                                <div className="absolute inset-0 bg-surface-dark/95 backdrop-blur-sm z-20 flex flex-col items-center justify-center p-6 overflow-hidden animate-in fade-in">
-                                    <div className="w-full max-w-[300px] flex flex-col items-center">
-                                        <h4 className="text-white font-bold mb-4">Lançar Horas Manualmente</h4>
+                                <div className="nf-manual-time-overlay">
+                                    <div className="nf-manual-time-dialog">
+                                        <h4 className="nf-manual-time-title">Lançar Horas Manualmente</h4>
 
                                         {/* Operation Selector */}
-                                        <div className="flex bg-background-dark/50 p-1 rounded-lg mb-4 w-full gap-1">
+                                        <div className="nf-manual-time-choices">
                                             <button
                                                 onClick={() => setManualOperation('ADD')}
                                                 className={`nf-manual-time-choice ${manualOperation === 'ADD' ? 'nf-manual-time-choice--add' : ''}`}
@@ -2051,9 +2039,9 @@ export default function TaskDetail() {
                                             </button>
                                         </div>
 
-                                        <div className="flex items-center gap-2 mb-4">
-                                            <div className="flex flex-col gap-0.5">
-                                                <label className="text-[10px] text-text-muted">Horas</label>
+                                        <div className="nf-manual-time-fields">
+                                            <div className="nf-manual-time-field">
+                                                <label>Horas</label>
                                                 <input
                                                     type="number"
                                                     min="0"
@@ -2063,9 +2051,9 @@ export default function TaskDetail() {
                                                     placeholder="00"
                                                 />
                                             </div>
-                                            <span className="text-gray-500 pt-3">:</span>
-                                            <div className="flex flex-col gap-0.5">
-                                                <label className="text-[10px] text-text-muted">Minutos</label>
+                                            <span className="nf-manual-time-separator">:</span>
+                                            <div className="nf-manual-time-field">
+                                                <label>Minutos</label>
                                                 <input
                                                     type="number"
                                                     min="0"
@@ -2078,8 +2066,8 @@ export default function TaskDetail() {
                                             </div>
                                         </div>
 
-                                        <div className="w-full mb-4">
-                                            <label className="text-[10px] text-text-muted mb-1 block">Motivo / Descrição</label>
+                                        <div className="nf-manual-time-description-field">
+                                            <label>Motivo / Descrição</label>
                                             <textarea
                                                 value={manualDescription}
                                                 onChange={(e) => setManualDescription(e.target.value)}
@@ -2089,7 +2077,7 @@ export default function TaskDetail() {
                                             />
                                         </div>
 
-                                        <div className="flex gap-2 w-full">
+                                        <div className="nf-manual-time-actions">
                                             <button
                                                 onClick={() => setShowManualTimeModal(false)}
                                                 className="nf-manual-time-cancel"
@@ -2110,13 +2098,13 @@ export default function TaskDetail() {
                         </div>
 
                         {/* Workflow Actions */}
-                        <div className="bg-surface-dark rounded-xl border border-border-dark p-6 flex flex-col gap-5">
+                        <div className="nf-td-card nf-td-flow-actions">
                             {task && task.status === 'DONE' ? (
                                 <button
                                     onClick={handleReopenTask}
-                                    className="w-full h-12 bg-white/5 hover:bg-white/10 text-white text-lg font-bold rounded-xl flex items-center justify-center gap-2 transition-all border border-white/10"
+                                    className="nf-btn nf-td-reopen-action"
                                 >
-                                    <span className="material-symbols-outlined text-[24px]">replay</span>
+                                    <span className="material-symbols-outlined">replay</span>
                                     Reabrir Tarefa
                                 </button>
                             ) : task && (task.task_assignees?.length || 0) > 1 ? (
@@ -2129,56 +2117,53 @@ export default function TaskDetail() {
                                 >
                                     {task.task_assignees?.find(ta => ta.user.id === user?.id)?.completed_at ? (
                                         <>
-                                            <span className="material-symbols-outlined text-[24px]">check_circle</span>
+                                            <span className="material-symbols-outlined">check_circle</span>
                                             Minha Parte Entregue
                                         </>
                                     ) : (
                                         <>
-                                            <span className="material-symbols-outlined text-[24px]">back_hand</span>
+                                            <span className="material-symbols-outlined">back_hand</span>
                                             Entregar Minha Parte
                                         </>
                                     )}
                                 </button>
                             ) : (
                                 <button onClick={handleCompleteTask} className="nf-btn nf-btn--primary nf-task-complete-action">
-                                    <span className="material-symbols-outlined text-[24px] fill-current">check_circle</span>
+                                    <span className="material-symbols-outlined">check_circle</span>
                                     Concluir Tarefa
                                 </button>
                             )}
 
-                            <div className="relative py-2">
-                                <div aria-hidden="true" className="absolute inset-0 flex items-center">
-                                    <div className="w-full border-t border-border-dark"></div>
-                                </div>
-                                <div className="relative flex justify-center">
-                                    <span className="bg-surface-dark px-2 text-[10px] text-text-muted uppercase tracking-widest font-bold">ou mover etapa</span>
+                            <div className="nf-td-separator-wrap">
+                                <div className="nf-td-action-separator">
+                                    <span>ou mover etapa</span>
                                 </div>
                             </div>
 
-                            <div className="flex flex-col gap-2">
-                                <div className="flex items-center justify-between">
-                                    <label className="text-xs font-bold text-text-muted uppercase tracking-wider">Definir Próxima Etapa</label>
-                                    <span className="text-[10px] text-primary bg-primary/10 px-1.5 py-0.5 rounded border border-primary/20 cursor-help" title="Configuração do Kanban">Fluxo Ágil</span>
+                            <div className="nf-td-flow-field">
+                                <div className="nf-td-flow-field-heading">
+                                    <label>Definir Próxima Etapa</label>
+                                    <span title="Configuração do Kanban">Fluxo Ágil</span>
                                 </div>
                                 {/* Simplified Dropdown Trigger Structure */}
-                                <div className="">
+                                <div>
                                     <button
                                         ref={triggerRef}
                                         onClick={() => setShowStageDropdown(!showStageDropdown)}
-                                        className="w-full bg-background-dark border border-border-dark text-white text-sm font-medium rounded-lg px-4 py-3 text-left flex items-center justify-between hover:border-text-muted transition-colors focus:ring-1 focus:ring-primary focus:border-primary gap-3"
+                                        className="nf-td-stage-select"
                                     >
-                                        <div className="flex items-center gap-2">
-                                            <span className="material-symbols-outlined text-text-muted text-[20px]">view_week</span>
+                                        <div className="nf-td-stage-select-label">
+                                            <span className="material-symbols-outlined">view_week</span>
                                             <span>
                                                 {boardColumns.find(col => String(col.id) === String(task.column_id))?.title || 'Selecione...'}
                                             </span>
                                         </div>
-                                        <span className={`material-symbols-outlined text-[20px] text-text-muted transition-transform ${showStageDropdown ? 'rotate-180' : ''}`}>expand_more</span>
+                                        <span className={`material-symbols-outlined nf-td-stage-chevron ${showStageDropdown ? 'nf-td-stage-chevron--open' : ''}`}>expand_more</span>
                                     </button>
                                 </div>
                             </div>
 
-                            <div className="flex flex-col gap-2">
+                            <div className="nf-td-flow-field">
                                 <button
                                     className={`nf-btn nf-task-flow-action ${workflowConfigured && nextColumn ? 'nf-btn--primary' : 'nf-task-flow-action--disabled'}`}
                                     title={!workflowConfigured ? "Nenhum fluxo automático configurado pelo criador" : "Mover para próxima etapa"}
@@ -2190,13 +2175,13 @@ export default function TaskDetail() {
                                         }
                                     }}
                                 >
-                                    <span className="material-symbols-outlined group-hover:translate-x-1 transition-transform fill-current">double_arrow</span>
+                                    <span className="material-symbols-outlined nf-td-flow-arrow">double_arrow</span>
                                     Continuar no Fluxo
                                 </button>
-                                <div className="flex items-center justify-center gap-1.5 text-[11px] text-text-muted">
-                                    <span className="material-symbols-outlined text-[14px]">auto_mode</span>
+                                <div className="nf-td-flow-hint">
+                                    <span className="material-symbols-outlined">auto_mode</span>
                                     <span className="opacity-80">Próxima etapa sugerida:</span>
-                                    <span className="text-white font-medium">
+                                    <span className="nf-td-flow-next-value">
                                         {nextColumn ? nextColumn.title : 'Conclusão'}
                                     </span>
                                 </div>
@@ -2204,18 +2189,13 @@ export default function TaskDetail() {
 
 
 
-                            <div className="relative py-2">
-                                <div aria-hidden="true" className="absolute inset-0 flex items-center">
-                                    <div className="w-full border-t border-border-dark"></div>
-                                </div>
-                                <div className="relative flex justify-center">
-                                    <span className="bg-surface-dark px-2 text-xs text-text-muted">ou</span>
-                                </div>
+                            <div className="nf-td-action-separator">
+                                <span>ou</span>
                             </div>
 
-                            <div className="flex flex-col gap-3">
-                                <div className="flex items-center justify-between">
-                                    <label className="text-sm font-bold text-white flex items-center gap-2">
+                            <div className="nf-td-return-section">
+                                <div className="nf-td-return-heading">
+                                    <label>
                                         <span className="material-symbols-outlined nf-task-return-icon">undo</span>
                                         Devolver Tarefa
                                     </label>
@@ -2230,7 +2210,7 @@ export default function TaskDetail() {
                                     onClick={handleReturnTask}
                                     className="nf-btn nf-btn--danger nf-task-delete-action"
                                 >
-                                    <span className="material-symbols-outlined text-[18px]">reply</span>
+                                    <span className="material-symbols-outlined nf-td-icon--md">reply</span>
                                     Devolver ao Criador
                                 </button>
                             </div>
@@ -2245,16 +2225,16 @@ export default function TaskDetail() {
             {showStageDropdown && (
                 <Portal>
                     {/* Container with pointer-events-none to let scroll pass through */}
-                    <div className="fixed inset-0 z-[100] pointer-events-none">
+                    <div className="nf-td-stage-portal">
                         <div
-                            className="absolute bg-surface-dark backdrop-blur-md border border-border-dark rounded-xl shadow-2xl pointer-events-auto animate-scale-in flex flex-col max-h-[300px]"
+                            className="nf-td-stage-menu"
                             style={{
                                 top: dropdownPosition.top + 8,
                                 left: dropdownPosition.left,
                                 width: dropdownPosition.width
                             }}
                         >
-                            <div className="p-1 overflow-y-auto stage-dropdown-content custom-scrollbar">
+                            <div className="nf-td-stage-menu-list">
                                 {boardColumns.map((column) => (
                                     <button
                                         key={column.id}
@@ -2263,10 +2243,10 @@ export default function TaskDetail() {
                                             const statusToUse = column.statuses?.[0] || column.title.toUpperCase().replace(/\s+/g, '_');
                                             handleUpdateStatus(statusToUse, column.id);
                                         }}
-                                        className="w-full text-left px-3 py-2.5 text-sm text-white hover:bg-white/5 rounded-lg transition-colors flex items-center justify-between group"
+                                        className={`nf-td-stage-option nf-td-stage-option--${column.variant || 'default'}`}
                                     >
-                                        <span className={column.countColor?.replace('bg-', 'text-').split(' ')[1] || 'text-white'}>{column.title}</span>
-                                        {String(task.column_id) === String(column.id) && <span className="material-symbols-outlined text-primary text-[16px]">check</span>}
+                                        <span>{column.title}</span>
+                                        {String(task.column_id) === String(column.id) && <span className="material-symbols-outlined">check</span>}
                                     </button>
                                 ))}
                             </div>
@@ -2278,23 +2258,23 @@ export default function TaskDetail() {
             {/* Clone Modal */}
             {showCloneModal && (
                 <Portal>
-                    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+                    <div className="nf-td-clone-overlay">
                         {/* Overlay */}
                         <div
-                            className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
+                            className="nf-td-clone-backdrop"
                             onClick={() => setShowCloneModal(false)}
                         ></div>
 
                         {/* Modal Content */}
-                        <div className="relative bg-surface-dark border border-border-dark rounded-xl shadow-2xl w-full max-w-sm overflow-hidden animate-scale-in">
-                            <div className="p-6">
-                                <h3 className="text-white text-lg font-bold mb-1 flex items-center gap-2">
-                                    <span className="material-symbols-outlined text-primary">content_copy</span>
+                        <div className="nf-td-clone-dialog">
+                            <div className="nf-td-clone-content">
+                                <h3 className="nf-td-clone-title">
+                                    <span className="material-symbols-outlined">content_copy</span>
                                     Clonar Tarefa
                                 </h3>
-                                <p className="text-text-muted text-sm mb-6">Selecione o que deseja copiar para a nova tarefa:</p>
+                                <p className="nf-td-clone-copy">Selecione o que deseja copiar para a nova tarefa:</p>
 
-                                <div className="flex flex-col gap-3">
+                                <div className="nf-td-clone-options">
                                     {[
                                         { id: 'description', label: 'Descrição' },
                                         { id: 'client', label: 'Cliente' },
@@ -2305,16 +2285,16 @@ export default function TaskDetail() {
                                         { id: 'attachments', label: 'Anexos (Arquivos)' },
                                         { id: 'comments', label: 'Comentários (Histórico)' }
                                     ].map((opt: any) => (
-                                        <label key={opt.id} className="flex items-center gap-3 p-3 rounded-lg border border-border-dark bg-background-dark/50 cursor-pointer hover:border-primary/50 transition-colors group">
-                                            <div className="relative flex items-center">
+                                        <label key={opt.id} className="nf-td-clone-option">
+                                            <div className="nf-td-checklist-control">
                                                 <input
                                                     type="checkbox"
                                                     checked={(cloneOptions as any)[opt.id]}
                                                     disabled={opt.disabled}
                                                     onChange={(e) => setCloneOptions(prev => ({ ...prev, [opt.id]: e.target.checked }))}
-                                                    className="peer h-5 w-5 cursor-pointer appearance-none rounded border border-text-muted bg-transparent checked:border-primary checked:bg-primary transition-all disabled:opacity-50"
+                                                    className="nf-checkbox-input"
                                                 />
-                                                <span className="material-symbols-outlined absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-background-dark text-[16px] opacity-0 peer-checked:opacity-100 pointer-events-none font-bold">check</span>
+                                                <span className="material-symbols-outlined nf-checkbox-check">check</span>
                                             </div>
                                             <span className={`nf-clone-option-label ${opt.disabled ? 'nf-clone-option-label--disabled' : ''}`}>
                                                 {opt.label}
@@ -2325,7 +2305,7 @@ export default function TaskDetail() {
                                 </div>
                             </div>
 
-                            <div className="p-4 bg-background-dark/50 border-t border-border-dark flex gap-3">
+                            <div className="nf-td-clone-footer">
                                 <button
                                     onClick={() => setShowCloneModal(false)}
                                     className="nf-clone-cancel"
@@ -2335,16 +2315,16 @@ export default function TaskDetail() {
                                 <button
                                     onClick={handleCloneConfirm}
                                     disabled={cloning}
-                                    className="flex-1 py-2.5 text-sm font-bold text-background-dark bg-primary hover:bg-primary-dark rounded-lg shadow-lg shadow-primary/20 transition-all flex items-center justify-center gap-2"
+                                    className="nf-btn nf-btn--primary nf-td-clone-confirm"
                                 >
                                     {cloning ? (
                                         <>
-                                            <div className="size-4 border-2 border-background-dark/30 border-t-background-dark rounded-full animate-spin"></div>
+                                            <span className="nf-spinner"></span>
                                             Clonando...
                                         </>
                                     ) : (
                                         <>
-                                            <span className="material-symbols-outlined text-[18px]">content_copy</span>
+                                            <span className="material-symbols-outlined">content_copy</span>
                                             Confirmar Clonagem
                                         </>
                                     )}

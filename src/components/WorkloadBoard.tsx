@@ -187,7 +187,7 @@ export default function WorkloadBoard({ users, teamId, onTaskClick }: WorkloadBo
         <div className="nf-workload-board">
             {users.length === 0 && (
                 <div className="nf-workload-board-empty">
-                    <span className="material-symbols-outlined mb-2 text-4xl">group_add</span>
+                    <span className="nf-workload-empty-icon">group_add</span>
                     <p>Selecione membros da equipe para visualizar a carga de trabalho.</p>
                 </div>
             )}

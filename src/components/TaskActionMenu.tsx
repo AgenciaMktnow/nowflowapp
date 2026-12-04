@@ -93,7 +93,7 @@ export default function TaskActionMenu({ task, onEdit, onUpdate, onClone }: Task
                 className={`nf-menu-trigger ${isOpen ? 'nf-menu-trigger--open' : ''}`}
                 title="Ações Rápidas"
             >
-                <span className="material-symbols-outlined text-[20px]">more_vert</span>
+                <span className="nf-icon nf-icon--lg">more_vert</span>
             </button>
 
             {isOpen && createPortal(
@@ -114,7 +114,7 @@ export default function TaskActionMenu({ task, onEdit, onUpdate, onClone }: Task
                         }}
                         className="nf-menu-item"
                     >
-                        <span className="material-symbols-outlined text-[18px]">edit</span>
+                        <span className="nf-icon nf-icon--md">edit</span>
                         Editar
                     </button>
 
@@ -127,7 +127,7 @@ export default function TaskActionMenu({ task, onEdit, onUpdate, onClone }: Task
                         className="nf-menu-item"
                         disabled={loading}
                     >
-                        <span className="material-symbols-outlined text-[18px]">content_copy</span>
+                        <span className="nf-icon nf-icon--md">content_copy</span>
                         {loading ? 'Clonando...' : 'Clonar'}
                     </button>
 
@@ -142,7 +142,7 @@ export default function TaskActionMenu({ task, onEdit, onUpdate, onClone }: Task
                                 }}
                                 className="nf-menu-item nf-menu-item--danger"
                             >
-                                <span className="material-symbols-outlined text-[18px]">delete</span>
+                                <span className="nf-icon nf-icon--md">delete</span>
                                 Excluir
                             </button>
                         </>
@@ -175,7 +175,7 @@ export default function TaskActionMenu({ task, onEdit, onUpdate, onClone }: Task
                                 className="nf-btn nf-btn--danger-solid"
                                 disabled={loading}
                             >
-                                {loading && <span className="material-symbols-outlined animate-spin text-[16px]">progress_activity</span>}
+                                {loading && <span className="nf-icon nf-icon--sm nf-icon--spinning">progress_activity</span>}
                                 Excluir
                             </button>
                         </div>

@@ -747,7 +747,7 @@ export default function NewTask({ isDrawer = false, taskNumber: propTaskNumber, 
     return (
         <div className={`nf-task-form-page ${isDrawer ? 'nf-task-form-page--drawer' : 'nf-task-form-page--standalone'}`}>
             <div className="nf-task-form-header">
-                <div className="flex-1">
+                <div className="nf-task-form-heading">
                     <input
                         type="text"
                         value={title}
@@ -757,7 +757,7 @@ export default function NewTask({ isDrawer = false, taskNumber: propTaskNumber, 
                     />
                 </div>
                 {!isDrawer && (
-                    <div className="flex items-center gap-3">
+                    <div className="nf-task-form-header-actions">
                         <button onClick={() => navigate('/dashboard')} className="nf-task-form-back">
                             <span className="material-symbols-outlined">close</span>
                         </button>
@@ -771,10 +771,10 @@ export default function NewTask({ isDrawer = false, taskNumber: propTaskNumber, 
                     {/* Row 1: Context (3 Columns) */}
                     <div className="nf-task-form-context-grid">
                         {/* Col 1: Boards (Robust Multi-Select) */}
-                        <div className="col-span-12 md:col-span-4 flex flex-col gap-2">
-                            <label className="text-xs font-bold text-gray-400 uppercase tracking-wider pl-1 flex items-center gap-2">
-                                <span className="material-symbols-outlined text-[16px] text-primary">view_kanban</span>
-                                Quadros <span className="text-primary">*</span>
+                        <div className="nf-task-form-context-field">
+                            <label className="nf-task-form-label">
+                                <span className="material-symbols-outlined nf-task-form-label-icon">view_kanban</span>
+                                Quadros <span className="nf-task-form-required">*</span>
                             </label>
                             <MultiBoardSelector
                                 boards={boards}
@@ -784,10 +784,10 @@ export default function NewTask({ isDrawer = false, taskNumber: propTaskNumber, 
                         </div>
 
                         {/* Col 2: Client */}
-                        <div className="col-span-12 md:col-span-4 flex flex-col gap-2">
-                            <label className="text-xs font-bold text-gray-400 uppercase tracking-wider pl-1 flex items-center gap-2">
-                                <span className="material-symbols-outlined text-[16px]">business</span>
-                                Cliente <span className="text-primary">*</span>
+                        <div className="nf-task-form-context-field">
+                            <label className="nf-task-form-label">
+                                <span className="material-symbols-outlined nf-task-form-label-icon">business</span>
+                                Cliente <span className="nf-task-form-required">*</span>
                             </label>
                             <ModernDropdown
                                 value={clientId}
@@ -799,9 +799,9 @@ export default function NewTask({ isDrawer = false, taskNumber: propTaskNumber, 
                         </div>
 
                         {/* Col 3: Workflow */}
-                        <div className="col-span-12 md:col-span-4 flex flex-col gap-2">
-                            <label className="text-xs font-bold text-gray-400 uppercase tracking-wider pl-1 flex items-center gap-2">
-                                <span className="material-symbols-outlined text-[16px]">rule</span>
+                        <div className="nf-task-form-context-field">
+                            <label className="nf-task-form-label">
+                                <span className="material-symbols-outlined nf-task-form-label-icon">rule</span>
                                 Fluxo
                             </label>
                             <ModernDropdown
@@ -818,12 +818,12 @@ export default function NewTask({ isDrawer = false, taskNumber: propTaskNumber, 
                     </div>
 
                     {/* Row 2: Details (3 Columns) */}
-                    <div className="grid grid-cols-12 gap-5 items-end shrink-0">
+                    <div className="nf-task-form-detail-grid">
                         {/* Col 1: Project */}
-                        <div className="col-span-12 md:col-span-4 flex flex-col gap-2">
-                            <label className="text-xs font-bold text-gray-400 uppercase tracking-wider pl-1 flex items-center gap-2">
-                                <span className="material-symbols-outlined text-[16px]">folder</span>
-                                Projeto <span className="text-primary">*</span>
+                        <div className="nf-task-form-detail-field">
+                            <label className="nf-task-form-label">
+                                <span className="material-symbols-outlined nf-task-form-label-icon">folder</span>
+                                Projeto <span className="nf-task-form-required">*</span>
                             </label>
                             <ModernDropdown
                                 value={projectId}
@@ -834,24 +834,22 @@ export default function NewTask({ isDrawer = false, taskNumber: propTaskNumber, 
                         </div>
 
                         {/* Col 2: Due Date */}
-                        <div className="col-span-12 md:col-span-4 flex flex-col gap-2">
-                            <div className="flex items-center justify-between pl-1">
-                                <label className="text-xs font-bold text-gray-400 uppercase tracking-wider flex items-center gap-2">
-                                    <span className="material-symbols-outlined text-[16px]">calendar_today</span>
-                                    Prazo <span className="text-[10px] text-gray-600 font-normal normal-case">(Opcional)</span>
+                        <div className="nf-task-form-detail-field">
+                            <div className="nf-task-form-date-heading">
+                                <label className="nf-task-form-label">
+                                    <span className="material-symbols-outlined nf-task-form-label-icon">calendar_today</span>
+                                    Prazo <span className="nf-task-form-optional">(Opcional)</span>
                                 </label>
                                 {/* Modern Toggle Switch */}
-                                <div className="flex items-center gap-2">
-                                    <span className="text-[10px] text-gray-500 font-medium uppercase tracking-tight">Tarefa Contínua</span>
+                                <div className="nf-task-form-ongoing-control">
+                                    <span className="nf-task-form-ongoing-label">Tarefa Contínua</span>
                                     <button
                                         type="button"
                                         onClick={() => setIsOngoing(!isOngoing)}
-                                        className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-surface-dark ${isOngoing ? 'bg-primary' : 'bg-gray-600'
-                                            }`}
+                                        className={`nf-task-ongoing-toggle ${isOngoing ? 'nf-task-ongoing-toggle--active' : ''}`}
                                     >
                                         <span
-                                            className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-lg transition-transform duration-200 ${isOngoing ? 'translate-x-5' : 'translate-x-0.5'
-                                                }`}
+                                            className={`nf-task-ongoing-toggle-knob ${isOngoing ? 'nf-task-ongoing-toggle-knob--active' : ''}`}
                                         />
                                     </button>
                                 </div>
@@ -861,27 +859,19 @@ export default function NewTask({ isDrawer = false, taskNumber: propTaskNumber, 
                                 value={dueDate}
                                 disabled={isOngoing}
                                 onChange={(e) => setDueDate(e.target.value)}
-                                className={`w-full h-12 rounded-xl px-3 text-sm font-medium transition-all outline-none appearance-none [color-scheme:dark]
-                                    ${isOngoing
-                                        ? 'opacity-50 cursor-not-allowed bg-input-bg border border-input-border text-text-secondary'
-                                        : `cursor-pointer ${dueDate
-                                            ? 'bg-transparent border border-primary/50 text-text-main'
-                                            : 'bg-input-bg border border-input-border text-text-secondary hover:border-text-secondary/50 focus:border-primary/50'
-                                        } focus:ring-2 focus:ring-primary focus:bg-transparent`
-                                    }
-                                `}
+                                className={`nf-task-form-control nf-task-form-date ${isOngoing ? 'nf-task-form-date--disabled' : ''} ${dueDate ? 'nf-task-form-date--filled' : ''}`}
                             />
                         </div>
 
                         {/* Col 3: Assignees */}
-                        <div className="col-span-12 md:col-span-4 flex flex-col gap-2">
-                            <label className="text-xs font-bold text-gray-400 uppercase tracking-wider pl-1 flex items-center gap-2">
-                                <span className="material-symbols-outlined text-[16px]">group</span>
-                                Responsáveis <span className="text-primary">*</span>
+                        <div className="nf-task-form-detail-field">
+                            <label className="nf-task-form-label">
+                                <span className="material-symbols-outlined nf-task-form-label-icon">group</span>
+                                Responsáveis <span className="nf-task-form-required">*</span>
                             </label>
                             {/* Assignee Dropdown Logic */}
 
-                            <div className="relative group w-full" ref={dropdownRef}>
+                            <div className="nf-task-assignee-wrap" ref={dropdownRef}>
                                 <button
                                     type="button"
                                     onClick={() => {
@@ -890,24 +880,18 @@ export default function NewTask({ isDrawer = false, taskNumber: propTaskNumber, 
                                             setTimeout(() => document.getElementById('assignee-search-input')?.focus(), 50);
                                         }
                                     }}
-                                    className={`w-full flex items-center justify-between gap-2 px-3 h-12 rounded-xl border transition-all
-                                        ${selectedUsers.length > 0
-                                            ? 'bg-transparent border-primary/50 text-text-main'
-                                            : 'bg-input-bg border-input-border text-text-secondary hover:text-text-main hover:border-text-secondary/50'
-                                        }
-                                        ${showAssigneeDropdown ? 'ring-2 ring-primary border-transparent' : ''}
-                                    `}
+                                    className={`nf-task-assignee-trigger ${selectedUsers.length ? 'nf-task-assignee-trigger--selected' : ''} ${showAssigneeDropdown ? 'nf-task-assignee-trigger--open' : ''}`}
                                 >
-                                    <div className="flex items-center gap-2 overflow-hidden flex-1">
+                                    <div className="nf-task-assignee-trigger-content">
                                         <div className="nf-task-assignee-trigger-icon">
                                             {selectedUsers.length > 0 && selectedUsers[0].avatar_url ? (
-                                                <div className="size-full rounded-full bg-cover bg-center" style={{ backgroundImage: `url('${selectedUsers[0].avatar_url}')` }}></div>
+                                                <div className="nf-task-assignee-trigger-photo" style={{ backgroundImage: `url('${selectedUsers[0].avatar_url}')` }}></div>
                                             ) : (
-                                                <span className="material-symbols-outlined text-[16px]">group</span>
+                                                <span className="material-symbols-outlined nf-task-assignee-group-icon">group</span>
                                             )}
                                         </div>
 
-                                        <span className={`text-sm font-medium truncate ${selectedUsers.length > 0 ? 'text-text-main' : ''}`}>
+                                        <span className={`nf-task-assignee-trigger-text ${selectedUsers.length ? 'nf-task-assignee-trigger-text--selected' : ''}`}>
                                             {selectedUsers.length === 0
                                                 ? "Selecionar responsáveis..."
                                                 : selectedUsers.length <= 2
@@ -916,27 +900,27 @@ export default function NewTask({ isDrawer = false, taskNumber: propTaskNumber, 
                                             }
                                         </span>
                                     </div>
-                                    <span className={`material-symbols-outlined text-[20px] transition-transform duration-200 ${showAssigneeDropdown ? 'rotate-180 text-primary' : 'text-text-secondary'}`}>expand_more</span>
+                                    <span className={`material-symbols-outlined nf-task-assignee-chevron ${showAssigneeDropdown ? 'nf-task-assignee-chevron--open' : ''}`}>expand_more</span>
                                 </button>
 
                                 {showAssigneeDropdown && (
                                     <div className="nf-task-assignee-menu">
                                         <div className="nf-task-assignee-search-wrap">
                                             <div className="nf-task-assignee-search">
-                                                <span className="material-symbols-outlined text-gray-500 text-[18px]">search</span>
+                                                <span className="material-symbols-outlined nf-task-assignee-search-icon">search</span>
                                                 <input
                                                     id="assignee-search-input"
                                                     type="text"
                                                     value={assigneeSearch}
                                                     onChange={(e) => setAssigneeSearch(e.target.value)}
                                                     placeholder="Buscar usuário..."
-                                                    className="bg-transparent border-none outline-none text-sm text-white w-full placeholder-gray-500"
+                                                    className="nf-task-assignee-search-input"
                                                     onClick={(e) => e.stopPropagation()}
                                                 />
                                             </div>
                                         </div>
 
-                                        <div className="overflow-y-auto custom-scrollbar p-1">
+                                        <div className="nf-task-assignee-options">
                                             {filteredUsers.length > 0 ? filteredUsers.map(u => {
                                                 const isSelected = assigneeIds.includes(u.id);
                                                 return (
@@ -949,31 +933,25 @@ export default function NewTask({ isDrawer = false, taskNumber: propTaskNumber, 
                                                                 : [...prev, u.id]
                                                             );
                                                         }}
-                                                        className={`
-                                                            px-3 py-2.5 mx-1 rounded-lg flex items-center justify-between cursor-pointer transition-all duration-200 group/item relative overflow-hidden
-                                                            ${isSelected
-                                                                ? 'nf-task-assignee-option--selected'
-                                                                : 'nf-task-assignee-option'
-                                                            }
-                                                        `}
+                                                        className={`nf-task-assignee-option ${isSelected ? 'nf-task-assignee-option--selected' : ''}`}
                                                     >
-                                                        <div className="flex items-center gap-3 relative z-10">
+                                                        <div className="nf-task-assignee-option-content">
                                                             <div className={`nf-option-indicator ${isSelected ? 'nf-option-indicator--selected' : ''}`}></div>
-                                                            <span className={`material-symbols-outlined text-[20px] ${isSelected ? 'text-primary' : 'text-gray-500 group-hover/item:text-gray-300'}`}>
+                                                            <span className={`material-symbols-outlined nf-task-assignee-option-icon ${isSelected ? 'nf-task-assignee-option-icon--selected' : ''}`}>
                                                                 {isSelected ? 'check_box' : 'check_box_outline_blank'}
                                                             </span>
 
                                                             <div className={`nf-task-assignee-avatar ${isSelected ? 'nf-task-assignee-avatar--selected' : ''}`} style={{ backgroundImage: u.avatar_url ? `url('${u.avatar_url}')` : undefined }}>
-                                                                {!u.avatar_url && <span className="flex items-center justify-center h-full text-[9px] font-bold text-gray-400">{u.full_name?.charAt(0)}</span>}
+                                                                {!u.avatar_url && <span className="nf-task-assignee-avatar-initial">{u.full_name?.charAt(0)}</span>}
                                                             </div>
 
-                                                            <span className="text-sm font-medium">{u.full_name}</span>
+                                                            <span className="nf-task-assignee-option-name">{u.full_name}</span>
                                                         </div>
                                                         {isSelected && <span className="nf-task-assignee-check material-symbols-outlined">check</span>}
                                                     </div>
                                                 );
-                                            }) : <div className="px-4 py-8 text-sm text-gray-400 text-center italic flex flex-col items-center gap-2">
-                                                <span className="material-symbols-outlined text-[24px] opacity-50">person_off</span>
+                                            }) : <div className="nf-task-assignee-empty">
+                                                <span className="material-symbols-outlined">person_off</span>
                                                 Nenhum usuário encontrado
                                             </div>}
                                         </div>
@@ -984,12 +962,12 @@ export default function NewTask({ isDrawer = false, taskNumber: propTaskNumber, 
                     </div>
 
                     {/* Description - Fills Remaining Space */}
-                    <div className="flex-1 flex flex-col gap-2 min-h-0 overflow-hidden pb-0">
-                        <label className="text-xs font-bold text-gray-400 uppercase tracking-wider pl-1 flex items-center gap-2">
-                            <span className="material-symbols-outlined text-[16px]">description</span>
-                            Descrição <span className="text-primary">*</span>
+                    <div className="nf-task-form-description-field">
+                        <label className="nf-task-form-label">
+                            <span className="material-symbols-outlined nf-task-form-label-icon">description</span>
+                            Descrição <span className="nf-task-form-required">*</span>
                         </label>
-                        <div className="flex-1 rounded-xl overflow-hidden focus-within:border-primary/50 transition-colors flex flex-col h-full">
+                        <div className="nf-task-form-editor-wrap">
                             <SimpleEditor
                                 value={description}
                                 onChange={setDescription}
@@ -1001,14 +979,14 @@ export default function NewTask({ isDrawer = false, taskNumber: propTaskNumber, 
                 </div>
 
                 {/* Footer: Locked to Bottom (Sticky/Fixed behavior) */}
-                <div className={`flex flex-col md:flex-row items-center justify-between gap-6 border-t border-white/5 pt-5 mt-auto bg-transparent backdrop-blur-xl shrink-0 sticky bottom-0 z-10 w-full flex-wrap md:flex-nowrap ${isDrawer ? 'px-4 -mx-4 mb-0 pb-4' : 'px-6 md:px-10 -mx-6 md:-mx-10 mb-[-24px] pb-8'}`}>
+                <div className={`nf-task-form-footer ${isDrawer ? 'nf-task-form-footer--drawer' : ''}`}>
                     {/* Left: Metadata */}
-                    <div className="flex items-center gap-4 flex-1 w-full md:w-auto">
-                        <div className="relative group shrink-0">
-                            <input type="file" multiple className="absolute inset-0 opacity-0 cursor-pointer w-full h-full z-10" onChange={(e) => e.target.files && setFiles([...files, ...Array.from(e.target.files)])} />
+                    <div className="nf-task-form-footer-meta">
+                        <div className="nf-task-form-file-picker">
+                            <input type="file" multiple className="nf-task-form-file-input" onChange={(e) => e.target.files && setFiles([...files, ...Array.from(e.target.files)])} />
                             <div className={`nf-task-attachment-control ${files.length > 0 ? 'nf-task-attachment-control--active' : ''}`}>
-                                <span className="material-symbols-outlined text-[20px]">attach_file</span>
-                                <span className="text-xs font-bold uppercase tracking-wider">{files.length > 0 ? `${files.length} Anexos` : 'Anexar'}</span>
+                                <span className="material-symbols-outlined nf-task-form-footer-icon">attach_file</span>
+                                <span className="nf-task-form-attachment-label">{files.length > 0 ? `${files.length} Anexos` : 'Anexar'}</span>
                             </div>
                         </div>
 
@@ -1027,12 +1005,12 @@ export default function NewTask({ isDrawer = false, taskNumber: propTaskNumber, 
                     </div>
 
                     {/* Right: Actions */}
-                    <div className="flex items-center gap-3">
+                    <div className="nf-task-form-footer-actions">
                         {taskId && userProfile?.role === 'ADMIN' && (
                             <button
                                 type="button"
                                 onClick={() => setShowDeleteModal(true)}
-                                className="px-6 py-3 rounded-xl text-red-500 hover:bg-red-500/10 text-xs font-bold transition-colors uppercase tracking-wider border border-red-500/20 hover:border-red-500/50"
+                                className="nf-task-form-delete-button"
                             >
                                 Excluir
                             </button>
@@ -1042,13 +1020,13 @@ export default function NewTask({ isDrawer = false, taskNumber: propTaskNumber, 
                         </button>
                         <button type="submit" disabled={loading} className="nf-btn nf-btn--primary">
                             <span>{taskId ? 'Salvar Edição' : 'Criar Tarefa'}</span>
-                            <span className="material-symbols-outlined text-[20px] font-bold">arrow_forward</span>
+                            <span className="material-symbols-outlined nf-task-form-footer-icon">arrow_forward</span>
                         </button>
                     </div>
                 </div>
             </form>
 
-            <div className="absolute bottom-6 left-10 text-gray-500 text-[10px] hidden lg:block opacity-30 pointer-events-none">
+            <div className="nf-task-form-shortcut">
                 Pressione <kbd className="nf-task-shortcut-key">Ctrl</kbd> + <kbd className="nf-task-shortcut-key">Enter</kbd> para enviar rápido
             </div>
 
@@ -1078,7 +1056,7 @@ export default function NewTask({ isDrawer = false, taskNumber: propTaskNumber, 
                                     className="nf-btn nf-btn--danger-solid nf-task-delete-confirm"
                                     disabled={deleting}
                                 >
-                                    {deleting && <span className="material-symbols-outlined animate-spin text-[16px]">progress_activity</span>}
+                                    {deleting && <span className="material-symbols-outlined nf-task-form-delete-spinner">progress_activity</span>}
                                     Sim, Excluir
                                 </button>
                             </div>

@@ -182,19 +182,19 @@ export default function NewWorkflowModal({
                 <section className="nf-wf-header">
                     <nav className="nf-wf-breadcrumb">
                         <span>Configurações</span>
-                        <span className="material-symbols-outlined text-[10px]">chevron_right</span>
+                        <span className="material-symbols-outlined nf-wf-chevron">chevron_right</span>
                         <span>Geral</span>
-                        <span className="material-symbols-outlined text-[10px]">chevron_right</span>
-                        <span className="text-primary">Novo Fluxo</span>
+                        <span className="material-symbols-outlined nf-wf-chevron">chevron_right</span>
+                        <span className="nf-wf-breadcrumb-current">Novo Fluxo</span>
                     </nav>
-                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div className="nf-wf-heading-row">
                         <div>
-                            <h1 className="text-white text-3xl md:text-4xl font-black tracking-tight">Criar Fluxo de Tarefas</h1>
-                            <p className="text-text-subtle text-base font-light mt-2 max-w-2xl">
+                            <h1 className="nf-wf-title">Criar Fluxo de Tarefas</h1>
+                            <p className="nf-wf-description">
                                 Defina as etapas, responsáveis e automações do seu novo processo de trabalho.
                             </p>
                         </div>
-                        <div className="flex items-center gap-3">
+                        <div className="nf-wf-header-actions">
                             <button
                                 onClick={onClose}
                                 className="nf-wf-cancel"
@@ -216,10 +216,10 @@ export default function NewWorkflowModal({
                 <div className="nf-wf-content">
 
                     {/* Basic Info */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pb-8 border-b border-border-green/50">
-                        <div className="flex flex-col gap-4">
-                            <label className="block">
-                                <span className="text-text-subtle text-sm font-bold uppercase tracking-wider mb-2 block">Quadro Vinculado <span className="text-primary">*</span></span>
+                    <div className="nf-wf-basic-grid">
+                        <div className="nf-wf-basic-fields">
+                            <label className="nf-wf-field">
+                                <span className="nf-wf-label">Quadro Vinculado <span className="nf-wf-required">*</span></span>
                                 <ModernDropdown
                                     value={boardId}
                                     onChange={setBoardId}
@@ -228,43 +228,43 @@ export default function NewWorkflowModal({
                                     icon="grid_view"
                                 />
                             </label>
-                            <label className="block">
-                                <span className="text-text-subtle text-sm font-bold uppercase tracking-wider mb-2 block">Nome do Fluxo <span className="text-primary">*</span></span>
+                            <label className="nf-wf-field">
+                                <span className="nf-wf-label">Nome do Fluxo <span className="nf-wf-required">*</span></span>
                                 <input
                                     value={name}
                                     onChange={(e) => setName(e.target.value)}
-                                    className="w-full bg-background-dark border border-border-green rounded-xl px-4 py-3 text-white placeholder-text-subtle/30 focus:border-primary focus:ring-2 focus:ring-primary/40 outline-none transition-all duration-200 hover:border-primary/40"
+                                    className="nf-wf-control"
                                     placeholder="Ex: Desenvolvimento Web, Onboarding de Clientes..."
                                     type="text"
                                 />
                             </label>
-                            <label className="block">
-                                <span className="text-text-subtle text-sm font-bold uppercase tracking-wider mb-2 block">Descrição (Opcional)</span>
+                            <label className="nf-wf-field">
+                                <span className="nf-wf-label">Descrição (Opcional)</span>
                                 <textarea
                                     value={description}
                                     onChange={(e) => setDescription(e.target.value)}
-                                    className="w-full bg-background-dark border border-border-green rounded-xl px-4 py-3 text-white placeholder-text-subtle/30 focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all resize-none"
+                                    className="nf-wf-control nf-wf-control--description"
                                     placeholder="Descreva o propósito deste fluxo..."
                                     rows={3}
                                 ></textarea>
                             </label>
                         </div>
-                        <div className="bg-surface-dark/30 rounded-xl p-5 border border-border-green flex flex-col justify-center gap-2">
-                            <div className="flex items-center gap-2 text-primary font-bold">
+                        <div className="nf-wf-tip">
+                            <div className="nf-wf-tip-title">
                                 <span className="material-symbols-outlined">info</span>
                                 <span>Dica do NowFlow</span>
                             </div>
-                            <p className="text-text-subtle text-sm leading-relaxed">
+                            <p className="nf-wf-tip-copy">
                                 Fluxos bem definidos aumentam a produtividade em até 40%. Tente manter nomes de etapas curtos e claros (ex: "Backlog", "Em Análise", "Concluído").
                             </p>
                         </div>
                     </div>
 
                     {/* Step Builder */}
-                    <div className="flex flex-col gap-6 relative">
-                        <div className="flex items-center justify-between">
-                            <h2 className="text-xl font-bold text-white flex items-center gap-2">
-                                <span className="material-symbols-outlined text-primary">alt_route</span>
+                    <div className="nf-wf-step-builder">
+                        <div className="nf-wf-builder-header">
+                            <h2 className="nf-wf-builder-title">
+                                <span className="material-symbols-outlined">alt_route</span>
                                 Construtor de Etapas
                             </h2>
                             <button className="nf-wf-expand-all">
@@ -273,35 +273,35 @@ export default function NewWorkflowModal({
                         </div>
 
                         {/* Vertical Line Connector */}
-                        <div className="absolute left-[27px] md:left-[27px] top-[60px] bottom-[80px] w-[2px] bg-gradient-to-b from-primary via-primary/40 to-transparent z-0 animate-pulse"></div>
+                        <div className="nf-wf-connector" aria-hidden="true"></div>
 
                         {/* Steps List */}
                         <div className="nf-wf-steps-wrap">
                             {steps.map((step, index) => (
                                 <div
                                     key={step.id || index}
-                                    className="nf-wf-step-row group" style={{ animationDelay: `${index * 50}ms` }}>
+                                    className="nf-wf-step-row" style={{ animationDelay: `${index * 50}ms` }}>
                                     <div className={`nf-wf-step-badge ${step.name ? 'nf-wf-step-badge--complete' : ''}`}>
                                         {index + 1}
                                     </div>
                                     <div className="nf-wf-step-card">
-                                        <div className="flex flex-col md:flex-row md:items-start gap-4 md:gap-6 lg:gap-8">
+                                        <div className="nf-wf-step-layout">
                                             <div className="nf-wf-drag-handle">
-                                                <span className="material-symbols-outlined text-[18px]">drag_indicator</span>
+                                                <span className="material-symbols-outlined">drag_indicator</span>
                                             </div>
-                                            <div className="flex-1 grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-6">
-                                                <div className="md:col-span-5">
-                                                    <label className="text-[10px] text-text-subtle uppercase font-bold mb-1.5 block">Nome da Etapa</label>
+                                            <div className="nf-wf-step-fields">
+                                                <div className="nf-wf-step-field nf-wf-step-field--name">
+                                                    <label className="nf-wf-step-label">Nome da Etapa</label>
                                                     <input
                                                         value={step.name}
                                                         onChange={(e) => handleUpdateStep(index, 'name', e.target.value)}
-                                                        className="w-full bg-background-dark border border-border-green/70 rounded-xl px-3 py-2.5 text-white text-sm focus:border-primary focus:ring-2 focus:ring-primary/30 transition-all duration-200 hover:border-primary/40"
+                                                        className="nf-wf-control nf-wf-step-control"
                                                         type="text"
                                                         placeholder="Nome da etapa"
                                                     />
                                                 </div>
-                                                <div className="md:col-span-3">
-                                                    <label className="text-[10px] text-text-subtle uppercase font-bold mb-1.5 block">Tipo de Responsável</label>
+                                                <div className="nf-wf-step-field nf-wf-step-field--type">
+                                                    <label className="nf-wf-step-label">Tipo de Responsável</label>
                                                     <ModernDropdown
                                                         value={step.responsibleType}
                                                         onChange={(val) => handleUpdateStep(index, 'responsibleType', val as 'team' | 'user')}
@@ -312,9 +312,9 @@ export default function NewWorkflowModal({
                                                         placeholder="Selecione..."
                                                     />
                                                 </div>
-                                                <div className="md:col-span-4">
-                                                    <label className="text-[10px] text-text-subtle uppercase font-bold mb-1.5 block">Atribuir a</label>
-                                                    <div className="relative">
+                                                <div className="nf-wf-step-field nf-wf-step-field--assignee">
+                                                    <label className="nf-wf-step-label">Atribuir a</label>
+                                                    <div>
                                                         <ModernDropdown
                                                             value={step.assignee}
                                                             onChange={(val) => handleUpdateStep(index, 'assignee', val)}
@@ -325,30 +325,30 @@ export default function NewWorkflowModal({
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div className="flex items-center gap-1 self-start md:self-center md:pt-4 opacity-70 group-hover:opacity-100 transition-opacity">
+                                            <div className="nf-wf-step-actions">
                                                 <button
                                                     onClick={() => handleMoveStep(index, 'up')}
                                                     disabled={index === 0}
-                                                    className="size-9 flex items-center justify-center rounded-xl text-text-subtle hover:bg-primary/10 hover:text-primary transition-all duration-200 disabled:opacity-30 disabled:hover:bg-transparent"
+                                                    className="nf-wf-step-action"
                                                     title="Subir"
                                                 >
-                                                    <span className="material-symbols-outlined text-[20px]">arrow_upward</span>
+                                                    <span className="material-symbols-outlined">arrow_upward</span>
                                                 </button>
                                                 <button
                                                     onClick={() => handleMoveStep(index, 'down')}
                                                     disabled={index === steps.length - 1}
-                                                    className="size-9 flex items-center justify-center rounded-xl text-text-subtle hover:bg-primary/10 hover:text-primary transition-all duration-200 disabled:opacity-30 disabled:hover:bg-transparent"
+                                                    className="nf-wf-step-action"
                                                     title="Descer"
                                                 >
-                                                    <span className="material-symbols-outlined text-[20px]">arrow_downward</span>
+                                                    <span className="material-symbols-outlined">arrow_downward</span>
                                                 </button>
-                                                <div className="w-[1px] h-6 bg-border-green mx-1"></div>
+                                                <div className="nf-wf-step-divider"></div>
                                                 <button
                                                     onClick={() => handleRemoveStep(index)}
-                                                    className="size-9 flex items-center justify-center rounded-xl text-text-subtle hover:bg-red-500/15 hover:text-red-400 transition-all duration-200"
+                                                    className="nf-wf-step-action nf-wf-step-action--remove"
                                                     title="Remover Etapa"
                                                 >
-                                                    <span className="material-symbols-outlined text-[20px]">delete</span>
+                                                    <span className="material-symbols-outlined">delete</span>
                                                 </button>
                                             </div>
                                         </div>
@@ -358,15 +358,15 @@ export default function NewWorkflowModal({
                         </div>
 
                         {/* Add Button */}
-                        <div className="flex items-center gap-4 mt-2">
-                            <div className="size-6 rounded-full bg-background-dark border border-dashed border-text-subtle flex items-center justify-center text-xs font-bold text-text-subtle ml-[1px]">
-                                <span className="material-symbols-outlined text-[14px]">add</span>
+                        <div className="nf-wf-add-row">
+                            <div className="nf-wf-add-step-marker">
+                                <span className="material-symbols-outlined">add</span>
                             </div>
                             <button
                                 onClick={handleAddStep}
                                 className="nf-wf-add-btn"
                             >
-                                <span className="material-symbols-outlined text-text-subtle group-hover:text-primary transition-colors">add_circle</span>
+                                <span className="material-symbols-outlined">add_circle</span>
                                 <span className="nf-wf-add-label">Adicionar Nova Etapa</span>
                             </button>
                         </div>
