@@ -1648,7 +1648,7 @@ export default function TaskDetail() {
                                             <input
                                                 type="file"
                                                 multiple
-                                                className="hidden"
+                                                className="nf-td-visually-hidden"
                                                 disabled={uploading}
                                                 onChange={(e) => {
                                                     if (e.target.files) handleFileUpload(Array.from(e.target.files));
@@ -1783,7 +1783,7 @@ export default function TaskDetail() {
                                     <div className="nf-td-comment-form">
                                         <div className="nf-td-comment-form-avatar" aria-hidden="true" style={{ backgroundImage: 'url("https://lh3.googleusercontent.com/aida-public/AB6AXuD0j0lEspGG79bejLev2TcmdFsrfIeiQ9Pv18Ow0OfMD3Rn47uH6P84XFEZ6VCDqOF__vKddpeFF-j2mVGMvwieIwbIY3N68MPSOfr_X5-jLcpynlKbrhJAIHUZ9CqPbwhMPixK1Y_iKyYiHniwZ-3wgg_WLQIZ9f5VnWa7oa590FgR3CFcVWFoXC5N_l9iV16Pl4HYmT3A2cccTgonqY8ccOXMRfNy5r9M5urxD1kXxu6BtWSeAxBYmQmzIkBByKVwV0YtPSzWeZQ")' }}></div>
                                         <div className="nf-td-comment-form-body">
-                                            <div className="relative group">
+                                            <div className="nf-td-comment-composer-wrap">
 
                                                 <div className="nf-td-comment-editor">
                                                     <SimpleEditor
@@ -1798,7 +1798,7 @@ export default function TaskDetail() {
                                                     <input
                                                         type="file"
                                                         ref={fileInputRef}
-                                                        className="hidden"
+                                                        className="nf-td-visually-hidden"
                                                         accept="image/*"
                                                         onChange={handleFileChange}
                                                     />
@@ -1820,7 +1820,7 @@ export default function TaskDetail() {
                                                             <span className="material-symbols-outlined">alternate_email</span>
                                                         </button>
 
-                                                        <div className="relative">
+                                                        <div className="nf-td-emoji-trigger-wrap">
                                                             <button
                                                                 onClick={() => setShowEmojiPicker(!showEmojiPicker)}
                                                                 className="nf-td-comment-tool"
@@ -1831,7 +1831,7 @@ export default function TaskDetail() {
 
                                                             {showEmojiPicker && (
                                                                 <div className="nf-td-emoji-menu">
-                                                                    <div className="fixed inset-0 z-40" onClick={() => setShowEmojiPicker(false)}></div>
+                                                                    <div className="nf-td-emoji-backdrop" onClick={() => setShowEmojiPicker(false)}></div>
                                                     <div className="nf-td-emoji-picker">
                                                                         <EmojiPicker
                                                                             onEmojiClick={(emojiData) => {
@@ -1926,7 +1926,7 @@ export default function TaskDetail() {
                                         <div key={assignee.user!.id}
                                             className={`nf-td-assignee-chip ${assignee.completed_at ? 'nf-td-assignee-chip--complete' : ''}`}
                                         >
-                                            <div className="relative">
+                                            <div className="nf-td-assignee-avatar-wrap">
                                                 <UserAvatar
                                                     user={assignee.user}
                                                     size="xs"
@@ -2180,7 +2180,7 @@ export default function TaskDetail() {
                                 </button>
                                 <div className="nf-td-flow-hint">
                                     <span className="material-symbols-outlined">auto_mode</span>
-                                    <span className="opacity-80">Próxima etapa sugerida:</span>
+                                    <span className="nf-td-flow-hint-label">Próxima etapa sugerida:</span>
                                     <span className="nf-td-flow-next-value">
                                         {nextColumn ? nextColumn.title : 'Conclusão'}
                                     </span>

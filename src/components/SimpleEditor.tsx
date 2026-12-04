@@ -73,11 +73,11 @@ const SimpleEditor = ({ value, onChange, placeholder, onImageUpload, hideToolbar
             FontSize,
             Placeholder.configure({
                 placeholder: placeholder || 'Digite aqui (use @ para mencionar)...',
-                emptyEditorClass: 'is-editor-empty relative before:content-[attr(data-placeholder)] before:text-gray-500 before:absolute before:left-0 before:top-0 before:pointer-events-none',
+                emptyEditorClass: 'is-editor-empty nf-editor-empty',
             }),
             Mention.configure({
                 HTMLAttributes: {
-                    class: 'mention text-primary bg-primary/10 rounded px-1 font-bold',
+                    class: 'nf-editor-mention',
                 },
                 suggestion,
             }),
@@ -99,9 +99,9 @@ const SimpleEditor = ({ value, onChange, placeholder, onImageUpload, hideToolbar
         },
         editorProps: {
             attributes: {
-                class: 'prose prose-invert max-w-none focus:outline-none h-full text-text-main p-4 leading-relaxed [&_ul]:list-disc [&_ul]:ml-4 [&_ol]:list-decimal [&_ol]:ml-4 [&_li]:marker:text-gray-400',
+                class: 'nf-editor-prose',
             },
-            handlePaste: (view, event, _slice) => {
+            handlePaste: (view, event) => {
                 const items = Array.from(event.clipboardData?.items || []);
                 const imageItem = items.find(item => item.type.startsWith('image/'));
 

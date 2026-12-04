@@ -72,51 +72,51 @@ export default function ResetPassword() {
     };
 
     return (
-        <div className="relative flex min-h-screen w-full flex-col overflow-hidden font-display bg-background-dark text-white">
+        <div className="nf-auth-page">
             {/* Background Pattern */}
-            <div className="absolute inset-0 z-0">
-                <div className="absolute inset-0 bg-gradient-to-t from-background-dark via-background-dark/95 to-background-dark/90"></div>
-                <div className="absolute top-0 left-0 w-full h-1 bg-primary/20 shadow-[0_0_20px_rgba(19,236,91,0.2)]"></div>
+            <div className="nf-auth-background">
+                <div className="nf-auth-background-gradient"></div>
+                <div className="nf-auth-topline"></div>
             </div>
 
-            <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 py-6 sm:py-8 lg:px-8">
-                <div className="w-[90vw] sm:w-full sm:max-w-md space-y-4">
+            <div className="nf-auth-layout">
+                <div className="nf-auth-panel">
                     {/* Branding Header */}
-                    <div className="flex flex-col items-center text-center">
+                    <div className="nf-auth-brand">
                         {settings.logo_dark_url ? (
                             <img
                                 src={settings.logo_dark_url}
                                 alt="Logo"
-                                className="max-h-12 w-auto mb-4 object-contain"
+                                className="nf-auth-logo"
                             />
                         ) : (
                             <>
-                                <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 shadow-[0_0_15px_rgba(19,236,91,0.15)]">
-                                    <span className="material-symbols-outlined text-4xl text-primary">all_inclusive</span>
+                                <div className="nf-auth-brand-mark">
+                                    <span className="material-symbols-outlined">all_inclusive</span>
                                 </div>
-                                <h1 className="text-4xl font-black leading-tight tracking-[-0.033em] text-white">
+                                <h1 className="nf-auth-brand-title">
                                     {settings.company_name || 'NowFlow'}
                                 </h1>
                             </>
                         )}
-                        <p className="mt-2 text-base font-normal text-text-secondary">
+                        <p className="nf-auth-tagline">
                             Defina sua senha de acesso
                         </p>
                     </div>
 
                     {/* Reset Password Card */}
-                    <div className="bg-surface-card backdrop-blur-sm rounded-xl border border-white/5 shadow-2xl p-6 sm:p-8">
-                        <h2 className="mb-4 text-center text-2xl font-bold leading-tight tracking-tight text-white">
+                    <div className="nf-auth-card">
+                        <h2 className="nf-auth-card-title">
                             Criar Nova Senha
                         </h2>
 
-                        <form className="space-y-4" onSubmit={handleResetPassword}>
+                        <form className="nf-auth-form" onSubmit={handleResetPassword}>
                             {/* Password Field */}
                             <div>
-                                <label className="block text-sm font-medium leading-6 text-text-secondary" htmlFor="password">
+                                <label className="nf-auth-label" htmlFor="password">
                                     Nova Senha
                                 </label>
-                                <div className="mt-2 relative rounded-lg shadow-sm">
+                                <div className="nf-auth-field nf-auth-field--password">
                                     <input
                                         id="password"
                                         name="password"
@@ -125,13 +125,13 @@ export default function ResetPassword() {
                                         placeholder="••••••••"
                                         value={password}
                                         onChange={(e) => setPassword(e.target.value)}
-                                        className="block w-full rounded-lg border border-white/10 py-3 px-4 pr-10 text-white shadow-sm placeholder:text-text-secondary/50 focus:ring-2 focus:ring-inset focus:ring-primary bg-background-dark/50 text-base sm:text-sm sm:leading-6 focus:outline-none transition-all duration-300"
+                                        className="nf-auth-input nf-auth-input--password"
                                     />
                                     <div
-                                        className="absolute inset-y-0 right-0 flex items-center pr-3 cursor-pointer group"
+                                        className="nf-auth-password-toggle"
                                         onClick={() => setShowPassword(!showPassword)}
                                     >
-                                        <span className="material-symbols-outlined text-text-secondary/60 group-hover:text-primary transition-colors" style={{ fontSize: '20px' }}>
+                                        <span className="material-symbols-outlined">
                                             {showPassword ? 'visibility_off' : 'visibility'}
                                         </span>
                                     </div>
@@ -140,10 +140,10 @@ export default function ResetPassword() {
 
                             {/* Confirm Password Field */}
                             <div>
-                                <label className="block text-sm font-medium leading-6 text-text-secondary" htmlFor="confirmPassword">
+                                <label className="nf-auth-label" htmlFor="confirmPassword">
                                     Confirmar Senha
                                 </label>
-                                <div className="mt-2 relative rounded-lg shadow-sm">
+                                <div className="nf-auth-field nf-auth-field--password">
                                     <input
                                         id="confirmPassword"
                                         name="confirmPassword"
@@ -152,13 +152,13 @@ export default function ResetPassword() {
                                         placeholder="••••••••"
                                         value={confirmPassword}
                                         onChange={(e) => setConfirmPassword(e.target.value)}
-                                        className="block w-full rounded-lg border border-white/10 py-3 px-4 pr-10 text-white shadow-sm placeholder:text-text-secondary/50 focus:ring-2 focus:ring-inset focus:ring-primary bg-background-dark/50 text-base sm:text-sm sm:leading-6 focus:outline-none transition-all duration-300"
+                                        className="nf-auth-input nf-auth-input--password"
                                     />
                                     <div
-                                        className="absolute inset-y-0 right-0 flex items-center pr-3 cursor-pointer group"
+                                        className="nf-auth-password-toggle"
                                         onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                                     >
-                                        <span className="material-symbols-outlined text-text-secondary/60 group-hover:text-primary transition-colors" style={{ fontSize: '20px' }}>
+                                        <span className="material-symbols-outlined">
                                             {showConfirmPassword ? 'visibility_off' : 'visibility'}
                                         </span>
                                     </div>
@@ -170,7 +170,7 @@ export default function ResetPassword() {
                                 <button
                                     type="submit"
                                     disabled={loading}
-                                    className="flex w-full justify-center rounded-lg bg-primary px-3 py-3 text-sm font-bold leading-6 text-background-dark shadow-sm hover:bg-primary/90 hover:shadow-[0_0_20px_rgba(19,236,91,0.3)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed uppercase tracking-wider"
+                                    className="nf-auth-submit"
                                 >
                                     {loading ? 'Definindo Senha...' : 'Definir Senha'}
                                 </button>
@@ -179,7 +179,7 @@ export default function ResetPassword() {
                     </div>
 
                     {/* Footer */}
-                    <p className="text-center text-xs text-text-secondary/60">
+                    <p className="nf-auth-footer">
                         © {new Date().getFullYear()} NowFlow Inc. Todos os direitos reservados.
                     </p>
                 </div>

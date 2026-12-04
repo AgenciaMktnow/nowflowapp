@@ -15,8 +15,8 @@ interface UserGrowthChartProps {
 export default function UserGrowthChart({ data, isLoading }: UserGrowthChartProps) {
     if (isLoading) {
         return (
-            <div className="h-[300px] w-full flex items-center justify-center bg-surface-panel rounded-2xl border border-white/5 animate-pulse">
-                <span className="text-text-subtle text-sm">Carregando dados de usuários...</span>
+            <div className="nf-admin-chart-loading">
+                <span>Carregando dados de usuários...</span>
             </div>
         );
     }
@@ -36,18 +36,18 @@ export default function UserGrowthChart({ data, isLoading }: UserGrowthChartProp
     );
 
     return (
-        <div className="bg-surface-panel border border-white/5 rounded-2xl p-6 shadow-xl relative overflow-hidden group hover:border-primary/20 transition-all">
-            <div className="flex items-center justify-between mb-6">
+        <div className="nf-admin-chart-card nf-admin-chart-card--interactive">
+            <div className="nf-admin-chart-header">
                 <div>
-                    <h3 className="text-sm font-bold text-text-subtle uppercase tracking-widest flex items-center gap-2">
-                        <span className="material-symbols-outlined text-blue-400">group_add</span>
+                    <h3 className="nf-admin-chart-title">
+                        <span className="material-symbols-outlined nf-admin-chart-icon--blue">group_add</span>
                         Crescimento de Usuários
                     </h3>
-                    <p className="text-xs text-text-muted mt-1">Total vs. Ativos (30d)</p>
+                    <p className="nf-admin-chart-subtitle">Total vs. Ativos (30d)</p>
                 </div>
             </div>
 
-            <div className="h-[300px] w-full">
+            <div className="nf-admin-chart-plot">
                 <ResponsiveContainer width="100%" height="100%">
                     <AreaChart data={data} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                         <GradientColors />

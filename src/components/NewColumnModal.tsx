@@ -22,19 +22,10 @@ export default function NewColumnModal({ isOpen, onClose, onAdd }: NewColumnModa
         e.preventDefault();
         if (!title.trim()) return;
 
-        const colors = [
-            'bg-blue-500/20 text-blue-300',
-            'bg-green-500/20 text-green-300',
-            'bg-purple-500/20 text-purple-300',
-            'bg-yellow-500/20 text-yellow-300',
-            'bg-red-500/20 text-red-300',
-            'bg-orange-500/20 text-orange-300',
-            'bg-pink-500/20 text-pink-300',
-            'bg-teal-500/20 text-teal-300'
-        ];
-        const randomColor = colors[Math.floor(Math.random() * colors.length)];
+        const colorOptions = ['blue', 'green', 'purple', 'yellow', 'red', 'orange', 'pink', 'teal'];
+        const selectedColor = colorOptions[Math.floor(Math.random() * colorOptions.length)];
 
-        onAdd(title, randomColor);
+        onAdd(title, selectedColor);
         setTitle('');
         onClose();
     };

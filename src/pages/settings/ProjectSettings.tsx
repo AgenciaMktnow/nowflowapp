@@ -100,22 +100,22 @@ export default function ProjectSettings() {
     };
 
     return (
-        <div className="animate-fade-in-up">
-            <div className="mb-8">
-                <h2 className="text-2xl font-bold text-white mb-2">Catálogo de Projetos (Serviços)</h2>
-                <p className="text-text-muted">Gerencie os tipos de projetos/serviços globais que sua agência oferece (ex: SEO, Manutenção, Website).</p>
+        <div className="nf-project-settings">
+            <div className="nf-project-settings-heading">
+                <h2>Catálogo de Projetos (Serviços)</h2>
+                <p>Gerencie os tipos de projetos/serviços globais que sua agência oferece (ex: SEO, Manutenção, Website).</p>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div className="nf-project-settings-grid">
                 {/* Create New */}
-                <div className="bg-surface-dark p-6 rounded-xl border border-white/5 h-fit">
-                    <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                        <span className="material-symbols-outlined text-primary">add_circle</span>
+                <div className="nf-project-form-card">
+                    <h3 className="nf-project-card-title">
+                        <span className="material-symbols-outlined">add_circle</span>
                         Adicionar Novo Serviço
                     </h3>
-                    <div className="flex gap-4">
+                    <div className="nf-project-create-row">
                         <input
-                            className="flex-1 bg-background-dark border border-white/10 rounded-lg px-4 py-3 text-white focus:border-primary/50 outline-none transition-all placeholder-text-muted"
+                            className="nf-project-name-input"
                             placeholder="Nome do Serviço (ex: Consultoria de UX)"
                             value={newProjectName}
                             onChange={(e) => setNewProjectName(e.target.value)}
@@ -124,7 +124,7 @@ export default function ProjectSettings() {
                         <button
                             onClick={handleCreateProject}
                             disabled={isCreating || !newProjectName.trim()}
-                            className="bg-primary text-background-dark font-bold px-6 rounded-lg hover:bg-primary-light transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="nf-project-add-button"
                         >
                             {isCreating ? 'Adicionando...' : 'Adicionar'}
                         </button>
@@ -132,33 +132,33 @@ export default function ProjectSettings() {
                 </div>
 
                 {/* List */}
-                <div className="bg-surface-dark p-6 rounded-xl border border-white/5">
-                    <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                        <span className="material-symbols-outlined text-primary">list</span>
+                <div className="nf-project-list-card">
+                    <h3 className="nf-project-card-title">
+                        <span className="material-symbols-outlined">list</span>
                         Serviços Disponíveis ({projects.length})
                     </h3>
 
                     {isLoading ? (
-                        <div className="text-text-muted py-4">Carregando catálogo...</div>
+                        <div className="nf-project-list-state">Carregando catálogo...</div>
                     ) : (
-                        <div className="space-y-3 max-h-[500px] overflow-y-auto pr-2 custom-scrollbar">
+                        <div className="nf-project-list">
                             {projects.length === 0 ? (
-                                <div className="text-text-muted py-4 text-center border border-dashed border-white/10 rounded-lg">
+                                <div className="nf-project-list-state nf-project-list-state--empty">
                                     Nenhum serviço cadastrado.
                                 </div>
                             ) : (
                                 projects.map(project => (
-                                    <div key={project.id} className="group flex items-center justify-between p-4 bg-background-dark rounded-lg border border-white/5 hover:border-primary/30 transition-all">
-                                        <div className="flex items-center gap-3">
-                                            <span className="material-symbols-outlined text-primary/50">folder</span>
-                                            <span className="text-white font-medium">{project.name}</span>
+                                    <div key={project.id} className="nf-project-list-item">
+                                        <div className="nf-project-list-item-name">
+                                            <span className="material-symbols-outlined">folder</span>
+                                            <span>{project.name}</span>
                                         </div>
                                         <button
                                             onClick={() => handleDeleteProject(project.id, project.name)}
-                                            className="text-text-muted hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity p-2 hover:bg-white/5 rounded-lg"
+                                            className="nf-project-remove-button"
                                             title="Remover do catálogo"
                                         >
-                                            <span className="material-symbols-outlined text-[18px]">delete</span>
+                                            <span className="material-symbols-outlined">delete</span>
                                         </button>
                                     </div>
                                 ))

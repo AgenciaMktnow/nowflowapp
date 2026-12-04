@@ -150,11 +150,11 @@ export default function TimeFilters({
 
     return (
 
-        <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 bg-surface-dark border border-gray-800 p-4 rounded-xl shadow-lg z-20">
+        <div className="nf-time-filters">
 
             {/* FILTERS */}
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 flex-1 w-full lg:w-auto">
+            <div className="nf-time-filter-grid">
 
                 <ModernDropdown
                     options={teamOptions}
@@ -195,13 +195,13 @@ export default function TimeFilters({
 
             {(setShowExportMenu || onInsightsClick) && (
 
-                <div className="w-full lg:w-auto flex justify-end gap-2">
+                <div className="nf-time-filter-actions">
 
                     {/* EXPORT */}
 
                     {setShowExportMenu && (
 
-                        <div className="relative" ref={menuRef}>
+                        <div className="nf-time-export-wrap" ref={menuRef}>
 
                             <button
                                 onClick={() => {
@@ -215,10 +215,7 @@ export default function TimeFilters({
                                     setShowExportMenu?.(!showExportMenu)
 
                                 }}
-                                className={`flex items-center gap-2 px-4 py-3 rounded-xl border transition-all text-sm font-medium whitespace-nowrap ${canAdvancedReports
-                                        ? 'border-gray-700 text-gray-400 hover:text-white hover:border-white/20 hover:bg-white/5'
-                                        : 'border-gray-800 text-gray-600 cursor-not-allowed'
-                                    }`}
+                                className={`nf-time-action ${canAdvancedReports ? 'nf-time-action--enabled' : 'nf-time-action--disabled'}`}
                             >
 
                                 <span className="material-symbols-outlined">
@@ -231,17 +228,17 @@ export default function TimeFilters({
 
                             {showExportMenu && (
 
-                                <div className="absolute top-full right-0 mt-2 w-48 bg-surface-dark border border-gray-700 rounded-xl shadow-xl z-50 overflow-hidden animate-scale-in flex flex-col">
+                                <div className="nf-time-export-menu">
 
                                     <button
                                         onClick={() => {
                                             handleExportPDF?.()
                                             setShowExportMenu?.(false)
                                         }}
-                                        className="flex items-center gap-3 px-4 py-3 hover:bg-white/5 text-left text-sm text-gray-300 hover:text-white transition-colors border-b border-gray-800"
+                                        className="nf-time-export-option nf-time-export-option--last"
                                     >
 
-                                        <span className="material-symbols-outlined text-red-400">
+                                        <span className="material-symbols-outlined nf-time-export-icon nf-time-export-icon--pdf">
                                             picture_as_pdf
                                         </span>
 
@@ -254,10 +251,10 @@ export default function TimeFilters({
                                             handleExportCSV?.()
                                             setShowExportMenu?.(false)
                                         }}
-                                        className="flex items-center gap-3 px-4 py-3 hover:bg-white/5 text-left text-sm text-gray-300 hover:text-white transition-colors"
+                                        className="nf-time-export-option"
                                     >
 
-                                        <span className="material-symbols-outlined text-green-400">
+                                        <span className="material-symbols-outlined nf-time-export-icon nf-time-export-icon--csv">
                                             csv
                                         </span>
 
@@ -289,10 +286,7 @@ export default function TimeFilters({
                                 onInsightsClick()
 
                             }}
-                            className={`flex items-center gap-2 px-4 py-3 rounded-xl border transition-all text-sm font-medium whitespace-nowrap ${canAdvancedReports
-                                    ? 'border-gray-700 text-gray-400 hover:text-white hover:border-primary/50 hover:bg-white/5'
-                                    : 'border-gray-800 text-gray-600 cursor-not-allowed'
-                                }`}
+                            className={`nf-time-action nf-time-action--insights ${canAdvancedReports ? 'nf-time-action--enabled' : 'nf-time-action--disabled'}`}
                         >
 
                             <span className="material-symbols-outlined">

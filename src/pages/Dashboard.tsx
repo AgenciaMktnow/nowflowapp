@@ -766,66 +766,61 @@ export default function Dashboard() {
     const doneWeekCount = useCountUp(metrics.doneThisWeek);
 
     return (
-        <div className="flex-1 flex flex-col h-full overflow-hidden relative bg-background-dark">
+        <div className="nf-dashboard-shell">
             <Header
                 title="Dashboard"
             />
 
-            <div className="flex-1 overflow-y-auto p-6 pb-16 scroll-smooth">
-                <div className="max-w-7xl mx-auto flex flex-col gap-6">
+            <div className="nf-dashboard-scroll">
+                <div className="nf-dashboard-layout">
                     {/* Filter / Action Bar */}
-                    <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-                        <div className="flex items-center gap-4 w-full md:w-auto">
-                            <div className="bg-surface-highlight p-1.5 rounded-xl flex items-center shrink-0">
+                    <div className="nf-dashboard-toolbar">
+                        <div className="nf-dashboard-toolbar-filters">
+                            <div className="nf-dashboard-owner-switch">
                                 <button
                                     onClick={() => setOwnerFilter('MINE')}
-                                    className={`px-4 py-2 rounded-lg text-sm font-semibold shadow-sm transition-all border ${ownerFilter === 'MINE' ? 'bg-background-dark text-white border-white/5' : 'text-text-secondary hover:text-white hover:bg-white/5 border-transparent'}`}>
+                                    className={`nf-dashboard-owner-button ${ownerFilter === 'MINE' ? 'nf-dashboard-owner-button--active' : ''}`}>
                                     Minhas Tarefas
                                 </button>
                                 {(userProfile?.role === 'ADMIN' || userProfile?.role === 'MANAGER') && (
                                     <button
                                         onClick={() => setOwnerFilter('ALL')}
-                                        className={`px-4 py-2 rounded-lg text-sm font-semibold shadow-sm transition-all border ${ownerFilter === 'ALL' ? 'bg-background-dark text-white border-white/5' : 'text-text-secondary hover:text-white hover:bg-white/5 border-transparent'}`}>
+                                        className={`nf-dashboard-owner-button ${ownerFilter === 'ALL' ? 'nf-dashboard-owner-button--active' : ''}`}>
                                         Todas
                                     </button>
                                 )}
                             </div>
 
                             {/* Dropdown Filter */}
-                            <div className="relative shrink-0" ref={filterDropdownRef}>
+                            <div className="nf-dashboard-filter-wrap" ref={filterDropdownRef}>
                                 <button
                                     onClick={() => setShowFilterDropdown(!showFilterDropdown)}
-                                    className={`flex items-center gap-2 px-4 py-3 rounded-xl border text-sm font-medium transition-all ${showFilterDropdown
-                                        ? 'bg-surface-highlight/50 border-primary ring-2 ring-primary/50 shadow-[0_0_20px_rgba(19,236,91,0.3)] text-white'
-                                        : (entityFilter.type
-                                            ? 'bg-primary/20 border-primary text-primary hover:border-primary/50'
-                                            : 'bg-surface-highlight/50 border-surface-highlight text-text-secondary hover:text-white hover:bg-surface-highlight/80 hover:border-primary/30')
-                                        }`}
+                                    className={`nf-dashboard-filter-button ${showFilterDropdown ? 'nf-dashboard-filter-button--open' : entityFilter.type ? 'nf-dashboard-filter-button--selected' : ''}`}
                                 >
-                                    <span className="material-symbols-outlined text-[20px]">filter_alt</span>
-                                    <span>{entityFilter.name || 'Projetos ou Clientes'}</span>
+                                    <span className="material-symbols-outlined nf-dashboard-filter-icon">filter_alt</span>
+                                    <span className="nf-dashboard-filter-label">{entityFilter.name || 'Projetos ou Clientes'}</span>
                                     {entityFilter.type ? (
-                                        <span onClick={(e) => { e.stopPropagation(); setEntityFilter({ type: null, id: null, name: null }); }} className="material-symbols-outlined text-[16px] hover:text-white">close</span>
+                                        <span onClick={(e) => { e.stopPropagation(); setEntityFilter({ type: null, id: null, name: null }); }} className="material-symbols-outlined nf-dashboard-filter-clear">close</span>
                                     ) : (
-                                        <span className={`material-symbols-outlined text-[20px] transition-transform ${showFilterDropdown ? 'rotate-180 text-primary' : ''}`}>expand_more</span>
+                                        <span className={`material-symbols-outlined nf-dashboard-filter-chevron ${showFilterDropdown ? 'nf-dashboard-filter-chevron--open' : ''}`}>expand_more</span>
                                     )}
                                 </button>
 
                                 {showFilterDropdown && (
-                                    <div className="absolute top-full left-0 mt-2 w-64 bg-surface-dark border border-white/10 rounded-xl shadow-2xl z-50 overflow-hidden animate-scale-in">
-                                        <div className="max-h-80 overflow-y-auto custom-scrollbar">
+                                    <div className="nf-dashboard-filter-menu">
+                                        <div className="nf-dashboard-filter-menu-scroll">
                                             {/* Clients Section */}
                                             {clients.length > 0 && (
-                                                <div className="p-2 border-b border-white/5">
-                                                    <p className="px-3 py-1.5 text-xs font-bold text-text-secondary uppercase tracking-wider">Clientes</p>
+                                                <div className="nf-dashboard-filter-section nf-dashboard-filter-section--bordered">
+                                                    <p className="nf-dashboard-filter-section-label">Clientes</p>
                                                     {clients.map(client => (
                                                         <button
                                                             key={client.id}
                                                             onClick={() => { setEntityFilter({ type: 'CLIENT', id: client.id, name: client.name }); setShowFilterDropdown(false); }}
-                                                            className="w-full text-left px-3 py-2 text-sm text-white hover:bg-white/5 rounded-lg transition-colors flex items-center justify-between group"
+                                                            className="nf-dashboard-filter-option"
                                                         >
                                                             <span>{client.name}</span>
-                                                            {entityFilter.type === 'CLIENT' && entityFilter.id === client.id && <span className="material-symbols-outlined text-primary text-[16px]">check</span>}
+                                                            {entityFilter.type === 'CLIENT' && entityFilter.id === client.id && <span className="material-symbols-outlined nf-dashboard-filter-check">check</span>}
                                                         </button>
                                                     ))}
                                                 </div>
@@ -833,23 +828,23 @@ export default function Dashboard() {
 
                                             {/* Projects Section */}
                                             {projects.length > 0 && (
-                                                <div className="p-2">
-                                                    <p className="px-3 py-1.5 text-xs font-bold text-text-secondary uppercase tracking-wider">Projetos</p>
+                                                <div className="nf-dashboard-filter-section">
+                                                    <p className="nf-dashboard-filter-section-label">Projetos</p>
                                                     {projects.map(project => (
                                                         <button
                                                             key={project.id}
                                                             onClick={() => { setEntityFilter({ type: 'PROJECT', id: project.id, name: project.name }); setShowFilterDropdown(false); }}
-                                                            className="w-full text-left px-3 py-2 text-sm text-white hover:bg-white/5 rounded-lg transition-colors flex items-center justify-between group"
+                                                            className="nf-dashboard-filter-option"
                                                         >
                                                             <span>{project.name}</span>
-                                                            {entityFilter.type === 'PROJECT' && entityFilter.id === project.id && <span className="material-symbols-outlined text-primary text-[16px]">check</span>}
+                                                            {entityFilter.type === 'PROJECT' && entityFilter.id === project.id && <span className="material-symbols-outlined nf-dashboard-filter-check">check</span>}
                                                         </button>
                                                     ))}
                                                 </div>
                                             )}
 
                                             {clients.length === 0 && projects.length === 0 && (
-                                                <div className="p-4 text-center text-text-secondary text-sm">
+                                                <div className="nf-dashboard-filter-empty">
                                                     Nenhum filtro disponível
                                                 </div>
                                             )}
@@ -861,32 +856,32 @@ export default function Dashboard() {
 
                         <button
                             onClick={() => navigate('/tasks/new')}
-                            className="flex items-center justify-center gap-2 bg-primary hover:bg-[#0fd650] text-background-dark px-5 py-2.5 rounded-xl font-semibold min-h-[44px] shadow-[0_4px_20px_rgba(19,236,91,0.2)] hover:shadow-[0_6px_25px_rgba(19,236,91,0.3)] hover:-translate-y-0.5 transition-all w-full md:w-auto shrink-0 active:scale-95">
+                            className="nf-dashboard-new-task">
                             <span className="material-symbols-outlined">add</span>
                             <span>Nova Tarefa</span>
                         </button>
                     </div>
 
                     {/* Widgets Section */}
-                    <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <section className="nf-dashboard-overview">
                         {/* Metrics & Timer Container (Col Span 8) */}
-                        <div className="lg:col-span-8 flex flex-col gap-6">
+                        <div className="nf-dashboard-primary-column">
                             {/* Summary Metrics Row */}
-                            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <div className="nf-dashboard-stat-grid">
 
                                 {/* Atrasadas */}
-                                <div className="relative bg-surface-highlight/50 p-4 rounded-xl border border-red-500/20 hover:border-red-500/40 transition-all group">
+                                <div className="nf-dashboard-stat nf-dashboard-stat--overdue">
 
-                                    <div className="flex items-center justify-between mb-2">
-                                        <span className="material-symbols-outlined text-red-500">warning</span>
-                                        <span className="text-xs text-red-400 font-semibold">ATRASADAS</span>
+                                    <div className="nf-dashboard-stat-heading">
+                                        <span className="material-symbols-outlined">warning</span>
+                                        <span>ATRASADAS</span>
                                     </div>
 
-                                    <div className="text-4xl font-bold text-red-500">{overdueCount}</div>
+                                    <div className="nf-dashboard-stat-value">{overdueCount}</div>
 
-                                    <div className="mt-3 h-1 w-full bg-white/5 rounded-full overflow-hidden">
+                                    <div className="nf-dashboard-stat-track">
                                         <div
-                                            className="h-full bg-red-500 transition-all"
+                                            className="nf-dashboard-stat-fill"
                                             style={{ width: `${Math.min(metrics.overdue * 10, 100)}%` }}
                                         ></div>
                                     </div>
@@ -895,18 +890,18 @@ export default function Dashboard() {
 
 
                                 {/* Vencendo Hoje */}
-                                <div className="relative bg-surface-highlight/50 p-4 rounded-xl border border-orange-500/20 hover:border-orange-500/40 transition-all group">
+                                <div className="nf-dashboard-stat nf-dashboard-stat--today">
 
-                                    <div className="flex items-center justify-between mb-2">
-                                        <span className="material-symbols-outlined text-orange-400">event</span>
-                                        <span className="text-xs text-orange-400 font-semibold">VENCE HOJE</span>
+                                    <div className="nf-dashboard-stat-heading">
+                                        <span className="material-symbols-outlined">event</span>
+                                        <span>VENCE HOJE</span>
                                     </div>
 
-                                    <div className="text-4xl font-bold text-orange-400">{dueTodayCount}</div>
+                                    <div className="nf-dashboard-stat-value">{dueTodayCount}</div>
 
-                                    <div className="mt-3 h-1 w-full bg-white/5 rounded-full overflow-hidden">
+                                    <div className="nf-dashboard-stat-track">
                                         <div
-                                            className="h-full bg-orange-400 transition-all"
+                                            className="nf-dashboard-stat-fill"
                                             style={{ width: `${Math.min(metrics.dueToday * 10, 100)}%` }}
                                         ></div>
                                     </div>
@@ -915,18 +910,18 @@ export default function Dashboard() {
 
 
                                 {/* Revisão */}
-                                <div className="relative bg-surface-highlight/50 p-4 rounded-xl border border-purple-500/20 hover:border-purple-500/40 transition-all group">
+                                <div className="nf-dashboard-stat nf-dashboard-stat--review">
 
-                                    <div className="flex items-center justify-between mb-2">
-                                        <span className="material-symbols-outlined text-purple-400">rate_review</span>
-                                        <span className="text-xs text-purple-400 font-semibold">RREVISÃO</span>
+                                    <div className="nf-dashboard-stat-heading">
+                                        <span className="material-symbols-outlined">rate_review</span>
+                                        <span>RREVISÃO</span>
                                     </div>
 
-                                    <div className="text-4xl font-bold text-purple-400">{reviewCount}</div>
+                                    <div className="nf-dashboard-stat-value">{reviewCount}</div>
 
-                                    <div className="mt-3 h-1 w-full bg-white/5 rounded-full overflow-hidden">
+                                    <div className="nf-dashboard-stat-track">
                                         <div
-                                            className="h-full bg-purple-400 transition-all"
+                                            className="nf-dashboard-stat-fill"
                                             style={{ width: `${Math.min(metrics.waitingReview * 10, 100)}%` }}
                                         ></div>
                                     </div>
@@ -935,18 +930,18 @@ export default function Dashboard() {
 
 
                                 {/* Concluídas */}
-                                <div className="relative bg-surface-highlight/50 p-4 rounded-xl border border-green-500/20 hover:border-green-500/40 transition-all group">
+                                <div className="nf-dashboard-stat nf-dashboard-stat--done">
 
-                                    <div className="flex items-center justify-between mb-2">
-                                        <span className="material-symbols-outlined text-green-400">task_alt</span>
-                                        <span className="text-xs text-green-400 font-semibold">CONCLUÍDAS</span>
+                                    <div className="nf-dashboard-stat-heading">
+                                        <span className="material-symbols-outlined">task_alt</span>
+                                        <span>CONCLUÍDAS</span>
                                     </div>
 
-                                    <div className="text-4xl font-bold text-green-400">{doneWeekCount}</div>
+                                    <div className="nf-dashboard-stat-value">{doneWeekCount}</div>
 
-                                    <div className="mt-3 h-1 w-full bg-white/5 rounded-full overflow-hidden">
+                                    <div className="nf-dashboard-stat-track">
                                         <div
-                                            className="h-full bg-green-400 transition-all"
+                                            className="nf-dashboard-stat-fill"
                                             style={{ width: `${Math.min(metrics.doneThisWeek * 10, 100)}%` }}
                                         ></div>
                                     </div>
@@ -956,68 +951,68 @@ export default function Dashboard() {
                             </div>
 
                             {/* Timer / Active Task Widget */}
-                            <div className="bg-surface-highlight/70 backdrop-blur-md rounded-2xl p-6 relative overflow-hidden group border border-white/10 shadow-lg">
-                                <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-                                    <span className="material-symbols-outlined text-9xl text-primary">timer</span>
+                            <div className="nf-dashboard-timer-card">
+                                <div className="nf-dashboard-timer-decoration" aria-hidden="true">
+                                    <span className="material-symbols-outlined">timer</span>
                                 </div>
-                                <div className="flex flex-col md:flex-row md:items-center justify-between gap-8 relative z-10">
-                                    <div>
-                                        <div className="flex items-center gap-2 mb-2">
-                                            <span className={`px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wider ${activeTimerTask ? 'bg-primary/20 text-primary' : (suggestedTask ? 'bg-primary/10 text-primary border border-primary/20' : 'bg-surface-highlight text-text-muted')}`}>
+                                <div className="nf-dashboard-timer-layout">
+                                    <div className="nf-dashboard-timer-copy">
+                                        <div className="nf-dashboard-timer-context">
+                                            <span className={`nf-dashboard-timer-status ${activeTimerTask ? 'nf-dashboard-timer-status--active' : suggestedTask ? 'nf-dashboard-timer-status--suggested' : 'nf-dashboard-timer-status--idle'}`}>
                                                 {activeTimerTask ? 'Em Andamento' : (suggestedTask ? 'Sugestão Inteligente' : 'Sem Atividade')}
                                             </span>
-                                            <span className="text-text-secondary text-xs">• {(() => {
+                                            <span className="nf-dashboard-timer-client">• {(() => {
                                                 const t = activeTimerTask || suggestedTask;
                                                 if (!t) return 'Geral';
                                                 return (t as any).client?.name || (t.project as any)?.client?.name || t.project?.name || 'Geral';
                                             })()}</span>
                                         </div>
                                         <h3
-                                            className="text-2xl font-bold text-white mb-1 cursor-pointer hover:text-primary transition-colors"
+                                            className="nf-dashboard-timer-task-title"
                                             onClick={() => (activeTimerTask || suggestedTask) && navigate(`/tasks/${(activeTimerTask || suggestedTask).task_number}`)}
                                         >
                                             {activeTimerTask?.title || suggestedTask?.title || 'Nenhuma tarefa iniciada'}
                                         </h3>
-                                        <p className="text-text-secondary text-sm">
+                                        <p className="nf-dashboard-timer-hint">
                                             {activeTimerTask
                                                 ? `Responsável: ${activeTimerTask.assignee?.full_name || 'Você'}`
                                                 : (suggestedTask ? 'Sua próxima missão. Clique para iniciar.' : 'Dê play em uma tarefa para começar a trackear.')}
                                         </p>
                                     </div>
-                                    <div className="flex items-center gap-6 bg-background-dark/60 p-5 rounded-xl border border-white/10 backdrop-blur-sm shadow-inner">
-                                        <div className="flex gap-3 text-center">
-                                            <div className="flex flex-col gap-1 w-12">
-                                                <div className="text-2xl font-mono font-bold text-white">{currentTimerDisplay.h}</div>
-                                                <span className="text-[10px] uppercase text-text-secondary tracking-wider">Hr</span>
+                                    <div className="nf-dashboard-clock-panel">
+                                        <div className="nf-dashboard-clock-display">
+                                            <div className="nf-dashboard-clock-unit">
+                                                <div className="nf-dashboard-clock-value">{currentTimerDisplay.h}</div>
+                                                <span className="nf-dashboard-clock-label">Hr</span>
                                             </div>
-                                            <div className="text-2xl font-mono font-bold text-primary">:</div>
-                                            <div className="flex flex-col gap-1 w-12">
-                                                <div className="text-2xl font-mono font-bold text-white">{currentTimerDisplay.m}</div>
-                                                <span className="text-[10px] uppercase text-text-secondary tracking-wider">Min</span>
+                                            <div className="nf-dashboard-clock-separator">:</div>
+                                            <div className="nf-dashboard-clock-unit">
+                                                <div className="nf-dashboard-clock-value">{currentTimerDisplay.m}</div>
+                                                <span className="nf-dashboard-clock-label">Min</span>
                                             </div>
-                                            <div className="text-2xl font-mono font-bold text-primary">:</div>
-                                            <div className="flex flex-col gap-1 w-12">
-                                                <div className="text-2xl font-mono font-bold text-white">{currentTimerDisplay.s}</div>
-                                                <span className="text-[10px] uppercase text-text-secondary tracking-wider">Seg</span>
+                                            <div className="nf-dashboard-clock-separator">:</div>
+                                            <div className="nf-dashboard-clock-unit">
+                                                <div className="nf-dashboard-clock-value">{currentTimerDisplay.s}</div>
+                                                <span className="nf-dashboard-clock-label">Seg</span>
                                             </div>
                                         </div>
-                                        <div className="h-10 w-[1px] bg-white/10 mx-2"></div>
+                                        <div className="nf-dashboard-clock-divider"></div>
                                         {activeTimerTask ? (
                                             <button
                                                 onClick={handlePauseTimer}
-                                                className="flex items-center justify-center size-12 rounded-full bg-primary hover:bg-[#0fd650] text-background-dark transition-all shadow-[0_0_15px_rgba(19,236,91,0.3)] hover:scale-105 active:scale-95"
+                                                className="nf-dashboard-timer-control nf-dashboard-timer-control--pause"
                                                 title="Pausar Timer"
                                             >
-                                                <span className="material-symbols-outlined text-[28px] fill">pause</span>
+                                                <span className="material-symbols-outlined">pause</span>
                                             </button>
                                         ) : (
                                             <button
                                                 onClick={(e) => suggestedTask && handleStartTask(e, suggestedTask)}
-                                                className={`flex items-center justify-center size-12 rounded-full transition-all ${suggestedTask ? 'bg-transparent border-2 border-primary text-primary hover:bg-primary hover:text-background-dark shadow-[0_0_15px_rgba(19,236,91,0.1)] hover:scale-105 cursor-pointer' : 'bg-surface-highlight text-text-muted cursor-not-allowed'}`}
+                                                className={`nf-dashboard-timer-control ${suggestedTask ? 'nf-dashboard-timer-control--start' : 'nf-dashboard-timer-control--disabled'}`}
                                                 disabled={!suggestedTask}
                                                 title={suggestedTask ? "Iniciar Tarefa Sugerida" : "Nenhuma tarefa para iniciar"}
                                             >
-                                                <span className="material-symbols-outlined text-[28px] fill">play_arrow</span>
+                                                <span className="material-symbols-outlined">play_arrow</span>
                                             </button>
                                         )}
                                     </div>
@@ -1027,48 +1022,48 @@ export default function Dashboard() {
                         </div>
 
                         {/* Productivity / Gamification Widget */}
-                        <div className="lg:col-span-4 h-full">
+                        <div className="nf-dashboard-productivity-column">
                             <ProductivityWidgetNew />
                         </div>
                     </section>
 
                     {/* Columns Section */}
-                    <section className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+                    <section className="nf-dashboard-task-columns">
                         {/* Em Aberto Column */}
-                        <div className="flex flex-col gap-4 min-h-[420px]">
-                            <div className="flex items-center justify-between px-2">
-                                <div className="flex items-center gap-2">
-                                    <div className="size-2 rounded-full bg-white"></div>
-                                    <h3 className="text-white font-semibold tracking-wide">Em Aberto</h3>
-                                    <span className="text-xs text-text-secondary bg-surface-highlight px-2 py-0.5 rounded-full">{openTasks.length}</span>
+                        <div className="nf-dashboard-task-column nf-dashboard-task-column--open">
+                            <div className="nf-dashboard-task-column-header">
+                                <div className="nf-dashboard-task-column-title">
+                                    <div className="nf-dashboard-task-column-dot"></div>
+                                    <h3>Em Aberto</h3>
+                                    <span className="nf-dashboard-task-column-count">{openTasks.length}</span>
                                 </div>
                                 <button
                                     onClick={() => navigate('/tasks/new?status=TODO')}
-                                    className="text-text-secondary hover:text-white"
+                                    className="nf-dashboard-add-task-link"
                                 >
-                                    <span className="material-symbols-outlined text-sm">add</span>
+                                    <span className="material-symbols-outlined">add</span>
                                 </button>
                             </div>
 
                             {openTasks.map(task => (
-                                <div key={task.id} onClick={() => navigate(`/tasks/${task.task_number}`)} className={`bg-surface-highlight hover:bg-[#2a5538] transition-all duration-200 p-4 flex flex-col gap-3 rounded-xl cursor-pointer hover:-translate-y-[2px] hover:shadow-lg group border border-transparent hover:border-white/5 relative ${task.priority === 'HIGH' ? 'border-l-[4px] !border-l-orange-500' : (task.priority === 'MEDIUM' ? 'border-l-[4px] !border-l-blue-500' : '')} ${task.status === 'REVIEW' ? 'border-purple-500/50 hover:border-purple-500' : ''}`}>
+                                <div key={task.id} onClick={() => navigate(`/tasks/${task.task_number}`)} className={`nf-dashboard-task-card nf-dashboard-task-card--open ${task.priority === 'HIGH' ? 'nf-dashboard-task-card--high' : task.priority === 'MEDIUM' ? 'nf-dashboard-task-card--medium' : ''} ${task.status === 'REVIEW' ? 'nf-dashboard-task-card--review' : ''}`}>
                                     {/* Quick Actions Hover */}
-                                    <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-all duration-200 z-10">
+                                    <div className="nf-dashboard-task-quick-actions">
                                         <button
                                             onClick={(e) => { e.stopPropagation(); activeTimerTask?.id === task.id ? handlePauseTimer() : handleStartTask(e, task); }}
-                                            className={`size-8 rounded-full flex items-center justify-center transition-all shadow-lg ${activeTimerTask?.id === task.id ? 'bg-primary text-background-dark hover:scale-105' : 'bg-primary/20 hover:bg-primary text-primary hover:text-background-dark'}`}
+                                            className={`nf-dashboard-task-action nf-dashboard-task-action--timer ${activeTimerTask?.id === task.id ? 'nf-dashboard-task-action--active' : ''}`}
                                             title={activeTimerTask?.id === task.id ? "Pausar Tarefa" : "Iniciar Tarefa"}
                                         >
-                                            <span className="material-symbols-outlined text-lg fill">{activeTimerTask?.id === task.id ? 'pause' : 'play_arrow'}</span>
+                                            <span className="material-symbols-outlined">{activeTimerTask?.id === task.id ? 'pause' : 'play_arrow'}</span>
                                         </button>
                                         <button
                                             onClick={(e) => handleQuickComplete(e, task)}
-                                            className="size-8 rounded-full bg-surface-dark hover:bg-green-500 flex items-center justify-center text-white transition-all shadow-lg border border-white/10"
+                                            className="nf-dashboard-task-action nf-dashboard-task-action--complete"
                                             title="Concluir"
                                         >
-                                            <span className="material-symbols-outlined text-lg">check</span>
+                                            <span className="material-symbols-outlined">check</span>
                                         </button>
-                                        <div className="size-8 flex items-center justify-center">
+                                        <div className="nf-dashboard-task-menu-wrap">
                                             <TaskActionMenu
                                                 task={task}
                                                 onEdit={() => handleEdit(task)}
@@ -1078,8 +1073,8 @@ export default function Dashboard() {
                                         </div>
                                     </div>
 
-                                    <div className="flex justify-between items-start mb-3 pr-24">
-                                        <div className="flex flex-wrap gap-2 items-center">
+                                    <div className="nf-dashboard-task-meta-header nf-dashboard-task-meta-header--actions">
+                                        <div className="nf-dashboard-task-badges">
                                             {(() => {
                                                 const displayText =
                                                     task.client?.name ||
@@ -1088,33 +1083,33 @@ export default function Dashboard() {
                                                     null;
 
                                                 return displayText ? (
-                                                    <span className="px-2 py-[3px] rounded text-[10px] tracking-wide font-bold bg-[#38bdf8]/10 text-[#38bdf8] uppercase truncate max-w-[150px]">
+                                                    <span className="nf-dashboard-task-client-badge">
                                                         {displayText}
                                                     </span>
                                                 ) : null;
                                             })()}
                                             {task.status === 'REVIEW' && (
-                                                <span className="px-2 py-[3px] rounded text-[10px] tracking-wide font-bold bg-purple-500/10 text-purple-400 uppercase tracking-wider border border-purple-500/20">Review</span>
+                                                <span className="nf-dashboard-task-review-badge">Review</span>
                                             )}
                                             {/* Creator View: Delegated Tag */}
                                             {(userProfile?.role === 'ADMIN' || userProfile?.role === 'MANAGER') && task.creator?.id === user?.id && task.assignee_id !== user?.id && (
-                                                <div className="flex items-center gap-1 px-2 py-1 rounded bg-orange-500/10 border border-orange-500/20">
-                                                    <span className="text-[10px] font-bold text-orange-400 uppercase tracking-wider">Delegada</span>
+                                                <div className="nf-dashboard-task-delegated">
+                                                    <span>Delegada</span>
                                                     {task.assignee?.avatar_url && (
-                                                        <img src={task.assignee.avatar_url} className="size-3 rounded-full" alt="Assignee" />
+                                                        <img src={task.assignee.avatar_url} className="nf-dashboard-task-delegated-avatar" alt="Assignee" />
                                                     )}
                                                 </div>
                                             )}
                                         </div>
                                     </div>
-                                    <h4 className="text-white font-semibold leading-snug group-hover:text-primary transition-colors">{task.title}</h4>
-                                    <div className="flex items-center justify-between mt-auto">
-                                        <div className="flex items-end gap-4 w-full">
-                                            <div className="flex flex-col gap-1.5 flex-1">
-                                                <div className="flex items-center gap-2">
+                                    <h4 className="nf-dashboard-task-title">{task.title}</h4>
+                                    <div className="nf-dashboard-task-footer">
+                                        <div className="nf-dashboard-task-footer-main">
+                                            <div className="nf-dashboard-task-schedule">
+                                                <div className="nf-dashboard-task-date-row">
                                                     {task.due_date ? (
-                                                        <div className={`flex items-center gap-1.5 text-xs font-medium ${new Date(task.due_date).getTime() < new Date().setHours(0, 0, 0, 0) || new Date(task.due_date).toDateString() === new Date().toDateString() ? 'text-red-500' : 'text-text-secondary'}`}>
-                                                            <span className="material-symbols-outlined text-sm">calendar_today</span>
+                                                        <div className={`nf-dashboard-task-due ${new Date(task.due_date).getTime() < new Date().setHours(0, 0, 0, 0) || new Date(task.due_date).toDateString() === new Date().toDateString() ? 'nf-dashboard-task-due--urgent' : ''}`}>
+                                                            <span className="material-symbols-outlined">calendar_today</span>
                                                             <span>
                                                                 {(() => {
                                                                     const [y, m, d] = task.due_date!.split('T')[0].split('-').map(Number);
@@ -1125,13 +1120,13 @@ export default function Dashboard() {
                                                     ) : (
                                                         <>
                                                             {task.is_continuous ? (
-                                                                <div className="flex items-center gap-1 text-[11px] text-text-muted" title="Tarefa Contínua">
-                                                                    <span className="material-symbols-outlined text-sm">all_inclusive</span>
+                                                                <div className="nf-dashboard-task-special nf-dashboard-task-special--continuous" title="Tarefa Contínua">
+                                                                    <span className="material-symbols-outlined">all_inclusive</span>
                                                                     <span>Contínua</span>
                                                                 </div>
                                                             ) : (
-                                                                <div className="flex items-center gap-1 text-[11px] text-amber-500/80" title="Sem Prazo Definido">
-                                                                    <span className="material-symbols-outlined text-sm">warning</span>
+                                                                <div className="nf-dashboard-task-special nf-dashboard-task-special--no-due" title="Sem Prazo Definido">
+                                                                    <span className="material-symbols-outlined">warning</span>
                                                                     <span>Sem Prazo</span>
                                                                 </div>
                                                             )}
@@ -1145,16 +1140,16 @@ export default function Dashboard() {
                                                     if (stats.total === 0) return null;
                                                     const progress = Math.round((stats.completed / stats.total) * 100);
                                                     return (
-                                                        <div className="w-full max-w-[120px]">
-                                                            <div className="h-1 w-full bg-white/5 rounded-full overflow-hidden">
-                                                                <div className="h-full bg-[#00FF00] transition-all duration-300" style={{ width: `${progress}%` }}></div>
+                                                        <div className="nf-dashboard-task-checklist">
+                                                            <div className="nf-dashboard-task-checklist-track">
+                                                                <div className="nf-dashboard-task-checklist-fill" style={{ width: `${progress}%` }}></div>
                                                             </div>
                                                         </div>
                                                     )
                                                 })()}
                                             </div>
                                         </div>
-                                        <div className="flex items-center gap-2">
+                                        <div className="nf-dashboard-task-footer-badges">
                                             {/* Total Time Badge */}
                                             {(() => {
                                                 let totalSeconds = task.total_duration || 0;
@@ -1165,8 +1160,8 @@ export default function Dashboard() {
 
                                                 if (totalSeconds > 0 && activeTimerTask?.id !== task.id) {
                                                     return (
-                                                        <div className="flex items-center gap-1 bg-surface-dark/50 px-2 py-[3px] rounded text-[10px] tracking-wide font-mono font-bold text-text-secondary border border-white/5" title="Tempo Total">
-                                                            <span className="material-symbols-outlined text-xs">schedule</span>
+                                                        <div className="nf-dashboard-task-time" title="Tempo Total">
+                                                            <span className="material-symbols-outlined">schedule</span>
                                                             <span>{formatTimer(totalSeconds).h}:{formatTimer(totalSeconds).m}:{formatTimer(totalSeconds).s}</span>
                                                         </div>
                                                     );
@@ -1176,55 +1171,52 @@ export default function Dashboard() {
 
                                             {/* Active Team Indicator */}
                                             {activeTeamLogs[task.id] && (
-                                                <div className="flex items-center gap-1 bg-[#13ec5b]/10 px-2 py-0.5 rounded-full border border-[#13ec5b]/20" title={`Em andamento por: ${activeTeamLogs[task.id].user_name}`}>
-                                                    <span className="relative flex h-2 w-2">
-                                                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#13ec5b] opacity-75"></span>
-                                                        <span className="relative inline-flex rounded-full h-2 w-2 bg-[#13ec5b]"></span>
-                                                    </span>
-                                                    <span className="text-[10px] font-bold text-[#13ec5b] truncate max-w-[60px]">{activeTeamLogs[task.id].user_name.split(' ')[0]}</span>
+                                                <div className="nf-dashboard-task-live" title={`Em andamento por: ${activeTeamLogs[task.id].user_name}`}>
+                                                    <span className="nf-dashboard-task-live-dot"></span>
+                                                    <span className="nf-dashboard-task-live-name">{activeTeamLogs[task.id].user_name.split(' ')[0]}</span>
                                                 </div>
                                             )}
 
                                             {task.assignee ? (
-                                                <div className="size-6 rounded-full bg-primary/20 flex items-center justify-center text-[10px] font-bold text-primary" title={task.assignee.full_name}>
+                                                <div className="nf-dashboard-task-assignee" title={task.assignee.full_name}>
                                                     {task.assignee.full_name.charAt(0)}
                                                 </div>
                                             ) : (
-                                                <div className="size-6 rounded-full bg-gray-600"></div>
+                                                <div className="nf-dashboard-task-assignee nf-dashboard-task-assignee--empty"></div>
                                             )}
                                         </div>
                                     </div>
                                 </div>
                             ))}
 
-                            {openTasks.length === 0 && <p className="text-center text-gray-600 font-medium text-sm py-8">Nenhuma tarefa por aqui</p>}
+                            {openTasks.length === 0 && <p className="nf-dashboard-task-empty">Nenhuma tarefa por aqui</p>}
                         </div>
 
                         {/* Em Pausa Column */}
-                        <div className="flex flex-col gap-4 min-h-[420px]">
-                            <div className="flex items-center justify-between px-2">
-                                <div className="flex items-center gap-2">
-                                    <div className="size-2 rounded-full bg-blue-500"></div>
-                                    <h3 className="text-white font-semibold tracking-wide">Em Pausa</h3>
-                                    <span className="text-xs text-text-secondary bg-surface-highlight px-2 py-0.5 rounded-full">{pausedTasks.length}</span>
+                        <div className="nf-dashboard-task-column nf-dashboard-task-column--paused">
+                            <div className="nf-dashboard-task-column-header">
+                                <div className="nf-dashboard-task-column-title">
+                                    <div className="nf-dashboard-task-column-dot"></div>
+                                    <h3>Em Pausa</h3>
+                                    <span className="nf-dashboard-task-column-count">{pausedTasks.length}</span>
                                 </div>
                                 <button
                                     onClick={() => navigate('/tasks/new?status=WAITING_CLIENT')}
-                                    className="text-text-secondary hover:text-white"
+                                    className="nf-dashboard-add-task-link"
                                 >
-                                    <span className="material-symbols-outlined text-sm">add</span>
+                                    <span className="material-symbols-outlined">add</span>
                                 </button>
                             </div>
 
                             {pausedTasks.map(task => (
-                                <div key={task.id} onClick={() => navigate(`/tasks/${task.task_number}`)} className="bg-surface-highlight/50 p-4 flex flex-col gap-3 rounded-xl border border-dashed border-white/10 opacity-75 hover:opacity-100 transition-opacity cursor-pointer relative group">
-                                    <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-all duration-200 z-10">
+                                <div key={task.id} onClick={() => navigate(`/tasks/${task.task_number}`)} className="nf-dashboard-task-card nf-dashboard-task-card--paused">
+                                    <div className="nf-dashboard-task-quick-actions">
                                         <button
                                             onClick={(e) => handleStartTask(e, task)}
-                                            className="size-8 rounded-full bg-primary/20 hover:bg-primary flex items-center justify-center text-primary hover:text-background-dark transition-all shadow-lg"
+                                            className="nf-dashboard-task-action nf-dashboard-task-action--timer"
                                             title="Continuar Tarefa"
                                         >
-                                            <span className="material-symbols-outlined text-lg fill">play_arrow</span>
+                                            <span className="material-symbols-outlined">play_arrow</span>
                                         </button>
                                         <TaskActionMenu
                                             task={task}
@@ -1233,7 +1225,7 @@ export default function Dashboard() {
                                             onUpdate={handleUpdateList}
                                         />
                                     </div>
-                                    <div className="flex justify-between items-start mb-3 pr-8">
+                                    <div className="nf-dashboard-task-meta-header">
                                         {(() => {
                                             const taskClientName = (task as any).client?.name;
                                             const projectClientName = (task.project as any)?.client?.name;
@@ -1241,18 +1233,18 @@ export default function Dashboard() {
                                             const displayText = taskClientName || projectClientName || lookupClientName || task.project?.name;
 
                                             return displayText ? (
-                                                <span className="px-2 py-[3px] rounded text-[10px] tracking-wide font-bold bg-blue-500/10 text-blue-500 uppercase truncate max-w-[150px]">
+                                                <span className="nf-dashboard-task-client-badge">
                                                     {displayText}
                                                 </span>
                                             ) : null;
                                         })()}
                                     </div>
-                                    <h4 className="text-white font-semibold leading-snug">{task.title}</h4>
-                                    <div className="flex items-center justify-between mt-auto">
-                                        <div className="flex items-center gap-1.5 text-text-secondary text-xs">
+                                    <h4 className="nf-dashboard-task-title">{task.title}</h4>
+                                    <div className="nf-dashboard-task-footer">
+                                        <div className="nf-dashboard-task-date-row">
                                             {task.due_date ? (
-                                                <div className={`flex items-center gap-1.5 ${new Date(task.due_date).getTime() < new Date().setHours(0, 0, 0, 0) ? 'text-red-500' : 'text-text-secondary'}`}>
-                                                    <span className="material-symbols-outlined text-sm">calendar_today</span>
+                                                <div className={`nf-dashboard-task-due ${new Date(task.due_date).getTime() < new Date().setHours(0, 0, 0, 0) ? 'nf-dashboard-task-due--urgent' : ''}`}>
+                                                    <span className="material-symbols-outlined">calendar_today</span>
                                                     <span>
                                                         {(() => {
                                                             const [y, m, d] = task.due_date!.split('T')[0].split('-').map(Number);
@@ -1263,13 +1255,13 @@ export default function Dashboard() {
                                             ) : (
                                                 <>
                                                     {task.is_continuous ? (
-                                                        <div className="flex items-center gap-1 text-[11px] text-text-muted" title="Tarefa Contínua">
-                                                            <span className="material-symbols-outlined text-sm">all_inclusive</span>
+                                                        <div className="nf-dashboard-task-special nf-dashboard-task-special--continuous" title="Tarefa Contínua">
+                                                            <span className="material-symbols-outlined">all_inclusive</span>
                                                             <span>Contínua</span>
                                                         </div>
                                                     ) : (
-                                                        <div className="flex items-center gap-1 text-[11px] text-amber-500/80" title="Sem Prazo Definido">
-                                                            <span className="material-symbols-outlined text-sm">warning</span>
+                                                        <div className="nf-dashboard-task-special nf-dashboard-task-special--no-due" title="Sem Prazo Definido">
+                                                            <span className="material-symbols-outlined">warning</span>
                                                             <span>Sem Prazo</span>
                                                         </div>
                                                     )}
@@ -1277,17 +1269,17 @@ export default function Dashboard() {
                                             )}
                                         </div>
                                         {task.assignee ? (
-                                            <div className="size-6 rounded-full bg-indigo-500 flex items-center justify-center text-[10px] font-bold text-white">
+                                            <div className="nf-dashboard-task-assignee nf-dashboard-task-assignee--paused">
                                                 {task.assignee.full_name.slice(0, 2).toUpperCase()}
                                             </div>
-                                        ) : <div className="size-6 rounded-full bg-gray-600"></div>}
+                                        ) : <div className="nf-dashboard-task-assignee nf-dashboard-task-assignee--empty"></div>}
                                         {/* Total Time Badge */}
                                         {(() => {
                                             const totalSeconds = task.time_logs?.reduce((acc, log) => acc + (log.duration_seconds || 0), 0) || 0;
                                             if (totalSeconds > 0) {
                                                 return (
-                                                    <div className="flex items-center gap-1 bg-surface-dark/50 px-2 py-[3px] rounded text-[10px] tracking-wide font-mono font-bold text-text-secondary border border-white/5" title="Tempo Total">
-                                                        <span className="material-symbols-outlined text-xs">schedule</span>
+                                                    <div className="nf-dashboard-task-time" title="Tempo Total">
+                                                        <span className="material-symbols-outlined">schedule</span>
                                                         <span>{formatTimer(totalSeconds).h}:{formatTimer(totalSeconds).m}:{formatTimer(totalSeconds).s}</span>
                                                     </div>
                                                 );
@@ -1298,28 +1290,28 @@ export default function Dashboard() {
                                 </div>
                             ))}
 
-                            {pausedTasks.length === 0 && <p className="text-center text-gray-600 font-medium text-sm py-8">Nenhuma tarefa por aqui</p>}
+                            {pausedTasks.length === 0 && <p className="nf-dashboard-task-empty">Nenhuma tarefa por aqui</p>}
                         </div>
 
                         {/* Concluído Column */}
-                        <div className="flex flex-col gap-4 min-h-[420px]">
-                            <div className="flex items-center justify-between px-2">
-                                <div className="flex items-center gap-2">
-                                    <div className="size-2 rounded-full bg-primary"></div>
-                                    <h3 className="text-white font-semibold tracking-wide">Concluído</h3>
-                                    <span className="text-xs text-text-secondary bg-surface-highlight px-2 py-0.5 rounded-full">{doneTasks.length}</span>
+                        <div className="nf-dashboard-task-column nf-dashboard-task-column--done">
+                            <div className="nf-dashboard-task-column-header">
+                                <div className="nf-dashboard-task-column-title">
+                                    <div className="nf-dashboard-task-column-dot"></div>
+                                    <h3>Concluído</h3>
+                                    <span className="nf-dashboard-task-column-count">{doneTasks.length}</span>
                                 </div>
                                 <button
                                     onClick={() => navigate('/tasks/new?status=DONE')}
-                                    className="text-text-secondary hover:text-white"
+                                    className="nf-dashboard-add-task-link"
                                 >
-                                    <span className="material-symbols-outlined text-sm">add</span>
+                                    <span className="material-symbols-outlined">add</span>
                                 </button>
                             </div>
 
                             {doneTasks.map(task => (
-                                <div key={task.id} onClick={() => navigate(`/tasks/${task.task_number}`)} className="bg-surface-highlight p-4 flex flex-col gap-3 rounded-xl border-l-[6px] border-primary/20 hover:border-primary opacity-70 hover:opacity-100 transition-all transition-all cursor-pointer relative group">
-                                    <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-all duration-200 z-10">
+                                <div key={task.id} onClick={() => navigate(`/tasks/${task.task_number}`)} className="nf-dashboard-task-card nf-dashboard-task-card--done">
+                                    <div className="nf-dashboard-task-quick-actions">
                                         <TaskActionMenu
                                             task={task}
                                             onEdit={() => handleEdit(task)}
@@ -1327,7 +1319,7 @@ export default function Dashboard() {
                                             onUpdate={handleUpdateList}
                                         />
                                     </div>
-                                    <div className="flex justify-between items-start mb-2 pr-8">
+                                    <div className="nf-dashboard-task-meta-header">
                                         {(() => {
                                             const taskClientName = (task as any).client?.name;
                                             const projectClientName = (task.project as any)?.client?.name;
@@ -1335,37 +1327,37 @@ export default function Dashboard() {
                                             const displayText = taskClientName || projectClientName || lookupClientName || task.project?.name;
 
                                             return displayText ? (
-                                                <span className="text-primary line-through text-xs font-bold uppercase truncate max-w-[150px]">
+                                                <span className="nf-dashboard-task-client-badge nf-dashboard-task-client-badge--done">
                                                     {displayText}
                                                 </span>
                                             ) : null;
                                         })()}
-                                        <span className="material-symbols-outlined text-primary text-sm">check_circle</span>
+                                        <span className="material-symbols-outlined nf-dashboard-task-done-icon">check_circle</span>
                                     </div>
-                                    <h4 className="text-text-secondary line-through font-medium mb-3">{task.title}</h4>
-                                    <div className="flex items-center justify-between mt-auto pt-2 border-t border-white/5">
-                                        <span className="text-[10px] text-text-secondary">Concluído</span>
-                                        <div className="flex items-center gap-2">
+                                    <h4 className="nf-dashboard-task-title nf-dashboard-task-title--done">{task.title}</h4>
+                                    <div className="nf-dashboard-task-footer nf-dashboard-task-footer--done">
+                                        <span className="nf-dashboard-task-done-label">Concluído</span>
+                                        <div className="nf-dashboard-task-footer-badges">
                                             {/* Done Column Total Time Badge */}
                                             {(() => {
                                                 const totalSeconds = task.time_logs?.reduce((acc, log) => acc + (log.duration_seconds || 0), 0) || 0;
                                                 if (totalSeconds > 0) {
                                                     return (
-                                                        <div className="flex items-center gap-1 bg-surface-dark/50 px-2 py-[3px] rounded text-[10px] tracking-wide font-mono font-bold text-text-secondary border border-white/5 opacity-50" title="Tempo Total">
-                                                            <span className="material-symbols-outlined text-xs">schedule</span>
+                                                        <div className="nf-dashboard-task-time nf-dashboard-task-time--muted" title="Tempo Total">
+                                                            <span className="material-symbols-outlined">schedule</span>
                                                             <span>{formatTimer(totalSeconds).h}:{formatTimer(totalSeconds).m}:{formatTimer(totalSeconds).s}</span>
                                                         </div>
                                                     );
                                                 }
                                                 return null;
                                             })()}
-                                            <div className="size-6 rounded-full bg-gray-600 grayscale"></div>
+                                            <div className="nf-dashboard-task-assignee nf-dashboard-task-assignee--empty"></div>
                                         </div>
                                     </div>
                                 </div>
                             ))}
 
-                            {doneTasks.length === 0 && <p className="text-center text-gray-600 font-medium text-sm py-8">Nenhuma tarefa por aqui</p>}
+                            {doneTasks.length === 0 && <p className="nf-dashboard-task-empty">Nenhuma tarefa por aqui</p>}
                         </div>
                     </section>
                 </div >

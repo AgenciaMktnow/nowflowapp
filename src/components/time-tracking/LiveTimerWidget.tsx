@@ -168,48 +168,48 @@ export default function LiveTimerWidget({ userIds, clientId }: LiveTimerWidgetPr
     if (isMultiUser) {
         if (activeTimers.length === 0) {
             return (
-                <div className="bg-surface-dark border border-gray-800 rounded-2xl p-6 flex flex-col items-center justify-center text-center gap-2 min-h-[100px] shadow-sm">
-                    <span className="material-symbols-outlined text-gray-600">timer_off</span>
-                    <p className="text-gray-500 text-sm">Nenhum membro da equipe com timer ativo.</p>
+                <div className="nf-live-timer-empty nf-live-timer-empty--team">
+                    <span className="material-symbols-outlined nf-live-timer-empty-icon">timer_off</span>
+                    <p>Nenhum membro da equipe com timer ativo.</p>
                 </div>
             );
         }
 
         return (
-            <div className="bg-surface-dark border border-gray-800 rounded-2xl overflow-hidden shadow-lg flex flex-col">
-                <div className="p-4 border-b border-gray-800 bg-background-dark/50">
-                    <h3 className="text-white text-sm font-bold flex items-center gap-2">
-                        <span className="material-symbols-outlined text-primary text-lg">timer</span>
+            <div className="nf-live-timer-team">
+                <div className="nf-live-timer-team-header">
+                    <h3>
+                        <span className="material-symbols-outlined nf-live-timer-icon">timer</span>
                         Timers Ativos ({activeTimers.length})
                     </h3>
                 </div>
-                <div className="divide-y divide-gray-800 max-h-[300px] overflow-y-auto custom-scrollbar">
+                <div className="nf-live-timer-list">
                     {activeTimers.map(timer => (
-                        <div key={timer.id} className="p-4 flex items-center justify-between hover:bg-white/5 transition-colors">
-                            <div className="flex items-center gap-3 overflow-hidden">
+                        <div key={timer.id} className="nf-live-timer-row">
+                            <div className="nf-live-timer-person">
                                 {timer.user?.avatar_url ? (
-                                    <img src={timer.user.avatar_url} className="w-8 h-8 rounded-full border border-gray-700" title={timer.user.full_name} />
+                                    <img src={timer.user.avatar_url} className="nf-live-timer-avatar" title={timer.user.full_name} />
                                 ) : (
-                                    <div className="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center text-xs text-white font-bold" title={timer.user?.full_name}>
+                                    <div className="nf-live-timer-avatar nf-live-timer-avatar--fallback" title={timer.user?.full_name}>
                                         {timer.user?.full_name?.charAt(0)}
                                     </div>
                                 )}
-                                <div className="min-w-0">
-                                    <div className="text-white text-sm font-medium truncate">{timer.task.title}</div>
-                                    <div className="text-xs text-gray-500 truncate">
+                                <div className="nf-live-timer-task-copy">
+                                    <div className="nf-live-timer-task-title">{timer.task.title}</div>
+                                    <div className="nf-live-timer-task-meta">
                                         {timer.user?.full_name} • {timer.task.client?.name}
                                     </div>
                                 </div>
                             </div>
-                            <div className="flex items-center gap-4">
-                                <span className="font-mono text-primary font-bold text-lg">
+                            <div className="nf-live-timer-row-actions">
+                                <span className="nf-live-timer-row-clock">
                                     {formatTime(elapsedSeconds[timer.id] || 0)}
                                 </span>
                                 {/* Optional: Admin could stop other people's timers? Maybe strictly for now NO, or safely yes if admin. 
                                     Let's allow stopping for now as it's useful for managers. */}
                                 <button
                                     onClick={() => handleStopTimer(timer.id, elapsedSeconds[timer.id] || 0)}
-                                    className="text-gray-500 hover:text-red-400 p-1 transition-colors"
+                                    className="nf-live-timer-stop nf-live-timer-stop--small"
                                     title="Parar Timer"
                                 >
                                     <span className="material-symbols-outlined">stop_circle</span>
@@ -228,17 +228,17 @@ export default function LiveTimerWidget({ userIds, clientId }: LiveTimerWidgetPr
 
     if (!activeTimer) {
         return (
-            <div className="bg-surface-dark border border-gray-800 rounded-2xl p-6 flex flex-col items-center justify-center text-center gap-4 min-h-[200px] shadow-lg">
-                <div className="size-16 rounded-full bg-gray-800 flex items-center justify-center">
-                    <span className="material-symbols-outlined text-3xl text-gray-500">timer_off</span>
+            <div className="nf-live-timer-empty">
+                <div className="nf-live-timer-empty-badge">
+                    <span className="material-symbols-outlined nf-live-timer-empty-icon">timer_off</span>
                 </div>
                 <div>
-                    <h3 className="text-white font-bold text-lg">Nenhum timer ativo</h3>
-                    <p className="text-gray-400 text-sm mt-1">Selecione uma tarefa para começar a contar o tempo.</p>
+                    <h3>Nenhum timer ativo</h3>
+                    <p>Selecione uma tarefa para começar a contar o tempo.</p>
                 </div>
                 <button
                     onClick={() => navigate('/dashboard')}
-                    className="mt-2 px-6 py-2 bg-primary/10 text-primary hover:bg-primary/20 rounded-full font-bold text-sm transition-colors"
+                    className="nf-live-timer-dashboard-link"
                 >
                     Ir para Dashboard
                 </button>
@@ -247,42 +247,42 @@ export default function LiveTimerWidget({ userIds, clientId }: LiveTimerWidgetPr
     }
 
     return (
-        <div className="relative overflow-hidden bg-surface-dark border border-primary/30 rounded-2xl p-6 flex flex-col items-center justify-center text-center gap-6 shadow-[0_0_30px_rgba(19,236,91,0.05)] min-h-[200px]">
+        <div className="nf-live-timer-active">
             {/* Background Pulse Animation */}
-            <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent animate-pulse pointer-events-none"></div>
+            <div className="nf-live-timer-pulse" aria-hidden="true"></div>
 
-            <div className="relative z-10 flex flex-col items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/20 border border-primary/30 text-primary text-xs font-bold uppercase tracking-wider animate-pulse">
-                    <span className="size-2 rounded-full bg-primary"></span>
+            <div className="nf-live-timer-active-heading">
+                <span className="nf-live-timer-running-badge">
+                    <span className="nf-live-timer-running-dot"></span>
                     Em Andamento
                 </span>
-                <div className="font-mono text-5xl md:text-6xl font-black text-white tracking-widest tabular-nums drop-shadow-xl">
+                <div className="nf-live-timer-clock">
                     {formatTime(elapsedSeconds[activeTimer.id] || 0)}
                 </div>
             </div>
 
-            <div className="relative z-10 w-full max-w-md">
+            <div className="nf-live-timer-active-task-wrap">
                 <div
                     onClick={() => navigate(`/tasks/${activeTimer.task.task_number}`)}
-                    className="cursor-pointer group hover:bg-white/5 p-3 rounded-xl transition-colors"
+                    className="nf-live-timer-active-task"
                 >
-                    <h3 className="text-white font-bold text-lg leading-tight group-hover:text-primary transition-colors line-clamp-1">
+                    <h3 className="nf-live-timer-active-title">
                         {activeTimer.task.title}
                     </h3>
-                    <div className="flex items-center justify-center gap-2 text-sm text-gray-400 mt-1">
+                    <div className="nf-live-timer-active-meta">
                         {activeTimer.task.client && <span>{activeTimer.task.client.name}</span>}
                         {activeTimer.task.client && activeTimer.task.project && <span>•</span>}
                         {activeTimer.task.project && <span>{activeTimer.task.project.name}</span>}
                         <span>•</span>
-                        <span className="font-mono text-primary">#{activeTimer.task.task_number}</span>
+                        <span className="nf-live-timer-task-number">#{activeTimer.task.task_number}</span>
                     </div>
                 </div>
             </div>
 
-            <div className="relative z-10 flex items-center gap-3 w-full max-w-xs">
+            <div className="nf-live-timer-active-actions">
                 <button
                     onClick={() => handleStopTimer(activeTimer.id, elapsedSeconds[activeTimer.id] || 0)}
-                    className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-red-500/10 hover:bg-red-500/20 text-red-400 hover:text-red-300 border border-red-500/20 hover:border-red-500/40 rounded-xl font-bold transition-all transform active:scale-95"
+                    className="nf-live-timer-stop"
                 >
                     <span className="material-symbols-outlined fill-current">stop</span>
                     Parar

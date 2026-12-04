@@ -367,7 +367,7 @@ export default function TeamReport({ users, teams, filterTeam: initialFilterTeam
     };
 
     return (
-        <div className="flex flex-col gap-8 animate-fade-in relative min-h-[500px]">
+        <div className="nf-team-report">
             {/* 1. Top Filter Bar (Aligned) */}
             {/* <TimeFilters
                 teams={teams}
@@ -396,35 +396,18 @@ export default function TeamReport({ users, teams, filterTeam: initialFilterTeam
                 onInsightsClick={() => setShowInsights(true)}
             /> */}
 
-            {/* <div className="flex justify-end gap-2">
-                <button
-                    onClick={handleExportPDF}
-                    className="flex items-center gap-2 px-4 py-2 border border-gray-700 rounded-lg text-sm text-gray-300 hover:text-white"
-                >
-                    Exportar PDF
-                </button>
-
-                <button
-                    onClick={handleExportCSV}
-                    className="flex items-center gap-2 px-4 py-2 border border-gray-700 rounded-lg text-sm text-gray-300 hover:text-white"
-                >
-                    Exportar CSV
-                </button>
-
-            </div> */}
-
             {/* 2. Main List (User -> Client -> Tasks) */}
             {loading ? (
-                <div className="text-center py-20 text-gray-500 animate-pulse">
-                    <div className="w-12 h-12 border-4 border-primary/20 border-t-primary rounded-full animate-spin mx-auto mb-4"></div>
+                <div className="nf-report-state nf-report-state--loading">
+                    <div className="nf-report-spinner"></div>
                     Carregando dados da equipe...
                 </div>
             ) : hierarchy.length === 0 ? (
-                <div className="text-center py-20 text-gray-500 bg-surface-dark border border-gray-800 rounded-xl">
+                <div className="nf-report-state nf-report-state--empty">
                     Nenhum registro encontrado para este filtro.
                 </div>
             ) : (
-                <div className="flex flex-col gap-6">
+                <div className="nf-report-users">
                     {hierarchy.map((user: any) => {
                         // Recalculate utilization to ensure no 0% if total > 0
                         const safeCapacity = user.weeklyCapacity || 40;
@@ -432,42 +415,39 @@ export default function TeamReport({ users, teams, filterTeam: initialFilterTeam
                         const displayUtilization = Math.min(safeUtilization, 100);
 
                         return (
-                            <div key={user.userId} className="bg-surface-dark border border-gray-800 rounded-2xl overflow-hidden shadow-sm">
+                            <div key={user.userId} className="nf-report-user-card">
                                 {/* User Header with Metrics */}
-                                <div className="bg-background-dark/80 p-5 flex flex-col md:flex-row md:items-center justify-between border-b border-gray-800 backdrop-blur-sm gap-4">
-                                    <div className="flex items-center gap-4">
+                                <div className="nf-report-user-header">
+                                    <div className="nf-report-user-identity">
                                         {user.avatarUrl ? (
-                                            <img src={user.avatarUrl} className="w-12 h-12 rounded-full border border-gray-700" />
+                                            <img src={user.avatarUrl} className="nf-report-user-avatar" />
                                         ) : (
-                                            <div className="w-12 h-12 rounded-full bg-gray-700 flex items-center justify-center text-white font-bold text-lg">
+                                            <div className="nf-report-user-avatar nf-report-user-avatar--fallback">
                                                 {user.userName.charAt(0)}
                                             </div>
                                         )}
 
                                         <div>
-                                            <h3 className="text-white font-bold text-lg">{user.userName}</h3>
-                                            <div className="flex items-center gap-4 mt-1">
+                                            <h3 className="nf-report-user-name">{user.userName}</h3>
+                                            <div className="nf-report-user-metrics">
                                                 {/* Capacity Bar */}
-                                                <div className="flex flex-col gap-1 w-32">
-                                                    <div className="flex justify-between text-[10px] uppercase text-gray-500 font-bold">
+                                                <div className="nf-report-capacity">
+                                                    <div className="nf-report-capacity-labels">
                                                         <span>Capacidade</span>
                                                         <span>{safeUtilization.toFixed(0)}%</span>
                                                     </div>
-                                                    <div className="h-1.5 w-full bg-gray-800 rounded-full overflow-hidden">
+                                                    <div className="nf-report-capacity-track">
                                                         <div
-                                                            className={`h-full rounded-full ${safeUtilization > 100 ? 'bg-red-500' :
-                                                                safeUtilization > 80 ? 'bg-yellow-500' : 'bg-primary'
-                                                                }`}
+                                                            className={`nf-report-capacity-fill ${safeUtilization > 100 ? 'nf-report-capacity-fill--danger' : safeUtilization > 80 ? 'nf-report-capacity-fill--warning' : 'nf-report-capacity-fill--normal'}`}
                                                             style={{ width: `${displayUtilization}%` }}
                                                         />
                                                     </div>
                                                 </div>
 
                                                 {/* Fidelity Badge */}
-                                                <div className="flex items-center gap-1 px-2 py-1 bg-black/20 rounded border border-white/5">
-                                                    <span className="text-[10px] text-gray-500 uppercase font-bold">Fidelidade</span>
-                                                    <span className={`text-xs font-bold ${(100 - user.manualPercentage) > 90 ? 'text-green-400' : 'text-yellow-400'
-                                                        }`}>
+                                                <div className="nf-report-fidelity">
+                                                    <span className="nf-report-fidelity-label">Fidelidade</span>
+                                                    <span className={`nf-report-fidelity-value ${(100 - user.manualPercentage) > 90 ? 'nf-report-fidelity-value--high' : 'nf-report-fidelity-value--low'}`}>
                                                         {(100 - user.manualPercentage).toFixed(0)}%
                                                     </span>
                                                 </div>
@@ -475,56 +455,56 @@ export default function TeamReport({ users, teams, filterTeam: initialFilterTeam
                                         </div>
                                     </div>
 
-                                    <div className="text-left md:text-right pl-[64px] md:pl-0">
+                                    <div className="nf-report-user-total">
                                         {/* Use totalSeconds if available, else standard hours */}
-                                        <div className="text-3xl font-bold text-white font-mono tracking-tight">
+                                        <div className="nf-report-user-total-value">
                                             {formatHours(user.totalSeconds || user.totalHours, !!user.totalSeconds)}
                                         </div>
-                                        <div className="text-xs text-gray-500 uppercase tracking-widest font-bold mt-1">Total Horas</div>
+                                        <div className="nf-report-user-total-label">Total Horas</div>
                                     </div>
                                 </div>
 
                                 {/* Clients List */}
-                                <div className="divide-y divide-gray-800/50">
+                                <div className="nf-report-clients">
                                     {user.clients.length === 0 ? (
-                                        <div className="p-6 text-center text-gray-600 text-sm">Sem atividades registradas.</div>
+                                        <div className="nf-report-no-activity">Sem atividades registradas.</div>
                                     ) : user.clients.map((client: any) => (
-                                        <div key={client.clientId} className="group">
+                                        <div key={client.clientId} className="nf-report-client">
                                             {/* Client Header - Subtle as requested */}
-                                            <div className="bg-white/5 p-2 px-6 flex justify-between items-center group-hover:bg-white/10 transition-all">
-                                                <span className="text-[10px] font-semibold text-gray-500 uppercase tracking-widest flex items-center gap-2">
-                                                    <span className="material-symbols-outlined text-[14px]">domain</span>
+                                            <div className="nf-report-client-header">
+                                                <span className="nf-report-client-name">
+                                                    <span className="material-symbols-outlined">domain</span>
                                                     {client.clientName}
                                                 </span>
-                                                <span className="text-[10px] font-bold text-gray-600 bg-black/20 px-2 py-0.5 rounded">
+                                                <span className="nf-report-client-total">
                                                     {formatHours(client.totalSeconds || client.totalHours, !!client.totalSeconds)}
                                                 </span>
                                             </div>
 
                                             {/* Tasks List */}
-                                            <div className="bg-transparent">
+                                            <div className="nf-report-tasks">
                                                 {client.tasks.map((task: any) => (
-                                                    <div key={task.taskId} className="flex justify-between items-center py-3 px-6 pl-10 hover:bg-white/[0.02] border-t border-gray-800/30">
-                                                        <span className="text-sm text-gray-300 font-medium">{task.taskTitle}</span>
-                                                        <div className="flex items-center gap-4">
+                                                    <div key={task.taskId} className="nf-report-task">
+                                                        <span className="nf-report-task-title">{task.taskTitle}</span>
+                                                        <div className="nf-report-task-values">
                                                             {/* Main Total Time (Timer + Manual) */}
-                                                            <span className="text-sm font-mono text-gray-400 group-hover:text-white transition-colors">
+                                                            <span className="nf-report-task-total">
                                                                 {formatHours(task.totalSeconds || task.totalHours, !!task.totalSeconds)}
                                                             </span>
 
                                                             {/* Audit Column (Only Manual Time) */}
                                                             {task.manualSeconds > 0 && (
-                                                                <div className="group/audit relative flex items-center gap-1 bg-orange-500/10 px-2 py-0.5 rounded border border-orange-500/20">
-                                                                    <span className="text-orange-400 text-xs font-mono font-bold">
+                                                                <div className="nf-report-audit">
+                                                                    <span className="nf-report-audit-value">
                                                                         {formatHours(task.manualSeconds, true)}
                                                                     </span>
-                                                                    <span className="text-lg cursor-help">✍️</span>
+                                                                    <span className="nf-report-audit-icon">✍️</span>
 
                                                                     {/* Tooltip */}
-                                                                    <div className="absolute bottom-full right-0 mb-2 w-max max-w-[300px] p-3 bg-gray-900 border border-gray-700 rounded-lg shadow-xl opacity-0 invisible group-hover/audit:opacity-100 group-hover/audit:visible transition-all z-50 text-xs text-gray-300 pointer-events-none whitespace-normal break-words">
-                                                                        <div className="font-bold text-orange-400 mb-1 border-b border-gray-700 pb-1">Auditoria de Tempo</div>
-                                                                        <div className="leading-relaxed">{task.manualReason || 'Sem motivo informado.'}</div>
-                                                                        <div className="absolute bottom-[-6px] right-3 w-3 h-3 bg-gray-900 border-r border-b border-gray-700 transform rotate-45"></div>
+                                                                    <div className="nf-report-audit-tooltip">
+                                                                        <div className="nf-report-audit-tooltip-title">Auditoria de Tempo</div>
+                                                                        <div className="nf-report-audit-tooltip-copy">{task.manualReason || 'Sem motivo informado.'}</div>
+                                                                        <div className="nf-report-audit-tooltip-notch"></div>
                                                                     </div>
                                                                 </div>
                                                             )}
@@ -543,26 +523,26 @@ export default function TeamReport({ users, teams, filterTeam: initialFilterTeam
 
             {/* 3. Insights Modal */}
             {showInsights && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-[#05070a]/80 backdrop-blur-2xl animate-in fade-in duration-300">
+                <div className="nf-report-insights-overlay">
 
-                    <div className="relative w-full max-w-6xl h-[88vh] rounded-3xl overflow-hidden border border-[#1f2937] bg-gradient-to-b from-[#0f172a] via-[#0b1120] to-[#070c18] shadow-[0_40px_120px_rgba(0,0,0,0.9)] animate-in zoom-in-95 duration-300 flex flex-col">
+                    <div className="nf-report-insights-dialog">
 
                         {/* HEADER */}
-                        <div className="flex items-center justify-between px-8 py-6 border-b border-[#1e293b] bg-gradient-to-r from-[#111827] to-[#0b1120]">
+                        <div className="nf-report-insights-header">
 
-                            <div className="flex items-center gap-4">
+                            <div className="nf-report-insights-heading">
 
-                                <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-400 flex items-center justify-center shadow-lg">
-                                    <span className="material-symbols-outlined text-white text-[22px]">
+                                <div className="nf-report-insights-icon-wrap">
+                                    <span className="material-symbols-outlined">
                                         insights
                                     </span>
                                 </div>
 
                                 <div>
-                                    <h2 className="text-white text-lg font-semibold tracking-tight">
+                                    <h2>
                                         Insights de Performance
                                     </h2>
-                                    <p className="text-gray-400 text-xs">
+                                    <p>
                                         Análise estratégica do desempenho da equipe
                                     </p>
                                 </div>
@@ -571,7 +551,7 @@ export default function TeamReport({ users, teams, filterTeam: initialFilterTeam
 
                             <button
                                 onClick={() => setShowInsights(false)}
-                                className="w-9 h-9 rounded-lg flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/10 transition"
+                                className="nf-report-insights-close"
                             >
                                 <span className="material-symbols-outlined">close</span>
                             </button>
@@ -579,45 +559,45 @@ export default function TeamReport({ users, teams, filterTeam: initialFilterTeam
                         </div>
 
                         {/* CONTENT */}
-                        <div className="p-8 overflow-y-auto flex-1 space-y-10">
+                        <div className="nf-report-insights-content">
 
                             {/* ===== CARDS RESUMO ===== */}
                             {insights && (
                                 <div>
 
-                                    <div className="flex items-center gap-2 mb-6">
-                                        <span className="material-symbols-outlined text-indigo-400 text-[20px]">
+                                    <div className="nf-report-highlights-heading">
+                                        <span className="material-symbols-outlined">
                                             analytics
                                         </span>
-                                        <h3 className="text-white font-semibold text-sm tracking-wide">
+                                        <h3>
                                             Destaques do Período
                                         </h3>
                                     </div>
 
-                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                    <div className="nf-report-highlight-grid">
 
                                         {/* COLABORADOR */}
-                                        <div className="p-6 rounded-2xl border border-[#1f2937] bg-gradient-to-b from-[#0f172a] to-[#0b1120] hover:border-indigo-500/40 transition-all hover:-translate-y-1">
+                                        <div className="nf-report-highlight-card nf-report-highlight-card--user">
 
-                                            <div className="flex items-center justify-between mb-4">
+                                            <div className="nf-report-highlight-card-header">
 
-                                                <div className="w-9 h-9 rounded-lg bg-indigo-500/15 flex items-center justify-center">
-                                                    <span className="material-symbols-outlined text-indigo-400 text-[18px]">
+                                                <div className="nf-report-highlight-icon-wrap">
+                                                    <span className="material-symbols-outlined">
                                                         workspace_premium
                                                     </span>
                                                 </div>
 
-                                                <span className="text-xs text-gray-500 uppercase">
+                                                <span className="nf-report-highlight-label">
                                                     Colaborador
                                                 </span>
 
                                             </div>
 
-                                            <div className="text-white font-semibold text-lg">
+                                            <div className="nf-report-highlight-value">
                                                 {insights.topUser.userName}
                                             </div>
 
-                                            <div className="text-cyan-400 text-sm mt-1 font-medium">
+                                            <div className="nf-report-highlight-meta">
                                                 {formatHours(insights.topUser.totalSeconds || 0, true)}
                                             </div>
 
@@ -625,27 +605,27 @@ export default function TeamReport({ users, teams, filterTeam: initialFilterTeam
 
 
                                         {/* CLIENTE */}
-                                        <div className="p-6 rounded-2xl border border-[#1f2937] bg-gradient-to-b from-[#0f172a] to-[#0b1120] hover:border-cyan-500/40 transition-all hover:-translate-y-1">
+                                        <div className="nf-report-highlight-card nf-report-highlight-card--client">
 
-                                            <div className="flex items-center justify-between mb-4">
+                                            <div className="nf-report-highlight-card-header">
 
-                                                <div className="w-9 h-9 rounded-lg bg-cyan-500/15 flex items-center justify-center">
-                                                    <span className="material-symbols-outlined text-cyan-400 text-[18px]">
+                                                <div className="nf-report-highlight-icon-wrap">
+                                                    <span className="material-symbols-outlined">
                                                         business_center
                                                     </span>
                                                 </div>
 
-                                                <span className="text-xs text-gray-500 uppercase">
+                                                <span className="nf-report-highlight-label">
                                                     Cliente
                                                 </span>
 
                                             </div>
 
-                                            <div className="text-white font-semibold text-lg">
+                                            <div className="nf-report-highlight-value">
                                                 {insights.topClient?.[0]}
                                             </div>
 
-                                            <div className="text-cyan-400 text-sm mt-1 font-medium">
+                                            <div className="nf-report-highlight-meta">
                                                 {formatHours(insights.topClient?.[1] || 0, true)}
                                             </div>
 
@@ -653,27 +633,27 @@ export default function TeamReport({ users, teams, filterTeam: initialFilterTeam
 
 
                                         {/* TAREFA */}
-                                        <div className="p-6 rounded-2xl border border-[#1f2937] bg-gradient-to-b from-[#0f172a] to-[#0b1120] hover:border-indigo-500/40 transition-all hover:-translate-y-1">
+                                        <div className="nf-report-highlight-card nf-report-highlight-card--task">
 
-                                            <div className="flex items-center justify-between mb-4">
+                                            <div className="nf-report-highlight-card-header">
 
-                                                <div className="w-9 h-9 rounded-lg bg-indigo-500/15 flex items-center justify-center">
-                                                    <span className="material-symbols-outlined text-indigo-400 text-[18px]">
+                                                <div className="nf-report-highlight-icon-wrap">
+                                                    <span className="material-symbols-outlined">
                                                         task_alt
                                                     </span>
                                                 </div>
 
-                                                <span className="text-xs text-gray-500 uppercase">
+                                                <span className="nf-report-highlight-label">
                                                     Tarefa
                                                 </span>
 
                                             </div>
 
-                                            <div className="text-white font-semibold text-lg">
+                                            <div className="nf-report-highlight-value">
                                                 {insights.topTask?.[0]}
                                             </div>
 
-                                            <div className="text-cyan-400 text-sm mt-1 font-medium">
+                                            <div className="nf-report-highlight-meta">
                                                 {formatHours(insights.topTask?.[1] || 0, true)}
                                             </div>
 
@@ -686,21 +666,21 @@ export default function TeamReport({ users, teams, filterTeam: initialFilterTeam
 
 
                             {/* ===== MAPA DE ATIVIDADE (FULL WIDTH) ===== */}
-                            <div className="rounded-2xl border border-[#1f2937] bg-gradient-to-b from-[#0f172a] to-[#0b1120] p-6">
+                            <div className="nf-report-insights-section">
 
-                                <div className="flex items-center justify-between mb-6">
+                                <div className="nf-report-insights-section-header">
 
-                                    <div className="flex items-center gap-2">
-                                        <span className="material-symbols-outlined text-indigo-400 text-[20px]">
+                                    <div className="nf-report-insights-section-heading">
+                                        <span className="material-symbols-outlined">
                                             grid_view
                                         </span>
 
-                                        <h3 className="text-white font-semibold text-sm tracking-wide">
+                                        <h3>
                                             Mapa de Atividade
                                         </h3>
                                     </div>
 
-                                    <span className="text-xs text-gray-500">
+                                    <span className="nf-report-insights-section-description">
                                         Distribuição de trabalho
                                     </span>
 
@@ -712,21 +692,21 @@ export default function TeamReport({ users, teams, filterTeam: initialFilterTeam
 
 
                             {/* ===== GARGALOS (FULL WIDTH) ===== */}
-                            <div className="rounded-2xl border border-[#1f2937] bg-gradient-to-b from-[#0f172a] to-[#0b1120] p-6">
+                            <div className="nf-report-insights-section">
 
-                                <div className="flex items-center justify-between mb-6">
+                                <div className="nf-report-insights-section-header">
 
-                                    <div className="flex items-center gap-2">
-                                        <span className="material-symbols-outlined text-cyan-400 text-[20px]">
+                                    <div className="nf-report-insights-section-heading">
+                                        <span className="material-symbols-outlined">
                                             monitoring
                                         </span>
 
-                                        <h3 className="text-white font-semibold text-sm tracking-wide">
+                                        <h3>
                                             Gargalos por Categoria
                                         </h3>
                                     </div>
 
-                                    <span className="text-xs text-gray-500">
+                                    <span className="nf-report-insights-section-description">
                                         Identificação de atrasos
                                     </span>
 

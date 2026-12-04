@@ -29,7 +29,7 @@ const WorkloadColumn = ({ userId, user, tasks, onTaskClick }: WorkloadColumnProp
             {/* Column Header */}
             <div className={`nf-workload-col-header ${userId === 'unassigned' ? 'nf-workload-col-header--unassigned' : ''}`}>
                 <div className="nf-workload-col-user">
-                    <div className="relative">
+                    <div className="nf-workload-col-avatar-wrap">
                         {userId === 'unassigned' ? (
                             <div className="nf-workload-unassigned-avatar">
                                 <span className="nf-icon nf-icon--xs">person_off</span>

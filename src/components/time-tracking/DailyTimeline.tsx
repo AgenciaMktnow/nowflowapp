@@ -157,36 +157,36 @@ export default function DailyTimeline({ userIds, clientId }: DailyTimelineProps)
 
     return (
         <>
-            <div className="relative bg-surface-dark border border-gray-800 rounded-2xl shadow-xl h-[640px] flex flex-col overflow-hidden">
-                <div className="px-6 py-5 border-b border-gray-800 flex items-center justify-between">
-                    <h3 className="text-white text-lg font-semibold flex items-center gap-2 tracking-tight">
-                        <span className="material-symbols-outlined text-primary">schedule</span>
+            <div className="nf-daily-timeline">
+                <div className="nf-daily-timeline-header">
+                    <h3 className="nf-daily-timeline-title">
+                        <span className="material-symbols-outlined nf-daily-timeline-icon">schedule</span>
                         Linha do Tempo (Hoje)
-                        {isMultiUser && <span className="text-xs font-normal text-gray-500 bg-gray-800 px-2 py-0.5 rounded-full ml-2">(Equipe)</span>}
+                        {isMultiUser && <span className="nf-daily-timeline-team-tag">(Equipe)</span>}
                     </h3>
                 </div>
 
                 <div
                     ref={scrollRef}
-                    className="relative flex-1 overflow-x-auto overflow-y-auto px-6 py-6 custom-scrollbar bg-background-dark/40 flex"
+                    className="nf-daily-timeline-scroll"
                 >
                     {/* Usuário Columns */}
                     {logsByUser.map((col) => (
-                        <div key={col.user.id} className="flex-1 min-w-[200px] relative border-l border-gray-700/20 last:border-r">
-                            <div className="flex items-center gap-2 mb-2 sticky top-0 bg-background-dark z-10 px-1 py-1 border-b border-gray-800">
+                        <div key={col.user.id} className="nf-timeline-user-column">
+                            <div className="nf-timeline-user-header">
                                 {col.user.avatar_url ? (
-                                    <img src={col.user.avatar_url} alt={col.user.full_name} className="w-6 h-6 rounded-full" />
+                                    <img src={col.user.avatar_url} alt={col.user.full_name} className="nf-timeline-user-avatar" />
                                 ) : (
-                                    <div className="w-6 h-6 rounded-full bg-gray-700 flex items-center justify-center text-xs text-white font-bold">{col.user.full_name?.charAt(0)}</div>
+                                    <div className="nf-timeline-user-avatar nf-timeline-user-avatar--fallback">{col.user.full_name?.charAt(0)}</div>
                                 )}
-                                <span className="text-sm font-semibold text-white">{col.user.full_name}</span>
+                                <span className="nf-timeline-user-name">{col.user.full_name}</span>
                             </div>
 
                             {/* Horas e Tarefas */}
-                            <div className="relative">
+                            <div className="nf-timeline-hours">
                                 {Array.from({ length: TOTAL_HOURS }).map((_, hour) => (
-                                    <div key={hour} className="h-[60px] border-b border-gray-800/20 flex items-start px-2">
-                                        <span className="text-[10px] text-gray-500">{hour.toString().padStart(2, '0')}:00</span>
+                                    <div key={hour} className="nf-timeline-hour">
+                                        <span>{hour.toString().padStart(2, '0')}:00</span>
                                     </div>
                                 ))}
 
@@ -201,7 +201,7 @@ export default function DailyTimeline({ userIds, clientId }: DailyTimelineProps)
                                     return (
                                         <div
                                             key={log.id}
-                                            className="absolute left-2 right-2 rounded-xl text-xs text-white px-2 py-1 cursor-pointer shadow-md hover:opacity-90"
+                                            className="nf-timeline-log"
                                             style={{ top: `${top}px`, height: `${height}px`, backgroundColor: getColor(log.task) }}
                                             title={`${log.task?.title}\n${log.task?.client?.name} • ${new Date(log.start_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} - ${log.end_time ? new Date(log.end_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Agora'}`}
                                             onClick={() => {
@@ -209,9 +209,9 @@ export default function DailyTimeline({ userIds, clientId }: DailyTimelineProps)
                                                 setIsModalOpen(true);
                                             }}
                                         >
-                                            <div className="truncate font-semibold">{log.task?.title}</div>
+                                            <div className="nf-timeline-log-title">{log.task?.title}</div>
                                             {height > 25 && (
-                                                <div className="text-[10px] text-gray-200 truncate">
+                                                <div className="nf-timeline-log-meta">
                                                     {log.task?.client?.name} • {new Date(log.start_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} - {log.end_time ? new Date(log.end_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Agora'}
                                                 </div>
                                             )}
@@ -224,17 +224,17 @@ export default function DailyTimeline({ userIds, clientId }: DailyTimelineProps)
 
                     {/* Current Time Indicator */}
                     <div
-                        className="absolute left-0 right-0 h-[2px] bg-red-500/80 z-50 pointer-events-none"
+                        className="nf-timeline-current-time"
                         style={{ top: currentTime.getHours() * PIXELS_PER_HOUR + currentTime.getMinutes() }}
                     />
                 </div>
 
                 {/* Empty State */}
                 {logs.length === 0 && !loading && (
-                    <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                        <div className="text-center text-gray-500 opacity-50">
-                            <span className="material-symbols-outlined text-5xl mb-2">history_toggle_off</span>
-                            <p className="text-sm">Nenhum registro encontrado hoje</p>
+                    <div className="nf-timeline-empty-overlay">
+                        <div className="nf-timeline-empty">
+                            <span className="material-symbols-outlined">history_toggle_off</span>
+                            <p>Nenhum registro encontrado hoje</p>
                         </div>
                     </div>
                 )}

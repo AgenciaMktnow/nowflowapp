@@ -91,22 +91,22 @@ export function ProductivityWidget() {
     };
 
     return (
-        <div className="bg-[#183925] border border-[#13ec5b]/10 rounded-2xl p-6 flex flex-col justify-between h-full relative overflow-hidden group shadow-lg">
-            <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-                <span className="material-symbols-outlined text-8xl text-primary">trophy</span>
+        <div className="nf-productivity nf-productivity--compact">
+            <div className="nf-productivity-trophy" aria-hidden="true">
+                <span className="material-symbols-outlined">trophy</span>
             </div>
 
-            <div className="flex items-center justify-between mb-4 relative z-10">
-                <div className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-primary">monitoring</span>
-                    <h3 className="font-bold text-white text-sm uppercase tracking-wider">Produtividade</h3>
+            <div className="nf-productivity-header nf-productivity-header--compact">
+                <div className="nf-productivity-heading nf-productivity-heading--compact">
+                    <span className="material-symbols-outlined nf-productivity-icon">monitoring</span>
+                    <h3 className="nf-productivity-title nf-productivity-title--compact">Produtividade</h3>
                 </div>
-                <div className="flex bg-background-dark/50 rounded-lg p-1 border border-white/5">
+                <div className="nf-productivity-periods">
                     {(['day', 'week', 'month'] as const).map((p) => (
                         <button
                             key={p}
                             onClick={() => setPeriod(p)}
-                            className={`px-3 py-1 rounded-md text-[10px] font-bold uppercase transition-all ${period === p ? 'bg-primary text-background-dark shadow-sm' : 'text-text-secondary hover:text-white'}`}
+                            className={`nf-productivity-period ${period === p ? 'nf-productivity-period--active' : ''}`}
                         >
                             {p === 'day' ? 'Hoje' : (p === 'week' ? 'Semana' : 'Mês')}
                         </button>
@@ -114,20 +114,20 @@ export function ProductivityWidget() {
                 </div>
             </div>
 
-            <div className="relative z-10">
-                <div className="flex items-end gap-2 mb-1">
-                    <span className="text-4xl font-bold text-white">{formatTime(stats.focusTime)}</span>
-                    <span className="text-text-secondary text-sm mb-2">focados</span>
+            <div className="nf-productivity-compact-main">
+                <div className="nf-productivity-compact-value-row">
+                    <span className="nf-productivity-compact-value">{formatTime(stats.focusTime)}</span>
+                    <span className="nf-productivity-compact-caption">focados</span>
                 </div>
 
                 {/* Progress Bar */}
-                <div className="h-2 w-full bg-surface-highlight rounded-full overflow-hidden mb-2">
+                <div className="nf-productivity-compact-track">
                     <div
-                        className="h-full bg-primary transition-all duration-1000 ease-out"
+                        className="nf-productivity-progress-fill nf-productivity-compact-fill"
                         style={{ width: `${getProgress()}%` }}
                     ></div>
                 </div>
-                <p className="text-xs text-text-secondary">
+                <p className="nf-productivity-compact-goal">
                     {period === 'day' ? 'Meta diária: 8h' : (period === 'week' ? 'Meta semanal: 40h' : 'Meta mensal: 160h')}
                 </p>
             </div>

@@ -1,7 +1,4 @@
-/* Temporary Tailwind bridge during incremental migration (removed in Phase 6) */
-@import "tailwindcss";
-
-/* Pure CSS Design System */
+/* Pure CSS design system */
 @import "./styles/tokens.css";
 @import "./styles/reset.css";
 @import "./styles/components.css";
@@ -11,84 +8,9 @@
 @import "./styles/pages/kanban.css";
 @import "./styles/pages/tasks.css";
 @import "./styles/pages/calendar.css";
-
-/* Transitional mapping so unmigrated screens inherit the active Light/Dark tokens */
-@theme {
-    --color-primary: var(--btn-primary-bg);
-    --color-primary-dark: var(--btn-primary-hover);
-    --color-background-light: #ffffff;
-    --color-background-dark: var(--bg-page);
-    --color-surface: var(--bg-surface);
-    --color-surface-dark: var(--bg-surface);
-    --color-surface-card: var(--bg-surface);
-    --color-surface-light: #ffffff;
-    --color-surface-highlight: var(--bg-surface-hover);
-    --color-surface-border: var(--border-subtle);
-    --color-border-green: var(--border-subtle);
-    --color-border-dark: var(--border-subtle);
-    --color-border-light: var(--border-subtle);
-    --color-input-dark: var(--bg-input);
-    --color-input-border: var(--border-subtle);
-    --color-text-secondary: var(--text-secondary);
-    --color-text-subtle: var(--text-secondary);
-    --color-text-muted: var(--text-secondary);
-    --color-text-muted-dark: var(--text-secondary);
-    --color-text-muted-light: var(--text-secondary);
-    --color-kanban-bg: var(--bg-page);
-
-    --font-display: "Spline Sans", sans-serif;
-    --font-body: "Noto Sans", sans-serif;
-    --font-inter: "Inter", sans-serif;
-    --font-montserrat: "Montserrat", sans-serif;
-
-    --radius: 8px;
-    --radius-lg: 8px;
-    --radius-xl: 10px;
-    --radius-2xl: 10px;
-}
-
-/* Transitional readability helpers for unmigrated screens in Light Mode */
-[data-theme="light"] .text-white,
-[data-theme="light"] .hover\:text-white:hover,
-[data-theme="light"] .group:hover .group-hover\:text-white {
-    color: var(--text-primary);
-}
-
-[data-theme="light"] .text-gray-200,
-[data-theme="light"] .text-gray-300,
-[data-theme="light"] .text-gray-400 {
-    color: var(--text-secondary);
-}
-
-[data-theme="light"] .bg-primary,
-[data-theme="light"] .bg-primary.text-white,
-[data-theme="light"] .bg-primary.text-black,
-[data-theme="light"] .bg-primary.text-background-dark {
-    color: var(--btn-primary-text);
-}
-
-[data-theme="light"] .bg-red-500.text-white,
-[data-theme="light"] .bg-red-600.text-white,
-[data-theme="light"] .bg-blue-500.text-white,
-[data-theme="light"] .bg-green-500.text-white {
-    color: #ffffff;
-}
-
-[data-theme="light"] .border-white\/5,
-[data-theme="light"] .border-white\/10,
-[data-theme="light"] .border-white\/20,
-[data-theme="light"] .border-gray-600,
-[data-theme="light"] .border-gray-700,
-[data-theme="light"] .border-gray-800,
-[data-theme="light"] .border-black {
-    border-color: var(--border-subtle);
-}
-
-[data-theme="light"] .bg-white\/5,
-[data-theme="light"] .hover\:bg-white\/5:hover,
-[data-theme="light"] .bg-white\/10,
-[data-theme="light"] .hover\:bg-white\/10:hover,
-[data-theme="light"] .bg-black\/20,
-[data-theme="light"] .bg-black\/30 {
-    background-color: var(--bg-surface-hover);
-}
+@import "./styles/pages/dashboard.css";
+@import "./styles/pages/time-tracking.css";
+@import "./styles/pages/settings.css";
+@import "./styles/pages/admin.css";
+@import "./styles/pages/auth.css";
+@import "./styles/pages/public.css";

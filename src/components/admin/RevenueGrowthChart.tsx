@@ -15,8 +15,8 @@ interface RevenueGrowthChartProps {
 export default function RevenueGrowthChart({ data, isLoading }: RevenueGrowthChartProps) {
     if (isLoading) {
         return (
-            <div className="h-[300px] w-full flex items-center justify-center bg-surface-panel rounded-2xl border border-white/5 animate-pulse">
-                <span className="text-text-subtle text-sm">Carregando dados financeiros...</span>
+            <div className="nf-admin-chart-loading">
+                <span>Carregando dados financeiros...</span>
             </div>
         );
     }
@@ -32,23 +32,23 @@ export default function RevenueGrowthChart({ data, isLoading }: RevenueGrowthCha
     );
 
     return (
-        <div className="bg-surface-panel border border-white/5 rounded-2xl p-6 shadow-xl relative overflow-hidden group hover:border-primary/20 transition-all">
-            <div className="flex items-center justify-between mb-6">
+        <div className="nf-admin-chart-card nf-admin-chart-card--interactive">
+            <div className="nf-admin-chart-header">
                 <div>
-                    <h3 className="text-sm font-bold text-text-subtle uppercase tracking-widest flex items-center gap-2">
-                        <span className="material-symbols-outlined text-green-400">trending_up</span>
+                    <h3 className="nf-admin-chart-title">
+                        <span className="material-symbols-outlined nf-admin-chart-icon--green">trending_up</span>
                         Crescimento de MRR
                     </h3>
-                    <p className="text-xs text-text-muted mt-1">Recorrência Mensal (Últimos 30 dias)</p>
+                    <p className="nf-admin-chart-subtitle">Recorrência Mensal (Últimos 30 dias)</p>
                 </div>
-                <div className="bg-green-500/10 px-3 py-1 rounded-full border border-green-500/20">
-                    <span className="text-xs font-bold text-green-400 flex items-center gap-1">
-                        +12.5% <span className="material-symbols-outlined text-[14px]">arrow_outward</span>
+                <div className="nf-admin-chart-growth-badge">
+                    <span>
+                        +12.5% <span className="material-symbols-outlined">arrow_outward</span>
                     </span>
                 </div>
             </div>
 
-            <div className="h-[300px] w-full">
+            <div className="nf-admin-chart-plot">
                 <ResponsiveContainer width="100%" height="100%">
                     <AreaChart data={data} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                         <GradientColors />

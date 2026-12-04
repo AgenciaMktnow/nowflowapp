@@ -13,8 +13,8 @@ interface FeatureUsageChartProps {
 export default function FeatureUsageChart({ data, isLoading }: FeatureUsageChartProps) {
     if (isLoading) {
         return (
-            <div className="h-[300px] w-full flex items-center justify-center bg-surface-panel rounded-2xl border border-white/5 animate-pulse">
-                <span className="text-text-subtle text-sm">Carregando uso de features...</span>
+            <div className="nf-admin-chart-loading">
+                <span>Carregando uso de features...</span>
             </div>
         );
     }
@@ -23,18 +23,18 @@ export default function FeatureUsageChart({ data, isLoading }: FeatureUsageChart
     const COLORS = ['#00FF00', '#3B82F6', '#F59E0B', '#A855F7', '#EC4899'];
 
     return (
-        <div className="bg-surface-panel border border-white/5 rounded-2xl p-6 shadow-xl relative overflow-hidden">
-            <div className="flex items-center justify-between mb-6">
+        <div className="nf-admin-chart-card">
+            <div className="nf-admin-chart-header">
                 <div>
-                    <h3 className="text-sm font-bold text-text-subtle uppercase tracking-widest flex items-center gap-2">
-                        <span className="material-symbols-outlined text-purple-400">equalizer</span>
+                    <h3 className="nf-admin-chart-title">
+                        <span className="material-symbols-outlined nf-admin-chart-icon--purple">equalizer</span>
                         Mapa de Calor (Uso de Features)
                     </h3>
-                    <p className="text-xs text-text-muted mt-1">Onde os usuários gastam mais tempo</p>
+                    <p className="nf-admin-chart-subtitle">Onde os usuários gastam mais tempo</p>
                 </div>
             </div>
 
-            <div className="h-[300px] w-full">
+            <div className="nf-admin-chart-plot">
                 <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={data} layout="vertical" margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
                         <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" horizontal={true} vertical={false} />

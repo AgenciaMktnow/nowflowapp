@@ -19,7 +19,7 @@ export default function CostTooltip({ totalCost, userCount, userCost, storageMB,
             const rect = triggerRef.current.getBoundingClientRect();
             setPosition({
                 top: rect.top - 10,
-                left: rect.right - 256 // 256px = w-64
+                left: rect.right - 256
             });
         }
     }, [isHovered]);
@@ -28,7 +28,7 @@ export default function CostTooltip({ totalCost, userCount, userCost, storageMB,
         <>
             <span
                 ref={triggerRef}
-                className="cursor-help"
+                className="nf-admin-cost-trigger"
                 onMouseEnter={() => setIsHovered(true)}
                 onMouseLeave={() => setIsHovered(false)}
             >
@@ -36,7 +36,7 @@ export default function CostTooltip({ totalCost, userCount, userCost, storageMB,
             </span>
             {isHovered && createPortal(
                 <div
-                    className="fixed w-64 pointer-events-none"
+                    className="nf-admin-cost-portal"
                     style={{
                         top: `${position.top}px`,
                         left: `${position.left}px`,
@@ -44,20 +44,20 @@ export default function CostTooltip({ totalCost, userCount, userCost, storageMB,
                         transform: 'translateY(-100%)'
                     }}
                 >
-                    <div className="bg-[#05110A] border border-primary/30 rounded-xl p-6 shadow-2xl pointer-events-auto w-72">
-                        <div className="text-[9px] font-bold uppercase text-text-subtle tracking-[0.2em] mb-4">Decomposição de Custos</div>
-                        <div className="space-y-3 text-xs">
-                            <div className="flex justify-between items-center">
-                                <span className="text-text-muted">Usuários ({userCount} × R$ 0,50)</span>
-                                <span className="font-bold text-white">R$ {userCost.toFixed(2)}</span>
+                    <div className="nf-admin-cost-tooltip">
+                        <div className="nf-admin-cost-title">Decomposição de Custos</div>
+                        <div className="nf-admin-cost-rows">
+                            <div className="nf-admin-cost-row">
+                                <span>Usuários ({userCount} × R$ 0,50)</span>
+                                <span className="nf-admin-cost-value">R$ {userCost.toFixed(2)}</span>
                             </div>
-                            <div className="flex justify-between items-center">
-                                <span className="text-text-muted">Storage ({(storageMB / 1024).toFixed(2)}GB × R$ 0,50)</span>
-                                <span className="font-bold text-white">R$ {storageCost.toFixed(2)}</span>
+                            <div className="nf-admin-cost-row">
+                                <span>Storage ({(storageMB / 1024).toFixed(2)}GB × R$ 0,50)</span>
+                                <span className="nf-admin-cost-value">R$ {storageCost.toFixed(2)}</span>
                             </div>
-                            <div className="border-t border-white/5 pt-3 mt-3 flex justify-between items-center">
-                                <span className="text-primary font-bold">Total</span>
-                                <span className="font-bold text-primary">R$ {totalCost.toFixed(2)}</span>
+                            <div className="nf-admin-cost-row nf-admin-cost-total">
+                                <span>Total</span>
+                                <span>R$ {totalCost.toFixed(2)}</span>
                             </div>
                         </div>
                     </div>

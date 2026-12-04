@@ -1547,5 +1547,6 @@
 .nf-workload-loading { animation: nf-workload-pulse 1.5s ease-in-out infinite; }
 @keyframes nf-workload-pulse { 50% { opacity: .45; } }
 .nf-workload-col-user { display: flex; align-items: center; gap: 8px; }
+.nf-workload-col-avatar-wrap { position: relative; }
 .nf-workload-col-user-meta { display: flex; flex-direction: column; }
 .nf-wf-content { display: flex; flex-direction: column; gap: 48px; margin-bottom: 16px; padding: 24px; border: 1px solid var(--border-subtle); border-radius: var(--radius-xl); background: var(--bg-surface); box-shadow: var(--shadow-md); }

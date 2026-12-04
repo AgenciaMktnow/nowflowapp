@@ -64,30 +64,30 @@ export default function Signup() {
     };
 
     return (
-        <div className="flex min-h-screen items-center justify-center bg-background-dark p-4">
-            <div className="w-full max-w-md animate-fade-in space-y-8">
+        <div className="nf-auth-page nf-auth-page--signup">
+            <div className="nf-auth-panel nf-auth-panel--signup">
                 {/* Header */}
-                <div className="text-center">
-                    <div className="mb-6 flex justify-center">
-                        <Link to="/" className="hover:opacity-80 transition-opacity">
-                            <img src="/Logo-nowflow-banco.png" alt="NowFlow Logo" className="h-12 w-auto object-contain" />
+                <div className="nf-auth-brand">
+                    <div className="nf-auth-signup-logo-wrap">
+                        <Link to="/" className="nf-auth-brand-link">
+                            <img src="/Logo-nowflow-banco.png" alt="NowFlow Logo" className="nf-auth-logo" />
                         </Link>
                     </div>
-                    <h2 className="text-3xl font-bold tracking-tight text-white font-display">
+                    <h2 className="nf-auth-signup-title">
                         Comece grátis no NowFlow
                     </h2>
-                    <p className="mt-2 text-text-subtle">
+                    <p className="nf-auth-tagline">
                         Crie seu espaço de trabalho e organize sua agência em minutos.
                     </p>
                 </div>
 
                 {/* Form Card */}
-                <div className="overflow-hidden rounded-2xl border border-border-green/30 bg-[#162E20]/50 backdrop-blur-xl p-8 shadow-2xl">
-                    <form onSubmit={handleSignup} className="space-y-5">
+                <div className="nf-auth-card nf-auth-card--signup">
+                    <form onSubmit={handleSignup} className="nf-auth-form nf-auth-form--spaced">
 
                         {/* Nome Completo */}
                         <div>
-                            <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-text-subtle">
+                            <label className="nf-auth-label nf-auth-label--uppercase">
                                 Seu Nome
                             </label>
                             <input
@@ -95,30 +95,30 @@ export default function Signup() {
                                 value={fullName}
                                 onChange={(e) => setFullName(e.target.value)}
                                 placeholder="Ex: João Silva"
-                                className="w-full rounded-xl border border-border-green/50 bg-background-dark/80 px-4 py-3 text-white placeholder-text-subtle/40 focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-all"
+                                className="nf-auth-input"
                                 required
                             />
                         </div>
 
                         {/* Nome da Empresa */}
                         <div>
-                            <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-text-subtle flex justify-between">
+                            <label className="nf-auth-label nf-auth-label--uppercase nf-auth-label-row">
                                 <span>Nome da Empresa</span>
-                                <span className="text-[10px] text-primary bg-primary/10 px-1.5 rounded">Será seu Workspace</span>
+                                <span className="nf-auth-workspace-badge">Será seu Workspace</span>
                             </label>
                             <input
                                 type="text"
                                 value={companyName}
                                 onChange={(e) => setCompanyName(e.target.value)}
                                 placeholder="Ex: Minha Agência Criativa"
-                                className="w-full rounded-xl border border-border-green/50 bg-background-dark/80 px-4 py-3 text-white placeholder-text-subtle/40 focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-all"
+                                className="nf-auth-input"
                                 required
                             />
                         </div>
 
                         {/* Email */}
                         <div>
-                            <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-text-subtle">
+                            <label className="nf-auth-label nf-auth-label--uppercase">
                                 E-mail Profissional
                             </label>
                             <input
@@ -126,14 +126,14 @@ export default function Signup() {
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
                                 placeholder="seu@email.com"
-                                className="w-full rounded-xl border border-border-green/50 bg-background-dark/80 px-4 py-3 text-white placeholder-text-subtle/40 focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-all"
+                                className="nf-auth-input"
                                 required
                             />
                         </div>
 
                         {/* Senha */}
                         <div>
-                            <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-text-subtle">
+                            <label className="nf-auth-label nf-auth-label--uppercase">
                                 Senha
                             </label>
                             <input
@@ -141,7 +141,7 @@ export default function Signup() {
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
                                 placeholder="••••••••"
-                                className="w-full rounded-xl border border-border-green/50 bg-background-dark/80 px-4 py-3 text-white placeholder-text-subtle/40 focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-all"
+                                className="nf-auth-input"
                                 required
                             />
                         </div>
@@ -150,31 +150,31 @@ export default function Signup() {
                         <button
                             type="submit"
                             disabled={loading}
-                            className="group relative w-full overflow-hidden rounded-xl bg-primary px-4 py-3.5 text-sm font-bold text-background-dark shadow-[0_0_20px_rgba(0,255,127,0.3)] transition-all hover:scale-[1.02] hover:shadow-[0_0_30px_rgba(0,255,127,0.5)] disabled:opacity-70 disabled:cursor-not-allowed font-display mt-2"
+                            className="nf-auth-submit nf-auth-submit--signup"
                         >
-                            <div className="relative z-10 flex items-center justify-center gap-2">
+                            <div className="nf-auth-submit-content">
                                 {loading ? (
-                                    <span className="material-symbols-outlined animate-spin text-xl">progress_activity</span>
+                                    <span className="material-symbols-outlined nf-auth-spin">progress_activity</span>
                                 ) : (
                                     <>
                                         <span>Criar Conta Grátis</span>
-                                        <span className="material-symbols-outlined text-lg transition-transform group-hover:translate-x-1">arrow_forward</span>
+                                        <span className="material-symbols-outlined nf-auth-arrow">arrow_forward</span>
                                     </>
                                 )}
                             </div>
                         </button>
                     </form>
 
-                    <div className="mt-6 text-center text-sm">
-                        <span className="text-text-subtle">Já tem uma conta? </span>
-                        <Link to="/login" className="font-bold text-primary hover:text-green-400 hover:underline transition-colors">
+                    <div className="nf-auth-login-prompt">
+                        <span>Já tem uma conta? </span>
+                        <Link to="/login" className="nf-auth-inline-link nf-auth-inline-link--bold">
                             Fazer Login
                         </Link>
                     </div>
                 </div>
 
                 {/* Footer / Trust */}
-                <div className="text-center text-xs text-text-subtle/50">
+                <div className="nf-auth-footer">
                     <p>Ao se cadastrar, você concorda com nossos Termos de Uso.</p>
                 </div>
             </div>

@@ -12,10 +12,10 @@ export function QuotaProgressBar({ current, max, label, showText = true, compact
     // If no limit or unlimited, assume safe
     if (!max || max > 99999) {
         return (
-            <div className="flex flex-col w-full">
-                {showText && <span className="text-xs text-text-muted mb-1">{current} (Ilimitado)</span>}
-                <div className={`w-full bg-white/5 rounded-full ${compact ? 'h-1' : 'h-1.5'}`}>
-                    <div className={`h-full rounded-full bg-blue-500 w-[1%]`} />
+            <div className="nf-admin-quota">
+                {showText && <span className="nf-admin-quota-unlimited">{current} (Ilimitado)</span>}
+                <div className={`nf-admin-quota-track ${compact ? 'nf-admin-quota-track--compact' : ''}`}>
+                    <div className="nf-admin-quota-fill nf-admin-quota-fill--unlimited" />
                 </div>
             </div>
         );
@@ -24,20 +24,20 @@ export function QuotaProgressBar({ current, max, label, showText = true, compact
     const percentage = Math.min(100, (current / max) * 100);
 
     // Color Logic
-    let colorClass = 'bg-primary'; // Greenish
-    if (percentage >= 90) colorClass = 'bg-red-500 animate-pulse shadow-[0_0_10px_rgba(239,68,68,0.5)]';
-    else if (percentage >= 70) colorClass = 'bg-yellow-500';
+    let colorClass = 'nf-admin-quota-fill--normal';
+    if (percentage >= 90) colorClass = 'nf-admin-quota-fill--critical';
+    else if (percentage >= 70) colorClass = 'nf-admin-quota-fill--warning';
 
     return (
-        <div className="flex flex-col w-full max-w-[120px]">
+        <div className="nf-admin-quota nf-admin-quota--limited">
             {showText && (
-                <div className="flex justify-between text-[10px] uppercase font-bold text-text-subtle mb-1">
+                <div className="nf-admin-quota-label">
                     <span>{current} de {max} {label}</span>
                 </div>
             )}
-            <div className={`w-full bg-white/5 rounded-full ${compact ? 'h-1' : 'h-1.5'} overflow-hidden`}>
+            <div className={`nf-admin-quota-track ${compact ? 'nf-admin-quota-track--compact' : ''}`}>
                 <div
-                    className={`h-full rounded-full transition-all duration-500 ${colorClass}`}
+                    className={`nf-admin-quota-fill ${colorClass}`}
                     style={{ width: `${percentage}%` }}
                 />
             </div>

@@ -474,10 +474,10 @@ export default function Projects() {
 
     // Columns Logic
     const DEFAULT_COLUMNS: Column[] = [
-        { id: 'def-1', title: 'A Fazer', variant: 'default', countColor: 'bg-background-dark text-text-muted-dark', position: 0, statuses: ['TODO', 'BACKLOG'] },
-        { id: 'def-2', title: 'Em Andamento', variant: 'progress', countColor: 'bg-primary/20 text-green-300', position: 1, statuses: ['IN_PROGRESS'] },
-        { id: 'def-3', title: 'Em Revisão', variant: 'review', countColor: 'bg-background-dark text-text-muted-dark', position: 2, statuses: ['WAITING_CLIENT', 'REVIEW'] },
-        { id: 'def-4', title: 'Concluído', variant: 'done', countColor: 'bg-primary/10 text-primary', position: 3, statuses: ['DONE'] }
+        { id: 'def-1', title: 'A Fazer', variant: 'default', countColor: 'neutral', position: 0, statuses: ['TODO', 'BACKLOG'] },
+        { id: 'def-2', title: 'Em Andamento', variant: 'progress', countColor: 'progress', position: 1, statuses: ['IN_PROGRESS'] },
+        { id: 'def-3', title: 'Em Revisão', variant: 'review', countColor: 'neutral', position: 2, statuses: ['WAITING_CLIENT', 'REVIEW'] },
+        { id: 'def-4', title: 'Concluído', variant: 'done', countColor: 'success', position: 3, statuses: ['DONE'] }
     ];
 
     useEffect(() => {

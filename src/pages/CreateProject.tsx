@@ -166,7 +166,7 @@ export default function CreateProject() {
                                         <span className="material-symbols-outlined nf-project-create-field-icon">grid_view</span>
                                         Quadro *
                                     </label>
-                                    <div className="relative">
+                                    <div className="nf-project-create-select-wrap">
                                         <select
                                             className="nf-project-create-control nf-project-create-control--select"
                                             value={formData.board_id}
@@ -186,7 +186,7 @@ export default function CreateProject() {
                                         <span className="material-symbols-outlined nf-project-create-field-icon">business</span>
                                         Cliente *
                                     </label>
-                                    <div className="relative">
+                                    <div className="nf-project-create-select-wrap">
                                         <select
                                             className="nf-project-create-control nf-project-create-control--select"
                                             value={formData.client_id}
@@ -206,7 +206,7 @@ export default function CreateProject() {
                                         <span className="material-symbols-outlined nf-project-create-field-icon">groups</span>
                                         Equipe Resp. (Núcleo) *
                                     </label>
-                                    <div className="relative">
+                                    <div className="nf-project-create-select-wrap">
                                         <select
                                             className="nf-project-create-control nf-project-create-control--select"
                                             value={formData.team_id}
@@ -226,7 +226,7 @@ export default function CreateProject() {
                                         <span className="material-symbols-outlined nf-project-create-field-icon">person</span>
                                         Gerente do Projeto
                                     </label>
-                                    <div className="relative">
+                                    <div className="nf-project-create-select-wrap">
                                         <select
                                             className="nf-project-create-control nf-project-create-control--select"
                                             value={formData.manager_id}
@@ -320,7 +320,7 @@ export default function CreateProject() {
                                                                                 {!u.avatar_url && u.full_name.charAt(0)}
                                                                             </div>
                                                                             <div className="nf-project-member-option-details">
-                                                                                <span className="font-medium">{u.full_name}</span>
+                                                                                <span className="nf-project-create-assignee-name">{u.full_name}</span>
                                                                                 <span className="nf-project-member-option-email">{u.email}</span>
                                                                             </div>
                                                                         </div>

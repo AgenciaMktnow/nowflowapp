@@ -37,26 +37,25 @@ export default function TaskModal({ isOpen, onClose, task }: TaskModalProps) {
 
     return (
         <div
-            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/80 backdrop-blur-md"
+            className="nf-time-task-modal-overlay"
             role="dialog"
             aria-modal="true"
             aria-labelledby="modal-title"
             onClick={handleBackdropClick} // Fecha ao clicar fora do modal
         >
             <div
-                className="bg-gradient-to-tl from-gray-800 via-gray-900 to-black rounded-md shadow-xl max-w-md w-full p-8 relative transform transition duration-300 ease-out scale-100 opacity-100"
+                className="nf-time-task-modal"
                 onClick={e => e.stopPropagation()} // Impede fechar ao clicar dentro do modal
-                style={{ animation: 'fadeInScale 0.3s ease forwards' }}
             >
                 {/* Botão de fechar */}
                 <button
                     onClick={onClose}
                     aria-label="Fechar modal"
-                    className="absolute cursor-pointer z-[9999] top-4 right-4 text-gray-400 hover:text-white transition-colors duration-200 focus:outline-none transform hover:scale-110"
+                    className="nf-time-task-modal-close"
                 >
                     <svg
                         xmlns="http://www.w3.org/2000/svg"
-                        className="h-6 w-6"
+                        className="nf-time-task-modal-close-icon"
                         fill="none"
                         viewBox="0 0 24 24"
                         stroke="currentColor"
@@ -69,19 +68,19 @@ export default function TaskModal({ isOpen, onClose, task }: TaskModalProps) {
                 {/* Título */}
                 <h2
                     id="modal-title"
-                    className="text-2xl font-semibold text-white mb-6 break-words"
+                    className="nf-time-task-modal-title"
                     style={{ wordBreak: 'break-word' }}
                 >
                     {task.task?.title}
                 </h2>
 
                 {/* Informações com ícones */}
-                <div className="space-y-4 text-gray-300 text-sm">
+                <div className="nf-time-task-modal-info">
                     <InfoRow
                         icon={
                             <svg
                                 xmlns="http://www.w3.org/2000/svg"
-                                className="h-5 w-5 text-primary"
+                                className="nf-time-task-info-icon"
                                 fill="none"
                                 viewBox="0 0 24 24"
                                 stroke="currentColor"
@@ -102,7 +101,7 @@ export default function TaskModal({ isOpen, onClose, task }: TaskModalProps) {
                         icon={
                             <svg
                                 xmlns="http://www.w3.org/2000/svg"
-                                className="h-5 w-5 text-primary"
+                                className="nf-time-task-info-icon"
                                 fill="none"
                                 viewBox="0 0 24 24"
                                 stroke="currentColor"
@@ -120,7 +119,7 @@ export default function TaskModal({ isOpen, onClose, task }: TaskModalProps) {
                         icon={
                             <svg
                                 xmlns="http://www.w3.org/2000/svg"
-                                className="h-5 w-5 text-primary"
+                                className="nf-time-task-info-icon"
                                 fill="none"
                                 viewBox="0 0 24 24"
                                 stroke="currentColor"
@@ -142,7 +141,7 @@ export default function TaskModal({ isOpen, onClose, task }: TaskModalProps) {
                         icon={
                             <svg
                                 xmlns="http://www.w3.org/2000/svg"
-                                className="h-5 w-5 text-primary"
+                                className="nf-time-task-info-icon"
                                 fill="none"
                                 viewBox="0 0 24 24"
                                 stroke="currentColor"
@@ -161,19 +160,6 @@ export default function TaskModal({ isOpen, onClose, task }: TaskModalProps) {
                 </div>
             </div>
 
-            {/* Animação fadeInScale */}
-            <style>{`
-        @keyframes fadeInScale {
-          0% {
-            opacity: 0;
-            transform: scale(0.95);
-          }
-          100% {
-            opacity: 1;
-            transform: scale(1);
-          }
-        }
-      `}</style>
         </div>
     );
 }
@@ -186,11 +172,11 @@ interface InfoRowProps {
 }
 function InfoRow({ icon, label, value }: InfoRowProps) {
     return (
-        <div className="flex items-center gap-3">
-            <div className="flex-shrink-0">{icon}</div>
-            <div>
-                <p className="text-gray-400 text-xs uppercase font-semibold tracking-wide">{label}</p>
-                <p className="text-white truncate max-w-xs">{value || '-'}</p>
+        <div className="nf-time-task-info-row">
+            <div className="nf-time-task-info-icon-wrap">{icon}</div>
+            <div className="nf-time-task-info-copy">
+                <p className="nf-time-task-info-label">{label}</p>
+                <p className="nf-time-task-info-value">{value || '-'}</p>
             </div>
         </div>
     );

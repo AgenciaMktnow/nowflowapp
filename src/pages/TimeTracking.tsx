@@ -161,28 +161,28 @@ export default function TimeTracking() {
         selectedClientId
     });
     return (
-        <div className="flex-1 w-full max-w-[1600px] mx-auto p-6 md:p-8 flex flex-col gap-8 animate-fade-in overflow-y-auto h-full">
+        <div className="nf-time-shell">
 
             {/* Header Area */}
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 print:hidden">
-                <div>
-                    <h1 className="text-3xl font-extrabold text-white tracking-tight">Rastreamento de Tempo</h1>
-                    <p className="text-gray-400 mt-1">Gerencie suas horas e impulsione sua produtividade.</p>
+            <div className="nf-time-header">
+                <div className="nf-time-heading">
+                    <h1>Rastreamento de Tempo</h1>
+                    <p>Gerencie suas horas e impulsione sua produtividade.</p>
                 </div>
 
                 {isAdminOrManager && (
-                    <div className="flex flex-wrap items-center gap-3">
+                    <div className="nf-time-header-actions">
                         {/* View Toggle */}
-                        <div className="bg-surface-dark p-1 rounded-xl border border-gray-800 flex h-14 items-center">
+                        <div className="nf-time-view-switch">
                             <button
                                 onClick={() => setViewMode('dashboard')}
-                                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${viewMode === 'dashboard' ? 'bg-primary/20 text-primary' : 'text-gray-400 hover:text-white'}`}
+                                className={`nf-time-view-button ${viewMode === 'dashboard' ? 'nf-time-view-button--active' : ''}`}
                             >
                                 Dashboard
                             </button>
                             <button
                                 onClick={() => setViewMode('report')}
-                                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${viewMode === 'report' ? 'bg-primary/20 text-primary' : 'text-gray-400 hover:text-white'}`}
+                                className={`nf-time-view-button ${viewMode === 'report' ? 'nf-time-view-button--active' : ''}`}
                             >
                                 Relatório
                             </button>
@@ -245,9 +245,9 @@ export default function TimeTracking() {
                 />
             ) : (
                 /* Dashboard View */
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div className="nf-time-dashboard-grid">
                     {/* Left Column (2/3 width) */}
-                    <div className="lg:col-span-2 flex flex-col gap-6">
+                    <div className="nf-time-main-column">
                         {/* Widgets receiving array of IDs and Client ID */}
                         <LiveTimerWidget
                             userIds={effectiveUserIds}
@@ -268,7 +268,7 @@ export default function TimeTracking() {
                     </div>
 
                     {/* Right Column (1/3 width) */}
-                    <div className="flex flex-col gap-6 sticky top-1 h-fit">
+                    <div className="nf-time-side-column">
                         <PerformancePanel
                             userIds={effectiveUserIds}
                             clientId={selectedClientId || undefined}

@@ -70,7 +70,6 @@ O sistema possui uma arquitetura baseada em **React** (via Vite) no Frontend e *
   📄 schema.sql
   📄 seed_kanban.ts
   📄 SUPABASE_SETUP.md
-  📄 tailwind.config.js
   📄 temp_task_data.json
   📄 tsconfig.app.json
   📄 tsconfig.json
@@ -2089,7 +2088,7 @@ O sistema possui uma arquitetura baseada em **React** (via Vite) no Frontend e *
 - **Responsabilidade Principal:** Utilitários genéricos e instâncias de bibliotecas (ex: Supabase client, classes utilitárias).
 - **O que exatamente ele faz:** Lê/executa lógicas baseadas no seu tipo, importando componentes filhos (2 imports identificados) para compor funções complexas, que podem ser reutilizadas por exportações.
 - **Exporta:** cn
-- **Importa:** clsx, tailwind-merge
+- **Importa:** clsx
 - **Dependências Externas / Internas:** Requer bibliotecas do `node_modules` associadas aos imports acima.
 - **Riscos ou Pontos Críticos:** Se alterado de forma incompatível, quebrará o módulo onde é consumido. Arquivos na raiz podem afetar o build do Vite ou a compilação TS.
 ---
@@ -4759,19 +4758,6 @@ O sistema possui uma arquitetura baseada em **React** (via Vite) no Frontend e *
 - **Riscos ou Pontos Críticos:** Se alterado de forma incompatível, quebrará o módulo onde é consumido. Arquivos na raiz podem afetar o build do Vite ou a compilação TS.
 ---
 
-### 337. Arquivo: `tailwind.config.js`
-
-- **Caminho Completo:** `tailwind.config.js`
-- **Tipo:** .js
-- **Classificação:** Auxiliar / Regra de Negócio
-- **Responsabilidade Principal:** Arquivo de configuração / script / genérico.
-- **O que exatamente ele faz:** Lê/executa lógicas baseadas no seu tipo, importando componentes filhos (0 imports identificados) para compor funções complexas, que podem ser reutilizadas por exportações.
-- **Exporta:** default
-- **Importa:** Nenhum import explícito detectado (ou é script SQL/JSON/Config)
-- **Dependências Externas / Internas:** Requer bibliotecas do `node_modules` associadas aos imports acima.
-- **Riscos ou Pontos Críticos:** Se alterado de forma incompatível, quebrará o módulo onde é consumido. Arquivos na raiz podem afetar o build do Vite ou a compilação TS.
----
-
 ### 338. Arquivo: `temp_task_data.json`
 
 - **Caminho Completo:** `temp_task_data.json`
@@ -4895,7 +4881,6 @@ A pasta `node_modules` contém toda a infraestrutura de bibliotecas do projeto. 
 **Dependencies:**
 - `@hello-pangea/dnd`: `^18.0.1`
 - `@supabase/supabase-js`: `^2.88.0`
-- `@tailwindcss/postcss`: `^4.1.18`
 - `@tiptap/extension-code-block`: `^3.14.0`
 - `@tiptap/extension-color`: `^3.14.0`
 - `@tiptap/extension-font-family`: `^3.14.0`
@@ -4927,7 +4912,6 @@ A pasta `node_modules` contém toda a infraestrutura de bibliotecas do projeto. 
 - `react-router-dom`: `^7.10.1`
 - `recharts`: `^3.6.0`
 - `sonner`: `^2.0.7`
-- `tailwind-merge`: `^3.4.0`
 - `tippy.js`: `^6.3.7`
 - `tiptap-extension-resize-image`: `^1.3.2`
 
@@ -4946,7 +4930,6 @@ A pasta `node_modules` contém toda a infraestrutura de bibliotecas do projeto. 
 - `globals`: `^16.5.0`
 - `jsdom`: `^27.4.0`
 - `postcss`: `^8.5.6`
-- `tailwindcss`: `^4.1.18`
 - `typescript`: `~5.9.3`
 - `typescript-eslint`: `^8.46.4`
 - `vite`: `^7.2.4`

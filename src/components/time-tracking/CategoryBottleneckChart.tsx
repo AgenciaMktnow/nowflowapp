@@ -12,24 +12,24 @@ export default function CategoryBottleneckChart({ categories }: CategoryBottlene
 
     return (
 
-        <div className="rounded-2xl border border-[#1f2937] bg-gradient-to-b from-[#0f172a] to-[#0b1120] p-6 shadow-inner">
+        <div className="nf-category-chart">
 
             {/* HEADER */}
-            <div className="flex items-center justify-between mb-6">
+            <div className="nf-category-chart-header">
 
-                <div className="flex items-center gap-2">
+                <div className="nf-category-chart-heading">
 
-                    <span className="material-symbols-outlined text-cyan-400 text-[20px]">
+                    <span className="material-symbols-outlined nf-category-chart-icon">
                         monitoring
                     </span>
 
-                    <h3 className="text-white font-semibold text-sm tracking-wide">
+                    <h3>
                         Gargalos por Categoria
                     </h3>
 
                 </div>
 
-                <span className="text-xs text-gray-500">
+                <span className="nf-category-chart-description">
                     Tempo acumulado por categoria
                 </span>
 
@@ -37,7 +37,7 @@ export default function CategoryBottleneckChart({ categories }: CategoryBottlene
 
 
             {/* LIST */}
-            <div className="flex flex-col gap-4">
+            <div className="nf-category-chart-list">
 
                 {categories.map((cat) => {
 
@@ -47,17 +47,17 @@ export default function CategoryBottleneckChart({ categories }: CategoryBottlene
 
                         <div
                             key={cat.category}
-                            className="group transition-all"
+                            className="nf-category-chart-row"
                         >
 
                             {/* LABEL */}
-                            <div className="flex justify-between text-xs mb-1">
+                            <div className="nf-category-chart-label-row">
 
-                                <span className="text-gray-400 group-hover:text-gray-200 transition">
+                                <span className="nf-category-chart-label">
                                     {cat.category}
                                 </span>
 
-                                <span className="text-white font-mono">
+                                <span className="nf-category-chart-value">
                                     {cat.totalHours.toFixed(1)}h
                                 </span>
 
@@ -65,11 +65,11 @@ export default function CategoryBottleneckChart({ categories }: CategoryBottlene
 
 
                             {/* BAR BACKGROUND */}
-                            <div className="h-2.5 w-full bg-[#020617] border border-[#1f2937] rounded-full overflow-hidden">
+                            <div className="nf-category-chart-track">
 
                                 {/* BAR */}
                                 <div
-                                    className="h-full rounded-full bg-gradient-to-r from-indigo-500 via-indigo-400 to-cyan-400 transition-all duration-700 ease-out group-hover:brightness-110"
+                                    className="nf-category-chart-fill"
                                     style={{ width: `${width}%` }}
                                 />
 
@@ -85,19 +85,19 @@ export default function CategoryBottleneckChart({ categories }: CategoryBottlene
 
 
             {/* FOOTER LEGEND */}
-            <div className="flex items-center justify-end gap-3 mt-6 text-xs text-gray-500">
+            <div className="nf-category-chart-legend">
 
-                <div className="flex items-center gap-2">
+                <div className="nf-category-chart-legend-item">
 
-                    <div className="w-3 h-3 rounded-sm bg-indigo-500"></div>
+                    <div className="nf-category-chart-swatch nf-category-chart-swatch--low"></div>
 
                     Baixo impacto
 
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="nf-category-chart-legend-item">
 
-                    <div className="w-3 h-3 rounded-sm bg-cyan-400"></div>
+                    <div className="nf-category-chart-swatch nf-category-chart-swatch--high"></div>
 
                     Maior gargalo
 

@@ -164,14 +164,14 @@ export default function WeeklyTimesheet({ userIds, clientId, startDate, endDate,
     };
 
     return (
-        <div className="bg-surface-dark border border-gray-800 rounded-2xl overflow-hidden shadow-xl flex flex-col">
-            <div className="px-8 py-6 border-b border-gray-800 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 bg-background-dark/40">
-                <h3 className="text-white text-lg font-semibold tracking-tight flex items-center gap-2">
-                    <span className="material-symbols-outlined text-primary">calendar_view_week</span>
+        <div className="nf-timesheet">
+            <div className="nf-timesheet-header">
+                <h3 className="nf-timesheet-title">
+                    <span className="material-symbols-outlined nf-timesheet-icon">calendar_view_week</span>
                     Horas por Tarefa
-                    {targetUserIds.length > 1 && <span className="text-xs font-medium text-gray-400 bg-gray-800/70 px-2.5 py-1 rounded-full ml-2 border border-gray-700">(Equipe: {targetUserIds.length})</span>}
+                    {targetUserIds.length > 1 && <span className="nf-timesheet-team-count">(Equipe: {targetUserIds.length})</span>}
                 </h3>
-                <div className="w-full md:w-80">
+                <div className="nf-timesheet-date-picker">
                     <DateRangePicker
                         startDate={startDate}
                         endDate={endDate}
@@ -183,53 +183,53 @@ export default function WeeklyTimesheet({ userIds, clientId, startDate, endDate,
                 </div>
             </div>
 
-            <div className="overflow-x-auto bg-background-dark/20">
-                <table className="w-full text-left border-collapse">
+            <div className="nf-timesheet-scroll">
+                <table className="nf-timesheet-table">
                     <thead>
-                        <tr className="bg-background-dark/70 text-gray-400 text-[11px] uppercase tracking-widest">
-                            <th className="px-6 py-4 font-semibold border-b border-gray-800 min-w-[240px] sticky left-0 bg-surface-dark z-20 backdrop-blur">Tarefa / Projeto</th>
+                        <tr className="nf-timesheet-column-head">
+                            <th className="nf-timesheet-task-head">Tarefa / Projeto</th>
                             {!istooWide && dateColumns.map(d => (
-                                <th key={d.toString()} className="px-5 py-4 font-semibold border-b border-gray-800 text-center min-w-[90px]">
+                                <th key={d.toString()} className="nf-timesheet-day-head">
                                     {d.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit' })}
                                 </th>
                             ))}
-                            <th className="p-4 font-semibold border-b border-gray-800 text-center w-[100px] text-primary">Total</th>
+                            <th className="nf-timesheet-total-head">Total</th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-800">
+                    <tbody className="nf-timesheet-body">
                         {loading ? (
-                            <tr><td colSpan={istooWide ? 2 : dateColumns.length + 2} className="py-12 text-center text-gray-500 animate-pulse text-sm">Carregando dados...</td></tr>
+                            <tr><td colSpan={istooWide ? 2 : dateColumns.length + 2} className="nf-timesheet-state nf-timesheet-state--loading">Carregando dados...</td></tr>
                         ) : Object.keys(groupedData).length === 0 ? (
-                            <tr><td colSpan={istooWide ? 2 : dateColumns.length + 2} className="py-12 text-center text-gray-500 text-sm">Nenhum registro neste período.</td></tr>
+                            <tr><td colSpan={istooWide ? 2 : dateColumns.length + 2} className="nf-timesheet-state">Nenhum registro neste período.</td></tr>
                         ) : (
                             Object.values(groupedData).map((row) => (
-                                <tr key={row.task.id} className="hover:bg-white/5 transition-all duration-200 group">
-                                    <td className="px-6 py-5 sticky left-0 bg-surface-dark group-hover:bg-white/5 transition-all duration-200 z-20 border-r border-gray-800/60">
+                                <tr key={row.task.id} className="nf-timesheet-row">
+                                    <td className="nf-timesheet-task-cell">
                                         <div
                                             onClick={() => navigate(`/tasks/${row.task.task_number}`)}
-                                            className="font-semibold text-white group-hover:text-primary transition-colors cursor-pointer truncate max-w-[360px]"
+                                            className="nf-timesheet-task-title"
                                             title={row.task.title}
                                         >
                                             {row.task.title}
                                         </div>
-                                        <div className="text-xs text-gray-500 mt-2 flex gap-2">
+                                        <div className="nf-timesheet-task-meta">
                                             {row.task.client && <span>{row.task.client.name}</span>}
-                                            {row.task.project && <span className="text-gray-600">• {row.task.project.name}</span>}
+                                            {row.task.project && <span className="nf-timesheet-project">• {row.task.project.name}</span>}
                                         </div>
                                     </td>
                                     {!istooWide && dateColumns.map(d => {
                                         const k = d.toLocaleDateString();
                                         const seconds = row.daily[k] || 0;
                                         return (
-                                            <td key={d.toString()} className="px-5 py-5 text-center">
-                                                <div className={`text-sm font-mono font-medium whitespace-nowrap ${seconds > 0 ? 'text-white' : 'text-gray-600'} transition-colors`}>
+                                            <td key={d.toString()} className="nf-timesheet-day-cell">
+                                                <div className={`nf-timesheet-duration ${seconds > 0 ? 'nf-timesheet-duration--active' : ''}`}>
                                                     {formatDuration(seconds)}
                                                 </div>
                                             </td>
                                         );
                                     })}
-                                    <td className="p-4 text-center">
-                                        <div className="text-sm font-semibold text-primary tracking-tight whitespace-nowrap">
+                                    <td className="nf-timesheet-total-cell">
+                                        <div className="nf-timesheet-total-value">
                                             {formatDuration(row.total)}
                                         </div>
                                     </td>
@@ -238,18 +238,18 @@ export default function WeeklyTimesheet({ userIds, clientId, startDate, endDate,
                         )}
                     </tbody>
                     <tfoot>
-                        <tr className="bg-primary/10 border-t border-gray-800">
-                            <td className="px-6 py-5 font-semibold text-white text-right sticky left-0 bg-surface-dark z-20 border-r border-gray-800/60">Total do Período</td>
+                        <tr className="nf-timesheet-footer-row">
+                            <td className="nf-timesheet-footer-label">Total do Período</td>
                             {!istooWide && dateColumns.map(d => {
                                 const k = d.toLocaleDateString();
                                 const dayTotal = Object.values(groupedData).reduce((acc, curr) => acc + (curr.daily[k] || 0), 0);
                                 return (
-                                    <td key={d.toString()} className="p-4 text-center font-bold text-white">
+                                    <td key={d.toString()} className="nf-timesheet-footer-day">
                                         {dayTotal > 0 ? formatDuration(dayTotal) : '-'}
                                     </td>
                                 );
                             })}
-                            <td className="px-5 py-5 text-center font-bold text-primary text-lg tracking-tight whitespace-nowrap">
+                            <td className="nf-timesheet-footer-total">
                                 {formatDuration(Object.values(groupedData).reduce((acc, curr) => acc + curr.total, 0))}
                             </td>
                         </tr>

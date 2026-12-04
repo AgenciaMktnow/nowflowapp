@@ -136,11 +136,11 @@ async function seedKanban() {
     console.log(`Found ${projects.length} projects.`);
 
     const defaultColumns = [
-        { title: 'Briefing', statuses: ['BACKLOG'], variant: 'default', count_color: 'bg-background-dark text-text-muted-dark', position: 0 },
-        { title: 'A Fazer', statuses: ['TODO'], variant: 'default', count_color: 'bg-background-dark text-text-muted-dark', position: 1 },
-        { title: 'Em Produção', statuses: ['IN_PROGRESS'], variant: 'progress', count_color: 'bg-primary/20 text-green-300', position: 2 },
-        { title: 'Em Aprovação', statuses: ['WAITING_CLIENT', 'REVIEW'], variant: 'review', count_color: 'bg-background-dark text-text-muted-dark', position: 3 },
-        { title: 'Finalizado', statuses: ['DONE'], variant: 'done', count_color: 'bg-primary/10 text-primary', position: 4 }
+        { title: 'Briefing', statuses: ['BACKLOG'], variant: 'default', count_color: 'neutral', position: 0 },
+        { title: 'A Fazer', statuses: ['TODO'], variant: 'default', count_color: 'neutral', position: 1 },
+        { title: 'Em Produção', statuses: ['IN_PROGRESS'], variant: 'progress', count_color: 'progress', position: 2 },
+        { title: 'Em Aprovação', statuses: ['WAITING_CLIENT', 'REVIEW'], variant: 'review', count_color: 'neutral', position: 3 },
+        { title: 'Finalizado', statuses: ['DONE'], variant: 'done', count_color: 'success', position: 4 }
     ];
 
     for (const project of projects) {

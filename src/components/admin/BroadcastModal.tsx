@@ -40,58 +40,51 @@ export default function BroadcastModal({ isOpen, onClose }: BroadcastModalProps)
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-            <div className="bg-surface-panel border border-white/10 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl">
+        <div className="nf-admin-modal-overlay">
+            <div className="nf-admin-broadcast-modal">
                 {/* Header */}
-                <div className="px-6 py-4 border-b border-white/5 bg-white/[0.02] flex justify-between items-center">
-                    <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                        <span className="material-symbols-outlined text-purple-400">campaign</span>
+                <div className="nf-admin-modal-header">
+                    <h3>
+                        <span className="material-symbols-outlined">campaign</span>
                         Enviar Broadcast
                     </h3>
-                    <button onClick={onClose} className="text-text-muted hover:text-white transition-colors">
+                    <button onClick={onClose} className="nf-admin-modal-close">
                         <span className="material-symbols-outlined">close</span>
                     </button>
                 </div>
 
                 {/* Body */}
-                <div className="p-6 space-y-4">
+                <div className="nf-admin-modal-body">
                     <div>
-                        <label className="block text-xs font-bold uppercase text-text-subtle mb-1.5">Título</label>
+                        <label className="nf-admin-form-label">Título</label>
                         <input
                             type="text"
                             value={title}
                             onChange={(e) => setTitle(e.target.value)}
                             placeholder="Ex: Manutenção Programada"
-                            className="w-full bg-background-elevated border border-white/10 rounded-xl px-4 py-2.5 text-white placeholder-text-muted focus:outline-none focus:border-purple-500/50 transition-all font-medium"
+                            className="nf-admin-form-control"
                         />
                     </div>
 
                     <div>
-                        <label className="block text-xs font-bold uppercase text-text-subtle mb-1.5">Mensagem</label>
+                        <label className="nf-admin-form-label">Mensagem</label>
                         <textarea
                             value={message}
                             onChange={(e) => setMessage(e.target.value)}
                             rows={4}
                             placeholder="Digite a mensagem que aparecerá para todos..."
-                            className="w-full bg-background-elevated border border-white/10 rounded-xl px-4 py-2.5 text-white placeholder-text-muted focus:outline-none focus:border-purple-500/50 transition-all font-medium resize-none"
+                            className="nf-admin-form-control nf-admin-form-control--textarea"
                         />
                     </div>
 
                     <div>
-                        <label className="block text-xs font-bold uppercase text-text-subtle mb-1.5">Tipo de Alerta</label>
-                        <div className="grid grid-cols-4 gap-2">
+                        <label className="nf-admin-form-label">Tipo de Alerta</label>
+                        <div className="nf-admin-broadcast-types">
                             {(['info', 'success', 'warning', 'error'] as const).map((t) => (
                                 <button
                                     key={t}
                                     onClick={() => setType(t)}
-                                    className={`px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-wider border transition-all
-                                        ${type === t
-                                            ? t === 'info' ? 'bg-blue-500/20 border-blue-500/50 text-blue-400'
-                                                : t === 'success' ? 'bg-green-500/20 border-green-500/50 text-green-400'
-                                                    : t === 'warning' ? 'bg-orange-500/20 border-orange-500/50 text-orange-400'
-                                                        : 'bg-red-500/20 border-red-500/50 text-red-400'
-                                            : 'bg-white/5 border-white/10 text-text-muted hover:bg-white/10'
-                                        }`}
+                                    className={`nf-admin-broadcast-type nf-admin-broadcast-type--${t} ${type === t ? 'nf-admin-broadcast-type--selected' : ''}`}
                                 >
                                     {t}
                                 </button>
@@ -101,21 +94,21 @@ export default function BroadcastModal({ isOpen, onClose }: BroadcastModalProps)
                 </div>
 
                 {/* Footer */}
-                <div className="px-6 py-4 border-t border-white/5 bg-white/[0.02] flex justify-end gap-3">
+                <div className="nf-admin-modal-footer">
                     <button
                         onClick={onClose}
-                        className="px-4 py-2 text-sm font-bold text-text-muted hover:text-white transition-colors"
+                        className="nf-admin-modal-cancel"
                     >
                         Cancelar
                     </button>
                     <button
                         onClick={handleSend}
                         disabled={loading}
-                        className="px-6 py-2 bg-purple-500 hover:bg-purple-600 text-white rounded-xl font-bold text-sm transition-all shadow-lg shadow-purple-500/20 disabled:opacity-50 flex items-center gap-2"
+                        className="nf-admin-modal-submit"
                     >
                         {loading ? 'Enviando...' : (
                             <>
-                                <span className="material-symbols-outlined text-[18px]">send</span>
+                                <span className="material-symbols-outlined">send</span>
                                 Enviar para Todos
                             </>
                         )}

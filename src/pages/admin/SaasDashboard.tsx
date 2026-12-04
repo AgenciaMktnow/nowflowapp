@@ -79,26 +79,26 @@ export default function SaasDashboard() {
         m.owner_email.toLowerCase().includes(filter.toLowerCase())
     );
 
-    if (loading) return <div className="flex h-screen items-center justify-center text-text-muted bg-background-elevated">Carregando Admin Console...</div>;
+    if (loading) return <div className="nf-saas-loading">Carregando Admin Console...</div>;
 
     return (
-        <div className="min-h-screen bg-background-elevated">
+        <div className="nf-saas-page">
             {/* Standard Header */}
             <Header
                 title="SaaS Console"
                 rightElement={
-                    <div className="flex items-center gap-2">
+                    <div className="nf-saas-header-actions">
                         <button
                             onClick={() => setIsBroadcastModalOpen(true)}
-                            className="bg-purple-500/10 hover:bg-purple-500/20 text-purple-400 border border-purple-500/20 px-3 py-1.5 rounded-lg flex items-center gap-2 transition-all mr-2"
+                            className="nf-saas-broadcast-button"
                             title="Enviar Broadcast Geral"
                         >
-                            <span className="material-symbols-outlined text-[18px]">campaign</span>
-                            <span className="text-xs font-bold uppercase tracking-wider">Broadcast</span>
+                            <span className="material-symbols-outlined">campaign</span>
+                            <span>Broadcast</span>
                         </button>
-                        <div className="flex items-center gap-2 bg-surface-mixed px-3 py-1.5 rounded-lg border border-white/5">
-                            <span className="text-text-subtle text-[10px] uppercase font-bold tracking-widest">Total ARR</span>
-                            <span className="text-sm font-bold text-white">R$ --</span>
+                        <div className="nf-saas-arr-chip">
+                            <span>Total ARR</span>
+                            <span>R$ --</span>
                         </div>
                     </div>
                 }
@@ -109,31 +109,25 @@ export default function SaasDashboard() {
                 onClose={() => setIsBroadcastModalOpen(false)}
             />
 
-            <div className="p-8 max-w-[1600px] mx-auto">
+            <div className="nf-saas-content">
                 {/* Tab Navigation */}
-                <div className="mb-8 flex gap-2 border-b border-white/5">
+                <div className="nf-saas-tabs">
                     <button
                         onClick={() => setActiveTab('infrastructure')}
-                        className={`px-6 py-3 text-sm font-bold uppercase tracking-wider transition-all relative ${activeTab === 'infrastructure'
-                            ? 'text-primary'
-                            : 'text-text-subtle hover:text-text-light'
-                            }`}
+                        className={`nf-saas-tab ${activeTab === 'infrastructure' ? 'nf-saas-tab--active' : ''}`}
                     >
                         Infraestrutura
                         {activeTab === 'infrastructure' && (
-                            <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary"></div>
+                            <div className="nf-saas-tab-indicator"></div>
                         )}
                     </button>
                     <button
                         onClick={() => setActiveTab('financial')}
-                        className={`px-6 py-3 text-sm font-bold uppercase tracking-wider transition-all relative ${activeTab === 'financial'
-                            ? 'text-primary'
-                            : 'text-text-subtle hover:text-text-light'
-                            }`}
+                        className={`nf-saas-tab ${activeTab === 'financial' ? 'nf-saas-tab--active' : ''}`}
                     >
                         Financeiro
                         {activeTab === 'financial' && (
-                            <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary"></div>
+                            <div className="nf-saas-tab-indicator"></div>
                         )}
                     </button>
                 </div>
@@ -142,30 +136,30 @@ export default function SaasDashboard() {
                 {activeTab === 'infrastructure' && (
                     <>
                         {/* Global Infrastructure Status - Energy Board */}
-                        <div className="mb-8 bg-surface-panel border border-white/5 rounded-2xl p-6 relative overflow-hidden shadow-2xl">
-                            <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
+                        <div className="nf-saas-infrastructure-card">
+                            <div className="nf-saas-decoration"></div>
 
-                            <h2 className="text-sm font-bold text-text-subtle uppercase tracking-widest mb-6 flex items-center gap-2">
-                                <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                            <h2 className="nf-saas-section-title">
+                                <span className="nf-saas-health-dot"></span>
                                 Status Global da Infraestrutura
                             </h2>
 
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+                            <div className="nf-saas-infrastructure-grid">
                                 {/* Database Health */}
-                                <div className="flex flex-col gap-4">
-                                    <div className="flex justify-between items-end">
-                                        <div className="flex items-center gap-2">
-                                            <span className="material-symbols-outlined text-blue-400">database</span>
+                                <div className="nf-saas-resource">
+                                    <div className="nf-saas-resource-heading">
+                                        <div className="nf-saas-resource-name">
+                                            <span className="material-symbols-outlined nf-saas-icon--blue">database</span>
                                             <div>
-                                                <div className="text-xs font-bold uppercase text-text-subtle">Database Size</div>
-                                                <div className="text-2xl font-bold text-white">
-                                                    {systemStats ? (systemStats.db_size_bytes / 1024 / 1024).toFixed(1) : '--'} <span className="text-sm font-normal text-text-muted">MB</span>
+                                                <div className="nf-saas-resource-label">Database Size</div>
+                                                <div className="nf-saas-resource-value">
+                                                    {systemStats ? (systemStats.db_size_bytes / 1024 / 1024).toFixed(1) : '--'} <span>MB</span>
                                                 </div>
                                             </div>
                                         </div>
-                                        <div className="text-right">
-                                            <div className="text-xs text-text-muted mb-1">Limite Plano Free</div>
-                                            <div className="text-sm font-bold text-white">500 MB</div>
+                                        <div className="nf-saas-resource-limit">
+                                            <div>Limite Plano Free</div>
+                                            <strong>500 MB</strong>
                                         </div>
                                     </div>
                                     <QuotaProgressBar
@@ -174,38 +168,38 @@ export default function SaasDashboard() {
                                         label="MB"
                                         showText={false}
                                     />
-                                    <div className="flex justify-between items-center text-xs h-5">
-                                        <span className="text-text-muted flex items-center gap-1">
-                                            <span className="material-symbols-outlined text-[14px]">info</span>
+                                    <div className="nf-saas-resource-footnote">
+                                        <span>
+                                            <span className="material-symbols-outlined">info</span>
                                             Custo excedente: $0.125/GB
                                         </span>
                                         {systemStats && (systemStats.db_size_bytes / 1024 / 1024) > 500 ? (
-                                            <span className="text-red-400 font-bold animate-pulse flex items-center gap-1 bg-red-500/10 px-2 py-0.5 rounded-full">
-                                                <span className="material-symbols-outlined text-[16px]">priority_high</span> Upgrade Requerido
+                                            <span className="nf-saas-quota-status nf-saas-quota-status--danger">
+                                                <span className="material-symbols-outlined">priority_high</span> Upgrade Requerido
                                             </span>
                                         ) : (
-                                            <span className="text-green-400 font-bold flex items-center gap-1 bg-green-500/10 px-2 py-0.5 rounded-full">
-                                                <span className="material-symbols-outlined text-[16px]">check_circle</span> Dentro da Cota
+                                            <span className="nf-saas-quota-status nf-saas-quota-status--success">
+                                                <span className="material-symbols-outlined">check_circle</span> Dentro da Cota
                                             </span>
                                         )}
                                     </div>
                                 </div>
 
                                 {/* Storage Health */}
-                                <div className="flex flex-col gap-4">
-                                    <div className="flex justify-between items-end">
-                                        <div className="flex items-center gap-2">
-                                            <span className="material-symbols-outlined text-orange-400">cloud_upload</span>
+                                <div className="nf-saas-resource">
+                                    <div className="nf-saas-resource-heading">
+                                        <div className="nf-saas-resource-name">
+                                            <span className="material-symbols-outlined nf-saas-icon--orange">cloud_upload</span>
                                             <div>
-                                                <div className="text-xs font-bold uppercase text-text-subtle">Storage Size</div>
-                                                <div className="text-2xl font-bold text-white">
-                                                    {systemStats ? (systemStats.storage_size_bytes / 1024 / 1024).toFixed(1) : '--'} <span className="text-sm font-normal text-text-muted">MB</span>
+                                                <div className="nf-saas-resource-label">Storage Size</div>
+                                                <div className="nf-saas-resource-value">
+                                                    {systemStats ? (systemStats.storage_size_bytes / 1024 / 1024).toFixed(1) : '--'} <span>MB</span>
                                                 </div>
                                             </div>
                                         </div>
-                                        <div className="text-right">
-                                            <div className="text-xs text-text-muted mb-1">Limite Plano Free</div>
-                                            <div className="text-sm font-bold text-white">1024 MB</div>
+                                        <div className="nf-saas-resource-limit">
+                                            <div>Limite Plano Free</div>
+                                            <strong>1024 MB</strong>
                                         </div>
                                     </div>
                                     <QuotaProgressBar
@@ -214,18 +208,18 @@ export default function SaasDashboard() {
                                         label="MB"
                                         showText={false}
                                     />
-                                    <div className="flex justify-between items-center text-xs h-5">
-                                        <span className="text-text-muted flex items-center gap-1">
-                                            <span className="material-symbols-outlined text-[14px]">info</span>
+                                    <div className="nf-saas-resource-footnote">
+                                        <span>
+                                            <span className="material-symbols-outlined">info</span>
                                             Custo excedente: $0.021/GB
                                         </span>
                                         {systemStats && (systemStats.storage_size_bytes / 1024 / 1024) > 1024 ? (
-                                            <span className="text-red-400 font-bold animate-pulse flex items-center gap-1 bg-red-500/10 px-2 py-0.5 rounded-full">
-                                                <span className="material-symbols-outlined text-[16px]">priority_high</span> Upgrade Requerido
+                                            <span className="nf-saas-quota-status nf-saas-quota-status--danger">
+                                                <span className="material-symbols-outlined">priority_high</span> Upgrade Requerido
                                             </span>
                                         ) : (
-                                            <span className="text-green-400 font-bold flex items-center gap-1 bg-green-500/10 px-2 py-0.5 rounded-full">
-                                                <span className="material-symbols-outlined text-[16px]">check_circle</span> Dentro da Cota
+                                            <span className="nf-saas-quota-status nf-saas-quota-status--success">
+                                                <span className="material-symbols-outlined">check_circle</span> Dentro da Cota
                                             </span>
                                         )}
                                     </div>
@@ -234,33 +228,33 @@ export default function SaasDashboard() {
                         </div>
 
                         {/* KPIs Grid */}
-                        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-                            <div className="bg-background-card p-6 rounded-2xl border border-border-green/20">
-                                <div className="text-text-subtle text-xs font-bold uppercase mb-2">Total Organizações</div>
-                                <div className="text-3xl font-display font-bold text-white">{totalOrgs}</div>
+                        <div className="nf-saas-kpi-grid">
+                            <div className="nf-saas-kpi-card">
+                                <div className="nf-saas-kpi-label">Total Organizações</div>
+                                <div className="nf-saas-kpi-value">{totalOrgs}</div>
                             </div>
-                            <div className="bg-background-card p-6 rounded-2xl border border-border-green/20">
-                                <div className="text-text-subtle text-xs font-bold uppercase mb-2">Empresas Ativas</div>
-                                <div className="text-3xl font-display font-bold text-primary">{activeOrgs}</div>
+                            <div className="nf-saas-kpi-card">
+                                <div className="nf-saas-kpi-label">Empresas Ativas</div>
+                                <div className="nf-saas-kpi-value nf-saas-kpi-value--accent">{activeOrgs}</div>
                             </div>
-                            <div className="bg-background-card p-6 rounded-2xl border border-border-green/20">
-                                <div className="text-text-subtle text-xs font-bold uppercase mb-2">Total Usuários</div>
-                                <div className="text-3xl font-display font-bold text-blue-400">{totalUsers}</div>
+                            <div className="nf-saas-kpi-card">
+                                <div className="nf-saas-kpi-label">Total Usuários</div>
+                                <div className="nf-saas-kpi-value nf-saas-kpi-value--blue">{totalUsers}</div>
                             </div>
-                            <div className="bg-background-card p-6 rounded-2xl border border-border-green/20">
-                                <div className="text-text-subtle text-xs font-bold uppercase mb-2">Saúde Storage</div>
-                                <div className="text-3xl font-display font-bold text-text-muted">Safe</div>
+                            <div className="nf-saas-kpi-card">
+                                <div className="nf-saas-kpi-label">Saúde Storage</div>
+                                <div className="nf-saas-kpi-value nf-saas-kpi-value--muted">Safe</div>
                             </div>
                         </div>
 
                         {/* Header Actions & Filter */}
-                        <div className="mb-6 flex justify-between items-center">
-                            <div className="relative w-full max-w-sm group">
-                                <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-text-muted group-focus-within:text-primary transition-colors">search</span>
+                        <div className="nf-saas-filter-row">
+                            <div className="nf-saas-search-wrap">
+                                <span className="material-symbols-outlined">search</span>
                                 <input
                                     type="text"
                                     placeholder="Buscar empresa ou email..."
-                                    className="w-full bg-[#1A1D21] border border-white/5 rounded-xl py-2.5 pl-10 pr-4 text-sm text-white placeholder-text-muted focus:outline-none focus:border-primary/50 transition-all font-medium"
+                                    className="nf-saas-search-input"
                                     value={filter}
                                     onChange={e => setFilter(e.target.value)}
                                 />
@@ -268,18 +262,18 @@ export default function SaasDashboard() {
                         </div>
 
                         {/* Data Grid */}
-                        <div className="bg-background-card rounded-2xl border border-border-green/20 overflow-hidden shadow-sm">
-                            <div className="overflow-x-auto">
-                                <table className="w-full text-left border-collapse">
+                        <div className="nf-saas-table-card">
+                            <div className="nf-saas-table-scroll">
+                                <table className="nf-saas-table">
                                     <thead>
-                                        <tr className="border-b border-white/5 bg-white/[0.02]">
-                                            <th className="p-4 text-[10px] font-bold uppercase text-text-subtle tracking-wider">Empresa</th>
-                                            <th className="p-4 text-[10px] font-bold uppercase text-text-subtle tracking-wider">Dono (Admin)</th>
-                                            <th className="p-4 text-[10px] font-bold uppercase text-text-subtle tracking-wider text-center">Cadastro</th>
-                                            <th className="p-4 text-[10px] font-bold uppercase text-text-subtle tracking-wider text-center">Plano</th>
-                                            <th className="p-4 text-[10px] font-bold uppercase text-text-subtle tracking-wider text-center">Status</th>
-                                            <th className="p-4 text-[10px] font-bold uppercase text-text-subtle tracking-wider text-center">Uso</th>
-                                            <th className="p-4 text-[10px] font-bold uppercase text-text-subtle tracking-wider text-right">Ações</th>
+                                        <tr className="nf-saas-table-heading">
+                                            <th>Empresa</th>
+                                            <th>Dono (Admin)</th>
+                                            <th className="nf-saas-cell--center">Cadastro</th>
+                                            <th className="nf-saas-cell--center">Plano</th>
+                                            <th className="nf-saas-cell--center">Status</th>
+                                            <th className="nf-saas-cell--center">Uso</th>
+                                            <th className="nf-saas-cell--right">Ações</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -287,43 +281,37 @@ export default function SaasDashboard() {
                                             <tr
                                                 key={org.org_id}
                                                 onClick={() => setSelectedOrgId(org.org_id)}
-                                                className="border-b border-border-green/5 hover:bg-white/5 transition-colors cursor-pointer group"
+                                                className="nf-saas-table-row"
                                             >
-                                                <td className="p-4">
-                                                    <div className="font-bold text-white text-sm group-hover:text-primary transition-colors">{org.org_name}</div>
-                                                    <div className="text-[10px] text-text-subtle font-mono mt-0.5 opacity-50">{org.org_id.slice(0, 8)}...</div>
+                                                <td>
+                                                    <div className="nf-saas-org-name">{org.org_name}</div>
+                                                    <div className="nf-saas-org-id">{org.org_id.slice(0, 8)}...</div>
                                                 </td>
-                                                <td className="p-4 text-text-light text-sm">{org.owner_email}</td>
-                                                <td className="p-4 text-center text-xs text-text-muted">
+                                                <td className="nf-saas-owner-email">{org.owner_email}</td>
+                                                <td className="nf-saas-cell--center">
                                                     {new Date(org.created_at).toLocaleDateString()}
                                                 </td>
-                                                <td className="p-4 text-center">
-                                                    <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider
-                                            ${org.plan_type === 'ENTERPRISE' ? 'bg-purple-500/10 text-purple-400 border border-purple-500/20' :
-                                                            org.plan_type === 'PRO' ? 'bg-blue-500/10 text-blue-400 border border-blue-500/20' :
-                                                                'bg-white/5 text-gray-400 border border-white/10'}`}>
+                                                <td className="nf-saas-cell--center">
+                                                    <span className={`nf-saas-plan-badge ${org.plan_type === 'ENTERPRISE' ? 'nf-saas-plan-badge--enterprise' : org.plan_type === 'PRO' ? 'nf-saas-plan-badge--pro' : 'nf-saas-plan-badge--free'}`}>
                                                         {org.plan_type}
                                                     </span>
                                                 </td>
-                                                <td className="p-4 text-center">
-                                                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider inline-flex items-center gap-1.5
-                                            ${org.status === 'active' ? 'bg-green-500/10 text-green-400 border border-green-500/20' :
-                                                            org.status === 'trialing' ? 'bg-blue-500/10 text-blue-400 border border-blue-500/20' :
-                                                                'bg-red-500/10 text-red-400 border border-red-500/20'}`}>
-                                                        <span className={`w-1.5 h-1.5 rounded-full ${org.status === 'active' ? 'bg-green-400' : org.status === 'trialing' ? 'bg-blue-400' : 'bg-red-400'}`}></span>
+                                                <td className="nf-saas-cell--center">
+                                                    <span className={`nf-saas-status-badge ${org.status === 'active' ? 'nf-saas-status-badge--active' : org.status === 'trialing' ? 'nf-saas-status-badge--trial' : 'nf-saas-status-badge--inactive'}`}>
+                                                        <span className={`nf-saas-status-dot ${org.status === 'active' ? 'nf-saas-status-dot--success' : org.status === 'trialing' ? 'nf-saas-status-dot--info' : 'nf-saas-status-dot--danger'}`}></span>
                                                         {org.status}
                                                     </span>
                                                 </td>
-                                                <td className="p-4 text-center text-text-muted">
-                                                    <div className="flex flex-col gap-1 items-center">
-                                                        <div className="w-24">
+                                                <td className="nf-saas-cell--center nf-saas-cell--muted">
+                                                    <div className="nf-saas-usage-cell">
+                                                        <div className="nf-saas-quota-wrap">
                                                             <QuotaProgressBar current={org.user_count} max={org.max_users} label="users" compact showText={false} />
                                                         </div>
-                                                        <span className="text-[10px] opacity-60">{org.user_count} users</span>
+                                                        <span>{org.user_count} users</span>
                                                     </div>
                                                 </td>
-                                                <td className="p-4 text-right">
-                                                    <div className="flex justify-end gap-2" onClick={e => e.stopPropagation()}>
+                                                <td className="nf-saas-cell--right">
+                                                    <div className="nf-saas-row-actions" onClick={e => e.stopPropagation()}>
                                                         <button
                                                             onClick={() => {
                                                                 if (confirm(`Acessar a conta de ${org.org_name}?`)) {
@@ -331,18 +319,18 @@ export default function SaasDashboard() {
                                                                     window.location.href = '/dashboard';
                                                                 }
                                                             }}
-                                                            className="flex items-center justify-center w-8 h-8 rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-black transition-all"
+                                                            className="nf-saas-action-button nf-saas-action-button--primary"
                                                             title="Acessar Conta (Impersonate)"
                                                         >
-                                                            <span className="material-symbols-outlined text-lg">visibility</span>
+                                                            <span className="material-symbols-outlined">visibility</span>
                                                         </button>
 
                                                         <button
                                                             onClick={(e) => handlePlanChange(e, org.org_id, 'ENTERPRISE', org.status)}
-                                                            className="flex items-center justify-center w-8 h-8 rounded-lg hover:bg-white/10 text-text-subtle hover:text-yellow-400 transition-all"
+                                                            className="nf-saas-action-button nf-saas-action-button--promote"
                                                             title="Promover para Enterprise"
                                                         >
-                                                            <span className="material-symbols-outlined text-lg">workspace_premium</span>
+                                                            <span className="material-symbols-outlined">workspace_premium</span>
                                                         </button>
                                                     </div>
                                                 </td>
@@ -365,16 +353,16 @@ export default function SaasDashboard() {
                 {activeTab === 'financial' && (
                     <>
                         {/* Summary Cards */}
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                        <div className="nf-saas-financial-summary">
                             {/* MRR Total */}
-                            <div className="bg-surface-panel border border-white/5 rounded-2xl p-6">
-                                <div className="flex items-center gap-3 mb-4">
-                                    <div className="p-2 bg-green-500/10 rounded-lg text-green-400">
-                                        <span className="material-symbols-outlined text-2xl">payments</span>
+                            <div className="nf-saas-financial-card">
+                                <div className="nf-saas-financial-card-content">
+                                    <div className="nf-saas-financial-icon nf-saas-financial-icon--green">
+                                        <span className="material-symbols-outlined">payments</span>
                                     </div>
                                     <div>
-                                        <div className="text-[10px] font-bold uppercase text-text-subtle tracking-wider">MRR Total</div>
-                                        <div className="text-2xl font-bold text-white font-display">
+                                        <div className="nf-saas-financial-label">MRR Total</div>
+                                        <div className="nf-saas-financial-value">
                                             R$ {metrics.reduce((acc, org) => {
                                                 if (org.status !== 'active') return acc;
                                                 const price = org.plan_type === 'ENTERPRISE' ? 299 : org.plan_type === 'PRO' ? 99 : 0;
@@ -386,14 +374,14 @@ export default function SaasDashboard() {
                             </div>
 
                             {/* Custo Operacional */}
-                            <div className="bg-surface-panel border border-white/5 rounded-2xl p-6">
-                                <div className="flex items-center gap-3 mb-4">
-                                    <div className="p-2 bg-orange-500/10 rounded-lg text-orange-400">
-                                        <span className="material-symbols-outlined text-2xl">trending_down</span>
+                            <div className="nf-saas-financial-card">
+                                <div className="nf-saas-financial-card-content">
+                                    <div className="nf-saas-financial-icon nf-saas-financial-icon--orange">
+                                        <span className="material-symbols-outlined">trending_down</span>
                                     </div>
                                     <div>
-                                        <div className="text-[10px] font-bold uppercase text-text-subtle tracking-wider">Custo Operacional</div>
-                                        <div className="text-2xl font-bold text-white font-display">
+                                        <div className="nf-saas-financial-label">Custo Operacional</div>
+                                        <div className="nf-saas-financial-value">
                                             R$ {metrics.reduce((acc, org) => {
                                                 const storageCost = (org.storage_size_mb / 1024) * 0.50;
                                                 const userCost = org.user_count * 0.50;
@@ -405,14 +393,14 @@ export default function SaasDashboard() {
                             </div>
 
                             {/* Margem Bruta */}
-                            <div className="bg-surface-panel border border-white/5 rounded-2xl p-6">
-                                <div className="flex items-center gap-3 mb-4">
-                                    <div className="p-2 bg-blue-500/10 rounded-lg text-blue-400">
-                                        <span className="material-symbols-outlined text-2xl">analytics</span>
+                            <div className="nf-saas-financial-card">
+                                <div className="nf-saas-financial-card-content">
+                                    <div className="nf-saas-financial-icon nf-saas-financial-icon--blue">
+                                        <span className="material-symbols-outlined">analytics</span>
                                     </div>
                                     <div>
-                                        <div className="text-[10px] font-bold uppercase text-text-subtle tracking-wider">Margem Bruta</div>
-                                        <div className="text-2xl font-bold text-white font-display">
+                                        <div className="nf-saas-financial-label">Margem Bruta</div>
+                                        <div className="nf-saas-financial-value">
                                             {(() => {
                                                 const revenue = metrics.reduce((acc, org) => {
                                                     if (org.status !== 'active') return acc;
@@ -433,52 +421,52 @@ export default function SaasDashboard() {
                             </div>
 
                             {/* Churn Risk */}
-                            <div className="bg-surface-panel border border-red-500/20 rounded-2xl p-6 relative overflow-hidden">
-                                <div className="absolute top-0 right-0 w-32 h-32 bg-red-500/5 rounded-full blur-2xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
-                                <div className="flex items-center gap-3 mb-4">
-                                    <div className="p-2 bg-red-500/10 rounded-lg text-red-400 animate-pulse">
-                                        <span className="material-symbols-outlined text-2xl">warning</span>
+                            <div className="nf-saas-financial-card nf-saas-financial-card--risk">
+                                <div className="nf-saas-risk-decoration"></div>
+                                <div className="nf-saas-financial-card-content">
+                                    <div className="nf-saas-financial-icon nf-saas-financial-icon--danger">
+                                        <span className="material-symbols-outlined">warning</span>
                                     </div>
                                     <div>
-                                        <div className="text-[10px] font-bold uppercase text-text-subtle tracking-wider">Risco de Churn</div>
-                                        <div className="text-2xl font-bold text-white font-display">
+                                        <div className="nf-saas-financial-label">Risco de Churn</div>
+                                        <div className="nf-saas-financial-value">
                                             {metrics.filter(m => {
                                                 const health = Math.min(100, Math.max(0, (m.tasks_last_7d * 5) + (m.user_count > 0 ? 50 : 0)));
                                                 return health < 30 && m.status === 'active';
-                                            }).length} <span className="text-sm font-normal text-text-muted">Empresas</span>
+                                            }).length} <span>Empresas</span>
                                         </div>
                                     </div>
                                 </div>
-                                <p className="text-[10px] text-red-400 uppercase font-bold tracking-widest bg-red-500/10 inline-block px-2 py-1 rounded border border-red-500/20">
+                                <p className="nf-saas-risk-label">
                                     Atenção Necessária
                                 </p>
                             </div>
                         </div>
 
                         {/* Charts Section */}
-                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                        <div className="nf-saas-charts-grid">
                             <RevenueGrowthChart data={growthData} isLoading={loading} />
                             <UserGrowthChart data={growthData} isLoading={loading} />
                         </div>
 
                         {/* Feature Heatmap */}
-                        <div className="mb-8">
+                        <div className="nf-saas-feature-chart">
                             <FeatureUsageChart data={featureUsage} isLoading={loading} />
                         </div>
 
                         {/* Profitability Table */}
-                        <div className="bg-background-card rounded-2xl border border-border-green/20 overflow-hidden shadow-sm">
-                            <div className="overflow-x-auto">
-                                <table className="w-full text-left border-collapse">
+                        <div className="nf-saas-table-card">
+                            <div className="nf-saas-table-scroll">
+                                <table className="nf-saas-table">
                                     <thead>
-                                        <tr className="border-b border-white/5 bg-white/[0.02]">
-                                            <th className="p-4 text-[10px] font-bold uppercase text-text-subtle tracking-wider">Empresa</th>
-                                            <th className="p-4 text-[10px] font-bold uppercase text-text-subtle tracking-wider text-center">Plano</th>
-                                            <th className="p-4 text-[10px] font-bold uppercase text-text-subtle tracking-wider text-right">Receita</th>
-                                            <th className="p-4 text-[10px] font-bold uppercase text-text-subtle tracking-wider text-center">Status Pgto</th>
-                                            <th className="p-4 text-[10px] font-bold uppercase text-text-subtle tracking-wider text-right">Custo Infra</th>
-                                            <th className="p-4 text-[10px] font-bold uppercase text-text-subtle tracking-wider text-right">Margem Líquida</th>
-                                            <th className="p-4 text-[10px] font-bold uppercase text-text-subtle tracking-wider text-center">Saúde (Churn Risk)</th>
+                                        <tr className="nf-saas-table-heading">
+                                            <th>Empresa</th>
+                                            <th className="nf-saas-cell--center">Plano</th>
+                                            <th className="nf-saas-cell--right">Receita</th>
+                                            <th className="nf-saas-cell--center">Status Pgto</th>
+                                            <th className="nf-saas-cell--right">Custo Infra</th>
+                                            <th className="nf-saas-cell--right">Margem Líquida</th>
+                                            <th className="nf-saas-cell--center">Saúde (Churn Risk)</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -503,24 +491,21 @@ export default function SaasDashboard() {
                                             return (
                                                 <tr
                                                     key={org.org_id}
-                                                    className="border-b border-border-green/5 hover:bg-white/5 transition-colors cursor-pointer"
+                                                    className="nf-saas-table-row"
                                                     onClick={() => setSelectedOrgId(org.org_id)}
                                                 >
-                                                    <td className="p-4">
-                                                        <div className="font-bold text-white text-sm">{org.org_name}</div>
-                                                        <div className="text-[10px] text-text-subtle mt-0.5">{org.user_count} users • {(org.storage_size_mb / 1024).toFixed(2)} GB</div>
+                                                    <td>
+                                                        <div className="nf-saas-org-name">{org.org_name}</div>
+                                                        <div className="nf-saas-org-meta">{org.user_count} users • {(org.storage_size_mb / 1024).toFixed(2)} GB</div>
                                                     </td>
-                                                    <td className="p-4 text-center">
-                                                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider
-                                                        ${org.plan_type === 'ENTERPRISE' ? 'bg-purple-500/10 text-purple-400 border border-purple-500/20' :
-                                                                org.plan_type === 'PRO' ? 'bg-blue-500/10 text-blue-400 border border-blue-500/20' :
-                                                                    'bg-white/5 text-gray-400 border border-white/10'}`}>
+                                                    <td className="nf-saas-cell--center">
+                                                        <span className={`nf-saas-plan-badge ${org.plan_type === 'ENTERPRISE' ? 'nf-saas-plan-badge--enterprise' : org.plan_type === 'PRO' ? 'nf-saas-plan-badge--pro' : 'nf-saas-plan-badge--free'}`}>
                                                             {org.plan_type}
                                                         </span>
                                                     </td>
-                                                    <td className="p-4 text-right font-bold text-white">R$ {revenue.toFixed(2)}</td>
-                                                    <td className="p-4 text-center">
-                                                        <div className="flex items-center justify-center gap-2">
+                                                    <td className="nf-saas-cell--right nf-saas-cell--value">R$ {revenue.toFixed(2)}</td>
+                                                    <td className="nf-saas-cell--center">
+                                                        <div className="nf-saas-payment-cell">
                                                             {/* Payment Status Badge */}
                                                             {(() => {
                                                                 // Mock payment status logic (can be replaced with real data)
@@ -529,11 +514,8 @@ export default function SaasDashboard() {
 
                                                                 return (
                                                                     <>
-                                                                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider inline-flex items-center gap-1.5
-                                                                        ${isPaid ? 'bg-green-500/10 text-green-400 border border-green-500/20' :
-                                                                                isPending ? 'bg-yellow-500/10 text-yellow-400 border border-yellow-500/20' :
-                                                                                    'bg-red-500/10 text-red-400 border border-red-500/20'}`}>
-                                                                            <span className={`w-1.5 h-1.5 rounded-full ${isPaid ? 'bg-green-400' : isPending ? 'bg-yellow-400' : 'bg-red-400'}`}></span>
+                                                                        <span className={`nf-saas-payment-badge ${isPaid ? 'nf-saas-payment-badge--paid' : isPending ? 'nf-saas-payment-badge--pending' : 'nf-saas-payment-badge--overdue'}`}>
+                                                                            <span className={`nf-saas-status-dot ${isPaid ? 'nf-saas-status-dot--success' : isPending ? 'nf-saas-status-dot--warning' : 'nf-saas-status-dot--danger'}`}></span>
                                                                             {isPaid ? 'Pago' : isPending ? 'Pendente' : 'Atrasado'}
                                                                         </span>
                                                                         {/* Payment Reminder Button */}
@@ -543,10 +525,10 @@ export default function SaasDashboard() {
                                                                                     e.stopPropagation();
                                                                                     toast.info(`Lembrete de pagamento enviado para ${org.org_name}`);
                                                                                 }}
-                                                                                className="flex items-center justify-center w-7 h-7 rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-black transition-all"
+                                                                                className="nf-saas-action-button nf-saas-action-button--primary"
                                                                                 title="Enviar Lembrete de Pagamento"
                                                                             >
-                                                                                <span className="material-symbols-outlined text-sm">send</span>
+                                                                                <span className="material-symbols-outlined">send</span>
                                                                             </button>
                                                                         )}
                                                                     </>
@@ -554,7 +536,7 @@ export default function SaasDashboard() {
                                                             })()}
                                                         </div>
                                                     </td>
-                                                    <td className="p-4 text-right text-text-muted">
+                                                    <td className="nf-saas-cell--right nf-saas-cell--muted">
                                                         <CostTooltip
                                                             totalCost={totalCost}
                                                             userCount={org.user_count}
@@ -563,24 +545,21 @@ export default function SaasDashboard() {
                                                             storageCost={storageCost}
                                                         />
                                                     </td>
-                                                    <td className="p-4 text-right">
-                                                        <span className={`px-2 py-1 rounded-lg font-bold text-sm
-                                                        ${margin > 70 ? 'bg-green-500/10 text-green-400' :
-                                                                margin < 30 ? 'bg-orange-500/10 text-orange-400' :
-                                                                    'text-white'}`}>
+                                                    <td className="nf-saas-cell--right">
+                                                        <span className={`nf-saas-margin-badge ${margin > 70 ? 'nf-saas-margin-badge--good' : margin < 30 ? 'nf-saas-margin-badge--low' : ''}`}>
                                                             {margin.toFixed(1)}%
                                                         </span>
                                                     </td>
-                                                    <td className="p-4 text-center">
-                                                        <div className="flex items-center justify-center gap-2">
+                                                    <td className="nf-saas-cell--center">
+                                                        <div className="nf-saas-health-cell">
                                                             {/* Health Bar */}
-                                                            <div className="w-16 h-1.5 bg-white/10 rounded-full overflow-hidden">
+                                                            <div className="nf-saas-health-track">
                                                                 <div
-                                                                    className={`h-full rounded-full ${healthScore > 70 ? 'bg-green-400 shadow-[0_0_10px_rgba(74,222,128,0.5)]' : healthScore > 30 ? 'bg-yellow-400' : 'bg-red-500 animate-pulse'}`}
+                                                                    className={`nf-saas-health-fill ${healthScore > 70 ? 'nf-saas-health-fill--good' : healthScore > 30 ? 'nf-saas-health-fill--warning' : 'nf-saas-health-fill--danger'}`}
                                                                     style={{ width: `${healthScore}%` }}
                                                                 ></div>
                                                             </div>
-                                                            <span className={`text-[10px] font-bold ${healthScore < 30 ? 'text-red-400' : 'text-text-muted'}`}>
+                                                            <span className={`nf-saas-health-value ${healthScore < 30 ? 'nf-saas-health-value--danger' : ''}`}>
                                                                 {healthScore}%
                                                             </span>
                                                         </div>

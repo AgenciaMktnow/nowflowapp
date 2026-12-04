@@ -56,79 +56,79 @@ export default function Settings() {
 
 
     return (
-        <div className="flex-1 flex flex-col h-full overflow-hidden relative bg-background-dark">
+        <div className="nf-settings-shell">
             <Header
                 title="Configurações"
             />
 
-            <div className="flex-1 overflow-y-auto p-8 pb-20 scroll-smooth">
+            <div className="nf-settings-scroll">
                 {/* Tabs Navigation */}
-                <div className="max-w-[1400px] mx-auto mb-8 border-b border-border-green/30">
-                    <div className="flex items-center gap-8 overflow-x-auto">
+                <div className="nf-settings-navigation-wrap">
+                    <div className="nf-settings-navigation">
                         <button
                             onClick={() => handleTabChange('general')}
-                            className={`pb-4 text-sm font-medium transition-colors relative whitespace-nowrap ${activeTab === 'general' ? 'text-primary' : 'text-text-muted hover:text-white'}`}
+                            className={`nf-settings-tab ${activeTab === 'general' ? 'nf-settings-tab--active' : ''}`}
                         >
                             Geral
-                            {activeTab === 'general' && <span className="absolute bottom-0 left-0 w-full h-0.5 bg-primary rounded-t-full shadow-neon"></span>}
+                            {activeTab === 'general' && <span className="nf-settings-tab-indicator"></span>}
                         </button>
                         <button
                             onClick={() => handleTabChange('clients')}
-                            className={`pb-4 text-sm font-medium transition-colors relative whitespace-nowrap ${activeTab === 'clients' ? 'text-primary' : 'text-text-muted hover:text-white'}`}
+                            className={`nf-settings-tab ${activeTab === 'clients' ? 'nf-settings-tab--active' : ''}`}
                         >
                             Clientes
-                            {activeTab === 'clients' && <span className="absolute bottom-0 left-0 w-full h-0.5 bg-primary rounded-t-full shadow-neon"></span>}
+                            {activeTab === 'clients' && <span className="nf-settings-tab-indicator"></span>}
                         </button>
                         <button
                             onClick={() => handleTabChange('projects')}
-                            className={`pb-4 text-sm font-medium transition-colors relative whitespace-nowrap ${activeTab === 'projects' ? 'text-primary' : 'text-text-muted hover:text-white'}`}
+                            className={`nf-settings-tab ${activeTab === 'projects' ? 'nf-settings-tab--active' : ''}`}
                         >
                             Projetos
-                            {activeTab === 'projects' && <span className="absolute bottom-0 left-0 w-full h-0.5 bg-primary rounded-t-full shadow-neon"></span>}
+                            {activeTab === 'projects' && <span className="nf-settings-tab-indicator"></span>}
                         </button>
                         <button
                             onClick={() => handleTabChange('boards')}
-                            className={`pb-4 text-sm font-medium transition-colors relative whitespace-nowrap ${activeTab === 'boards' ? 'text-primary' : 'text-text-muted hover:text-white'}`}
+                            className={`nf-settings-tab ${activeTab === 'boards' ? 'nf-settings-tab--active' : ''}`}
                         >
                             Quadros
-                            {activeTab === 'boards' && <span className="absolute bottom-0 left-0 w-full h-0.5 bg-primary rounded-t-full shadow-neon"></span>}
+                            {activeTab === 'boards' && <span className="nf-settings-tab-indicator"></span>}
                         </button>
 
                         <button
                             onClick={() => handleTabChange('workflows')}
-                            className={`pb-4 text-sm font-medium transition-colors relative whitespace-nowrap ${activeTab === 'workflows' ? 'text-primary' : 'text-text-muted hover:text-white'}`}
+                            className={`nf-settings-tab ${activeTab === 'workflows' ? 'nf-settings-tab--active' : ''}`}
                         >
                             Fluxos
-                            {activeTab === 'workflows' && <span className="absolute bottom-0 left-0 w-full h-0.5 bg-primary rounded-t-full shadow-neon"></span>}
+                            {activeTab === 'workflows' && <span className="nf-settings-tab-indicator"></span>}
                         </button>
 
                         <button
                             onClick={() => handleTabChange('team')}
-                            className={`pb-4 text-sm font-medium transition-colors relative whitespace-nowrap ${activeTab === 'team' ? 'text-primary' : 'text-text-muted hover:text-white'}`}
+                            className={`nf-settings-tab ${activeTab === 'team' ? 'nf-settings-tab--active' : ''}`}
                         >
                             Equipes
-                            {activeTab === 'team' && <span className="absolute bottom-0 left-0 w-full h-0.5 bg-primary rounded-t-full shadow-neon"></span>}
+                            {activeTab === 'team' && <span className="nf-settings-tab-indicator"></span>}
                         </button>
 
                         <button
                             onClick={() => handleTabChange('users')}
-                            className={`pb-4 text-sm font-medium transition-colors relative whitespace-nowrap ${activeTab === 'users' ? 'text-primary' : 'text-text-muted hover:text-white'}`}
+                            className={`nf-settings-tab ${activeTab === 'users' ? 'nf-settings-tab--active' : ''}`}
                         >
                             Usuários
-                            {activeTab === 'users' && <span className="absolute bottom-0 left-0 w-full h-0.5 bg-primary rounded-t-full shadow-neon"></span>}
+                            {activeTab === 'users' && <span className="nf-settings-tab-indicator"></span>}
                         </button>
                         <button
                             onClick={() => handleTabChange('notifications')}
-                            className={`pb-4 text-sm font-medium transition-colors relative whitespace-nowrap ${activeTab === 'notifications' ? 'text-primary' : 'text-text-muted hover:text-white'}`}
+                            className={`nf-settings-tab ${activeTab === 'notifications' ? 'nf-settings-tab--active' : ''}`}
                         >
                             Notificações
-                            {activeTab === 'notifications' && <span className="absolute bottom-0 left-0 w-full h-0.5 bg-primary rounded-t-full shadow-neon"></span>}
+                            {activeTab === 'notifications' && <span className="nf-settings-tab-indicator"></span>}
                         </button>
                     </div>
                 </div>
 
                 {/* Content Area */}
-                <div className="max-w-[1400px] mx-auto min-h-[500px]">
+                <div className="nf-settings-content">
                     {activeTab === 'general' && <GeneralSettings />}
                     {activeTab === 'clients' && (
                         <ClientManagement

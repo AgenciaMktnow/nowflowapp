@@ -112,11 +112,11 @@ export default function WorkflowsSettings() {
         }
     };
     return (
-        <div className="space-y-8 animate-fade-in-up">
-            <div className="flex justify-between items-center">
+        <div className="nf-workflows-settings">
+            <div className="nf-workflows-heading-row">
                 <div>
-                    <h2 className="text-2xl font-bold text-white mb-2">Fluxos de Trabalho</h2>
-                    <p className="text-text-secondary">Defina as etapas e processos para seus quadros.</p>
+                    <h2>Fluxos de Trabalho</h2>
+                    <p>Defina as etapas e processos para seus quadros.</p>
                 </div>
                 <button
                     onClick={() => {
@@ -127,38 +127,38 @@ export default function WorkflowsSettings() {
                         setEditingWorkflow(null);
                         setIsWorkflowModalOpen(true);
                     }}
-                    className={`flex items-center gap-2 px-4 py-2 font-bold rounded-lg transition-colors ${canCustomWorkflows ? 'bg-primary text-background-dark hover:bg-primary-light' : 'bg-gray-700 text-gray-400 cursor-not-allowed'}`}
+                    className={`nf-workflow-new-button ${canCustomWorkflows ? 'nf-workflow-new-button--enabled' : 'nf-workflow-new-button--disabled'}`}
                 >
                     <span className="material-symbols-outlined">{canCustomWorkflows ? 'add' : 'lock'}</span>
                     <span>{canCustomWorkflows ? 'Novo Fluxo' : 'Novo Fluxo (PRO)'}</span>
                 </button>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-1 gap-6">
+            <div className="nf-workflows-grid">
                 {workflows.map(workflow => (
                     <div
     key={workflow.id}
-    className="relative group rounded-2xl p-[1px] bg-gradient-to-br from-primary/40 via-indigo-400/20 to-transparent transition-all duration-300 hover:shadow-xl hover:shadow-primary/20"
+                    className="nf-workflow-card-wrap"
 >
 
     {/* background glow */}
-    <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-primary/10 via-transparent to-indigo-500/10 opacity-0 group-hover:opacity-100 transition duration-500 blur-xl"></div>
+    <div className="nf-workflow-card-glow" aria-hidden="true"></div>
 
-    <div className="relative bg-surface-highlight/85 backdrop-blur-xl rounded-2xl p-6 border border-white/5 h-full transition-all duration-300 group-hover:border-primary/40">
+    <div className="nf-workflow-card">
 
         {/* HEADER */}
-        <div className="flex justify-between items-start mb-5">
+        <div className="nf-workflow-card-header">
 
             <div>
 
-                <h3 className="text-lg font-semibold text-white tracking-tight">
+                <h3>
                     {workflow.name}
                 </h3>
 
                 {workflow.board_id && (
-                    <div className="mt-1 text-xs text-text-muted flex items-center gap-2">
+                    <div className="nf-workflow-board-label">
 
-                        <span className="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                        <span className="nf-workflow-board-dot"></span>
 
                         {boards.find(b => b.id === workflow.board_id)?.name || 'Desconhecido'}
 
@@ -168,7 +168,7 @@ export default function WorkflowsSettings() {
             </div>
 
             {/* ACTIONS */}
-            <div className="flex gap-2 opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all">
+            <div className="nf-workflow-card-actions">
 
                 <button
                     onClick={() => {
@@ -180,9 +180,9 @@ export default function WorkflowsSettings() {
                         setEditingWorkflow(workflow);
                         setIsWorkflowModalOpen(true);
                     }}
-                    className="p-2 rounded-lg hover:bg-white/10 transition"
+                    className="nf-workflow-card-action"
                 >
-                    <span className="material-symbols-outlined text-sm">
+                    <span className="material-symbols-outlined">
                         edit
                     </span>
                 </button>
@@ -196,9 +196,9 @@ export default function WorkflowsSettings() {
 
                         handleDeleteWorkflow(workflow.id);
                     }}
-                    className="p-2 rounded-lg hover:bg-red-500/20 text-red-400 transition"
+                    className="nf-workflow-card-action nf-workflow-card-action--delete"
                 >
-                    <span className="material-symbols-outlined text-sm">
+                    <span className="material-symbols-outlined">
                         delete
                     </span>
                 </button>
@@ -208,23 +208,23 @@ export default function WorkflowsSettings() {
         </div>
 
         {/* PIPELINE */}
-        <div className="flex items-center gap-3 overflow-x-auto pb-2 scrollbar-thin scrollbar-thumb-primary/40 scrollbar-track-transparent">
+        <div className="nf-workflow-steps">
 
             {workflow.steps.map((step, index) => (
 
-                <div key={index} className="flex items-center min-w-max">
+                <div key={index} className="nf-workflow-step-wrap">
 
-                    <div className="flex items-center justify-center gap-2 bg-background-dark/90 backdrop-blur px-4 py-2 rounded-lg border border-white/5 text-center transition-all duration-200 hover:border-primary/50">
+                    <div className="nf-workflow-step">
 
                         <div
-                            className="size-2 rounded-full"
+                            className="nf-workflow-step-dot"
                             style={{
                                 backgroundColor: step.color || '#6366f1',
                                 boxShadow: `0 0 6px ${step.color || '#6366f1'}`
                             }}
                         ></div>
 
-                        <span className="text-xs font-medium text-text-secondary text-center">
+                        <span className="nf-workflow-step-name">
                             {step.name}
                         </span>
 
@@ -232,7 +232,7 @@ export default function WorkflowsSettings() {
 
                     {index < workflow.steps.length - 1 && (
 
-                        <span className="material-symbols-outlined text-text-muted text-sm mx-2">
+                        <span className="material-symbols-outlined nf-workflow-step-arrow">
                             arrow_forward
                         </span>
 
@@ -250,8 +250,8 @@ export default function WorkflowsSettings() {
                 ))}
 
                 {workflows.length === 0 && (
-                    <div className="col-span-full py-12 text-center border border-dashed border-white/10 rounded-xl">
-                        <p className="text-text-muted">Nenhum fluxo criado ainda.</p>
+                    <div className="nf-workflow-empty">
+                        <p>Nenhum fluxo criado ainda.</p>
                     </div>
                 )}
             </div>

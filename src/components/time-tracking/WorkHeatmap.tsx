@@ -45,33 +45,33 @@ export default function WorkHeatmap({ blocks }: WorkHeatmapProps) {
 
     return (
 
-        <div className="rounded-2xl border border-[#1f2937] bg-gradient-to-b from-[#0f172a] to-[#0b1120] p-6 shadow-inner overflow-x-auto">
+        <div className="nf-work-heatmap">
 
             {/* HEADER */}
-            <div className="flex items-center justify-between mb-6">
+            <div className="nf-work-heatmap-header">
 
-                <div className="flex items-center gap-2">
+                <div className="nf-work-heatmap-heading">
 
-                    <span className="material-symbols-outlined text-indigo-400 text-[20px]">
+                    <span className="material-symbols-outlined nf-work-heatmap-icon">
                         grid_view
                     </span>
 
-                    <h3 className="text-white font-semibold text-sm tracking-wide">
+                    <h3>
                         Mapa de Trabalho Semanal
                     </h3>
 
                 </div>
 
-                <span className="text-xs text-gray-500">
+                <span className="nf-work-heatmap-description">
                     Distribuição por hora
                 </span>
 
             </div>
 
 
-            <div className="min-w-[640px]">
+            <div className="nf-work-heatmap-content">
 
-                <div className="grid grid-cols-[40px_repeat(24,1fr)] gap-[2px]">
+                <div className="nf-work-heatmap-grid">
 
                     {/* Header Hours */}
                     <div></div>
@@ -79,7 +79,7 @@ export default function WorkHeatmap({ blocks }: WorkHeatmapProps) {
                     {hours.map(h => (
                         <div
                             key={h}
-                            className="text-[10px] text-gray-500 text-center"
+                            className="nf-work-heatmap-hour-label"
                         >
                             {h}
                         </div>
@@ -89,7 +89,7 @@ export default function WorkHeatmap({ blocks }: WorkHeatmapProps) {
                     {/* Rows */}
                     {days.map((dayName, dIndex) => (
                         <>
-                            <div className="text-xs text-gray-400 font-medium self-center">
+                            <div className="nf-work-heatmap-day-label">
                                 {dayName}
                             </div>
 
@@ -112,31 +112,31 @@ export default function WorkHeatmap({ blocks }: WorkHeatmapProps) {
                                 return (
                                     <div
                                         key={hIndex}
-                                        className="relative h-6 rounded-md transition-all duration-200 hover:scale-110 hover:z-10 group"
+                                        className="nf-work-heatmap-cell"
                                         style={{ backgroundColor: bgColor }}
                                     >
 
                                         {/* base cell */}
                                         {total === 0 && (
-                                            <div className="w-full h-full bg-[#020617] border border-[#1f2937] rounded-md"></div>
+                                            <div className="nf-work-heatmap-cell-empty"></div>
                                         )}
 
                                         {/* Tooltip */}
                                         {total > 0 && (
 
-                                            <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block z-50">
+                                            <div className="nf-work-heatmap-tooltip-wrap">
 
-                                                <div className="bg-[#070c18] border border-[#1f2937] rounded-lg shadow-xl px-3 py-2 text-xs whitespace-nowrap">
+                                                <div className="nf-work-heatmap-tooltip">
 
-                                                    <div className="text-white font-semibold">
+                                                    <div className="nf-work-heatmap-tooltip-title">
                                                         {dayName} {hIndex}:00
                                                     </div>
 
-                                                    <div className="text-indigo-400">
+                                                    <div className="nf-work-heatmap-tooltip-timer">
                                                         Timer: {Math.round(cell.timerSeconds / 60)}m
                                                     </div>
 
-                                                    <div className="text-cyan-400">
+                                                    <div className="nf-work-heatmap-tooltip-manual">
                                                         Manual: {Math.round(cell.manualSeconds / 60)}m
                                                     </div>
 
@@ -157,19 +157,19 @@ export default function WorkHeatmap({ blocks }: WorkHeatmapProps) {
 
 
                 {/* LEGEND */}
-                <div className="flex items-center gap-6 mt-6 text-xs text-gray-500 justify-end">
+                <div className="nf-work-heatmap-legend">
 
-                    <div className="flex items-center gap-2">
+                    <div className="nf-work-heatmap-legend-item">
 
-                        <div className="w-3 h-3 rounded-sm bg-indigo-500"></div>
+                        <div className="nf-work-heatmap-swatch nf-work-heatmap-swatch--timer"></div>
 
                         Timer
 
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="nf-work-heatmap-legend-item">
 
-                        <div className="w-3 h-3 rounded-sm bg-cyan-400"></div>
+                        <div className="nf-work-heatmap-swatch nf-work-heatmap-swatch--manual"></div>
 
                         Manual
 

@@ -127,21 +127,21 @@ export function ProductivityWidgetNew() {
 
     return (
 
-        <div className="bg-gradient-to-br from-[#0f1f17] to-[#183925] border border-[#13ec5b]/10 rounded-2xl p-6 flex flex-col gap-6 h-full shadow-xl relative overflow-hidden">
+        <div className="nf-productivity">
 
             {/* Glow effect */}
 
-            <div className="absolute -top-10 -right-10 w-40 h-40 bg-primary/20 blur-3xl rounded-full"></div>
+            <div className="nf-productivity-glow" aria-hidden="true"></div>
 
             {/* HEADER */}
 
-            <div className="flex items-center justify-between relative z-10">
+            <div className="nf-productivity-header">
 
-                <div className="flex items-center gap-3">
+                <div className="nf-productivity-heading">
 
-                    <div className="w-9 h-9 rounded-lg bg-primary/20 flex items-center justify-center">
+                    <div className="nf-productivity-icon-wrap">
 
-                        <span className="material-symbols-outlined text-primary text-lg">
+                        <span className="material-symbols-outlined nf-productivity-icon">
                             monitoring
                         </span>
 
@@ -149,11 +149,11 @@ export function ProductivityWidgetNew() {
 
                     <div>
 
-                        <h3 className="text-sm font-semibold text-white">
+                        <h3 className="nf-productivity-title">
                             Produtividade
                         </h3>
 
-                        <p className="text-[11px] text-text-secondary">
+                        <p className="nf-productivity-subtitle">
                             acompanhamento de foco
                         </p>
 
@@ -163,17 +163,17 @@ export function ProductivityWidgetNew() {
 
                 {/* PERIOD SELECTOR */}
 
-                <div className="flex bg-black/30 backdrop-blur rounded-lg p-1 border border-white/5">
+                <div className="nf-productivity-periods">
 
                     {(['day','week','month'] as const).map((p)=>(
 
                         <button
                             key={p}
                             onClick={()=>setPeriod(p)}
-                            className={`px-3 py-1 rounded-md text-[10px] font-semibold uppercase transition-all ${
+                            className={`nf-productivity-period ${
                                 period===p
-                                ?'bg-primary text-black shadow'
-                                :'text-text-secondary hover:text-white'
+                                ?'nf-productivity-period--active'
+                                :''
                             }`}
                         >
                             {p==='day'?'Hoje':p==='week'?'Semana':'Mês'}
@@ -187,27 +187,27 @@ export function ProductivityWidgetNew() {
 
             {/* MAIN METRICS */}
 
-            <div className="grid grid-cols-2 gap-4 relative z-10">
+            <div className="nf-productivity-metrics">
 
-                <div className="bg-black/20 rounded-xl p-4 border border-white/5">
+                <div className="nf-productivity-metric">
 
-                    <div className="text-[11px] text-text-secondary mb-1">
+                    <div className="nf-productivity-metric-label">
                         Tempo focado
                     </div>
 
-                    <div className="text-3xl font-bold text-white tracking-tight">
+                    <div className="nf-productivity-metric-value">
                         {formatTime(stats.focusTime)}
                     </div>
 
                 </div>
 
-                <div className="bg-black/20 rounded-xl p-4 border border-white/5">
+                <div className="nf-productivity-metric">
 
-                    <div className="text-[11px] text-text-secondary mb-1">
+                    <div className="nf-productivity-metric-label">
                         Tarefas concluídas
                     </div>
 
-                    <div className="text-3xl font-bold text-white tracking-tight">
+                    <div className="nf-productivity-metric-value">
                         {stats.tasksCompleted}
                     </div>
 
@@ -217,9 +217,9 @@ export function ProductivityWidgetNew() {
 
             {/* PROGRESS */}
 
-            <div className="relative z-10">
+            <div className="nf-productivity-progress">
 
-                <div className="flex justify-between text-xs text-text-secondary mb-2">
+                <div className="nf-productivity-progress-labels">
 
                     <span>Progresso da meta</span>
 
@@ -227,16 +227,16 @@ export function ProductivityWidgetNew() {
 
                 </div>
 
-                <div className="h-3 bg-black/30 rounded-full overflow-hidden">
+                <div className="nf-productivity-progress-track">
 
                     <div
-                        className="h-full bg-gradient-to-r from-primary to-green-400 transition-all duration-700 ease-out"
+                        className="nf-productivity-progress-fill"
                         style={{ width:`${progress}%` }}
                     />
 
                 </div>
 
-                <div className="flex justify-between text-[11px] text-text-secondary mt-1">
+                <div className="nf-productivity-progress-foot">
 
                     <span>{formatTime(stats.focusTime)}</span>
                     <span>meta {formatTime(getGoalSeconds())}</span>
@@ -247,16 +247,13 @@ export function ProductivityWidgetNew() {
 
             {/* TREND */}
 
-            <div className="flex items-center justify-between text-xs relative z-10">
+            <div className="nf-productivity-trend-row">
 
-                <span className="text-text-secondary">
+                <span className="nf-productivity-trend-label">
                     tendência recente
                 </span>
 
-                <span className={`px-2 py-1 rounded-full font-semibold text-[10px]
-                    ${trend==='up' ? 'bg-green-400/20 text-green-400'
-                    :trend==='down' ? 'bg-red-400/20 text-red-400'
-                    :'bg-gray-400/20 text-gray-300'}`}>
+                <span className={`nf-productivity-trend nf-productivity-trend--${trend}`}>
 
                     {trend==='up' && '▲ Crescendo'}
                     {trend==='down' && '▼ Queda'}
@@ -268,7 +265,7 @@ export function ProductivityWidgetNew() {
 
             {/* GRAPH */}
 
-            <div className="flex items-end gap-2 h-16 relative z-10">
+            <div className="nf-productivity-chart">
 
                 {weeklyData.map((h,i)=>{
 
@@ -280,7 +277,7 @@ export function ProductivityWidgetNew() {
                         <div
                             key={i}
                             title={`${h.toFixed(1)}h`}
-                            className="flex-1 bg-primary/70 hover:bg-primary rounded-md transition-all duration-300"
+                            className="nf-productivity-bar"
                             style={{
                                 height:`${height}%`,
                                 animation:`grow .4s ease ${i * 0.05}s backwards`

@@ -41,28 +41,25 @@ export function MockupTaskChat() {
     // Simplification for the demo: Just run once on mount, then reset.
 
     return (
-        <div className="w-full bg-[#102216] border border-white/10 rounded-xl overflow-hidden shadow-2xl flex flex-col h-[320px]">
+        <div className="nf-mockup-chat">
             {/* Header */}
-            <div className="h-10 border-b border-white/5 px-4 flex items-center justify-between bg-[#102216]">
-                <span className="text-xs font-bold text-[#92c9a4] uppercase">Chat da Tarefa #2024</span>
-                <div className="flex -space-x-1">
-                    <div className="w-5 h-5 rounded-full bg-purple-500 flex items-center justify-center text-[8px] text-white">JD</div>
-                    <div className="w-5 h-5 rounded-full bg-[#13ec5b] flex items-center justify-center text-[8px] text-[#102216]">EU</div>
+            <div className="nf-mockup-chat-header">
+                <span className="nf-mockup-chat-title">Chat da Tarefa #2024</span>
+                <div className="nf-mockup-chat-avatars">
+                    <div className="nf-mockup-chat-avatar nf-mockup-chat-avatar--purple">JD</div>
+                    <div className="nf-mockup-chat-avatar nf-mockup-chat-avatar--green">EU</div>
                 </div>
             </div>
 
             {/* Messages Area */}
-            <div className="flex-1 p-4 space-y-4 overflow-y-auto bg-gradient-to-b from-[#183925]/30 to-[#102216]">
-                <div className="text-center text-[10px] text-[#92c9a4]/30 my-2">Hoje</div>
+            <div className="nf-mockup-chat-messages">
+                <div className="nf-mockup-chat-day">Hoje</div>
 
                 {messages.map(msg => (
-                    <div key={msg.id} className={`flex ${msg.sender === 'me' ? 'justify-end' : 'justify-start'}`}>
-                        <div className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm ${msg.sender === 'me'
-                            ? 'bg-[#13ec5b] text-[#102216] rounded-br-none'
-                            : 'bg-white/10 text-white rounded-bl-none'
-                            } animate-fade-in-up shadow-sm`}>
+                    <div key={msg.id} className={`nf-mockup-chat-message-row ${msg.sender === 'me' ? 'is-mine' : ''}`}>
+                        <div className={`nf-mockup-chat-bubble ${msg.sender === 'me' ? 'is-mine' : ''}`}>
                             {msg.text}
-                            <span className={`block text-[9px] mt-1 opacity-60 ${msg.sender === 'me' ? 'text-black' : 'text-gray-400'} text-right`}>
+                            <span className="nf-mockup-chat-time">
                                 {msg.time}
                             </span>
                         </div>
@@ -70,25 +67,25 @@ export function MockupTaskChat() {
                 ))}
 
                 {isTyping && (
-                    <div className="flex justify-start animate-fade-in">
-                        <div className="bg-white/5 rounded-2xl rounded-bl-none px-4 py-3 flex gap-1">
-                            <div className="w-1.5 h-1.5 bg-[#92c9a4]/50 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                            <div className="w-1.5 h-1.5 bg-[#92c9a4]/50 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                            <div className="w-1.5 h-1.5 bg-[#92c9a4]/50 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+                    <div className="nf-mockup-chat-typing-row">
+                        <div className="nf-mockup-chat-typing">
+                            <div className="nf-mockup-chat-dot" style={{ animationDelay: '0ms' }} />
+                            <div className="nf-mockup-chat-dot" style={{ animationDelay: '150ms' }} />
+                            <div className="nf-mockup-chat-dot" style={{ animationDelay: '300ms' }} />
                         </div>
                     </div>
                 )}
             </div>
 
             {/* Input Area */}
-            <div className="p-3 bg-[#102216] border-t border-white/5 flex gap-2">
-                <button className="text-[#92c9a4] hover:text-white p-2">
+            <div className="nf-mockup-chat-input-row">
+                <button className="nf-mockup-chat-attach">
                     <Paperclip size={18} />
                 </button>
-                <div className="flex-1 bg-white/5 rounded-full h-9 px-4 flex items-center text-sm text-[#92c9a4] cursor-not-allowed select-none">
+                <div className="nf-mockup-chat-placeholder">
                     Digite uma mensagem...
                 </div>
-                <button className="w-9 h-9 rounded-full bg-[#13ec5b]/20 text-[#13ec5b] flex items-center justify-center">
+                <button className="nf-mockup-chat-send">
                     <Send size={16} />
                 </button>
             </div>

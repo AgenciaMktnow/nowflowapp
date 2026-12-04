@@ -57,55 +57,55 @@ export default function Help() {
     );
 
     return (
-        <div className="flex-1 w-full bg-[#0F1115] overflow-y-auto custom-scrollbar p-6 md:p-10 animate-fade-in">
-            <div className="max-w-6xl mx-auto space-y-12">
+        <div className="nf-help-page">
+            <div className="nf-help-content">
 
                 {/* Header Section */}
-                <div className="text-center space-y-4">
-                    <h1 className="text-4xl md:text-5xl font-display font-bold text-white tracking-tight">
-                        Como podemos <span className="text-primary">ajudar</span>?
+                <div className="nf-help-heading">
+                    <h1>
+                        Como podemos <span>ajudar</span>?
                     </h1>
-                    <p className="text-text-secondary text-lg max-w-2xl mx-auto leading-relaxed">
+                    <p>
                         Encontre respostas, tutoriais e dicas para aproveitar ao máximo a plataforma NowFlow.
                     </p>
 
                     {/* Search Bar */}
-                    <div className="relative max-w-xl mx-auto mt-8 group">
-                        <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                            <span className="material-symbols-outlined text-text-muted group-focus-within:text-primary transition-colors">search</span>
+                    <div className="nf-help-search-wrap">
+                        <div className="nf-help-search-icon">
+                            <span className="material-symbols-outlined">search</span>
                         </div>
                         <input
                             type="text"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             placeholder="Buscar tópicos (ex: timer, tarefas, equipe)..."
-                            className="w-full bg-[#1A1D21] border border-white/10 rounded-2xl py-4 pl-12 pr-4 text-white placeholder-text-muted transition-all focus:ring-2 focus:ring-primary/50 focus:border-primary focus:bg-[#202429] outline-none shadow-lg"
+                            className="nf-help-search-input"
                         />
                     </div>
                 </div>
 
                 {/* Categories Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
+                <div className="nf-help-category-grid">
                     {filteredCategories.map((category) => (
                         <div
                             key={category.id}
-                            className="bg-[#121214] border border-white/5 rounded-2xl p-6 hover:bg-[#1A1D21] hover:border-primary/20 transition-all group cursor-default"
+                            className="nf-help-category-card"
                         >
-                            <div className="flex items-start gap-4 mb-4">
-                                <div className="p-3 rounded-xl bg-primary/10 text-primary border border-primary/20 group-hover:bg-primary group-hover:text-black transition-colors">
-                                    <span className="material-symbols-outlined text-2xl">{category.icon}</span>
+                            <div className="nf-help-category-heading">
+                                <div className="nf-help-category-icon">
+                                    <span className="material-symbols-outlined">{category.icon}</span>
                                 </div>
                                 <div>
-                                    <h3 className="text-xl font-bold text-white group-hover:text-primary transition-colors">{category.title}</h3>
-                                    <p className="text-sm text-text-muted mt-1 leading-relaxed">{category.description}</p>
+                                    <h3>{category.title}</h3>
+                                    <p>{category.description}</p>
                                 </div>
                             </div>
 
-                            <div className="space-y-2 mt-6 pt-6 border-t border-white/5">
+                            <div className="nf-help-articles">
                                 {category.articles.map((article, idx) => (
-                                    <div key={idx} className="flex items-center gap-3 p-2 rounded-lg hover:bg-white/5 transition-colors cursor-pointer group/item">
-                                        <span className="material-symbols-outlined text-text-muted text-[18px] group-hover/item:text-primary transition-colors">article</span>
-                                        <span className="text-sm font-medium text-text-secondary group-hover/item:text-white transition-colors">{article.title}</span>
+                                    <div key={idx} className="nf-help-article">
+                                        <span className="material-symbols-outlined">article</span>
+                                        <span>{article.title}</span>
                                     </div>
                                 ))}
                             </div>
@@ -113,37 +113,37 @@ export default function Help() {
                     ))}
 
                     {filteredCategories.length === 0 && (
-                        <div className="col-span-full py-12 text-center text-text-muted">
-                            <span className="material-symbols-outlined text-4xl mb-3 opacity-30">search_off</span>
+                        <div className="nf-help-empty">
+                            <span className="material-symbols-outlined">search_off</span>
                             <p>Nenhum resultado encontrado para "{searchQuery}"</p>
                         </div>
                     )}
                 </div>
 
                 {/* Support Card */}
-                <div className="bg-gradient-to-r from-[#1A1D21] to-[#121214] rounded-2xl p-8 md:p-12 border border-white/5 text-center relative overflow-hidden">
-                    <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl -mr-32 -mt-32 pointer-events-none"></div>
+                <div className="nf-help-support-card">
+                    <div className="nf-help-support-glow"></div>
 
-                    <div className="relative z-10 flex flex-col items-center gap-6">
-                        <div className="w-16 h-16 rounded-full bg-green-500/10 flex items-center justify-center border border-green-500/20 mb-2">
-                            <span className="material-symbols-outlined text-green-500 text-3xl">support_agent</span>
+                    <div className="nf-help-support-content">
+                        <div className="nf-help-support-icon">
+                            <span className="material-symbols-outlined">support_agent</span>
                         </div>
                         <div>
-                            <h2 className="text-2xl font-bold text-white mb-2">Ainda precisa de ajuda?</h2>
-                            <p className="text-text-muted max-w-xl mx-auto">
+                            <h2>Ainda precisa de ajuda?</h2>
+                            <p>
                                 Nossa equipe de especialistas está pronta para ajudar você a resolver qualquer problema ou dúvida técnica.
                             </p>
                         </div>
-                        <div className="flex flex-wrap items-center justify-center gap-4">
+                        <div className="nf-help-support-actions">
                             <a
                                 href="mailto:suporte@nowflow.it"
-                                className="px-6 py-3 bg-primary text-black font-bold rounded-xl hover:bg-primary-light transition-all shadow-lg shadow-primary/20 flex items-center gap-2"
+                                className="nf-help-support-button nf-help-support-button--primary"
                             >
-                                <span className="material-symbols-outlined text-[20px]">mail</span>
+                                <span className="material-symbols-outlined">mail</span>
                                 Fale com o Suporte
                             </a>
-                            <button className="px-6 py-3 bg-white/5 text-white font-bold rounded-xl hover:bg-white/10 border border-white/10 transition-all flex items-center gap-2">
-                                <span className="material-symbols-outlined text-[20px]">play_circle</span>
+                            <button className="nf-help-support-button">
+                                <span className="material-symbols-outlined">play_circle</span>
                                 Ver Tutoriais em Vídeo
                             </button>
                         </div>

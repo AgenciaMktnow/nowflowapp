@@ -40,35 +40,35 @@ const Navbar = () => {
     }, []);
 
     return (
-        <nav className={`fixed top-0 w-full z-50 transition-all duration-300 ${scrolled ? 'bg-[#102216]/80 backdrop-blur-md border-b border-[#13ec5b]/10' : 'bg-transparent'}`}>
+        <nav className={`nf-landing-nav ${scrolled ? 'is-scrolled' : ''}`}>
             {/* Reading Progress Bar */}
-            <div className="absolute top-0 left-0 h-[2px] bg-[#13ec5b] transition-all duration-300 ease-out z-50" style={{ width: `${scrollProgress * 100}%` }} />
+            <div className="nf-landing-progress" style={{ width: `${scrollProgress * 100}%` }} />
 
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="flex items-center justify-between h-20">
-                    <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="flex items-center gap-3 hover:opacity-80 transition-opacity">
-                        <img src="/Logo-nowflow-banco.png" alt="NowFlow Logo" className="h-10 w-auto object-contain" />
+            <div className="nf-landing-nav-container">
+                <div className="nf-landing-nav-row">
+                    <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="nf-landing-logo-button">
+                        <img src="/Logo-nowflow-banco.png" alt="NowFlow Logo" />
                     </button>
 
-                    <div className="hidden md:flex items-center space-x-8">
-                        <button onClick={() => document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' })} className="text-[#92c9a4] hover:text-white transition-colors text-sm font-medium">Funcionalidades</button>
-                        <button onClick={() => document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' })} className="text-[#92c9a4] hover:text-white transition-colors text-sm font-medium">Preços</button>
+                    <div className="nf-landing-desktop-nav">
+                        <button onClick={() => document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' })}>Funcionalidades</button>
+                        <button onClick={() => document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' })}>Preços</button>
                         <button
                             onClick={() => navigate('/login')}
-                            className="text-white hover:text-[#13ec5b] transition-colors text-sm font-bold"
+                            className="nf-landing-login-link"
                         >
                             Login
                         </button>
                         <button
                             onClick={() => navigate('/signup')}
-                            className="bg-[#13ec5b] hover:bg-[#0ea842] text-[#102216] px-6 py-2.5 rounded-full font-bold text-sm transition-all shadow-[0_0_20px_rgba(19,236,91,0.3)] hover:shadow-[0_0_30px_rgba(19,236,91,0.5)] transform hover:-translate-y-0.5"
+                            className="nf-landing-nav-cta"
                         >
                             Começar Agora
                         </button>
                     </div>
 
-                    <div className="md:hidden">
-                        <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="text-white">
+                    <div className="nf-landing-mobile-toggle-wrap">
+                        <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="nf-landing-mobile-toggle">
                             {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
                         </button>
                     </div>
@@ -77,11 +77,11 @@ const Navbar = () => {
 
             {/* Mobile Menu */}
             {mobileMenuOpen && (
-                <div className="md:hidden absolute top-full left-0 w-full bg-[#102216] border-b border-white/10 p-4 flex flex-col space-y-4 shadow-2xl">
-                    <button onClick={() => { document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' }); setMobileMenuOpen(false); }} className="text-[#92c9a4] hover:text-white py-2 text-left">Funcionalidades</button>
-                    <button onClick={() => { document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' }); setMobileMenuOpen(false); }} className="text-[#92c9a4] hover:text-white py-2 text-left">Preços</button>
-                    <button onClick={() => navigate('/login')} className="text-white py-2 text-left font-bold">Login</button>
-                    <button onClick={() => navigate('/signup')} className="bg-[#13ec5b] text-[#102216] w-full py-3 rounded-xl font-bold">
+                <div className="nf-landing-mobile-menu">
+                    <button onClick={() => { document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' }); setMobileMenuOpen(false); }}>Funcionalidades</button>
+                    <button onClick={() => { document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' }); setMobileMenuOpen(false); }}>Preços</button>
+                    <button onClick={() => navigate('/login')} className="is-login">Login</button>
+                    <button onClick={() => navigate('/signup')} className="is-cta">
                         Começar Agora
                     </button>
                 </div>
@@ -124,9 +124,9 @@ const Typewriter = ({ words }: { words: string[] }) => {
     }, [subIndex, index, reverse, words]);
 
     return (
-        <span className="inline-block min-w-[120px] text-left">
+        <span className="nf-landing-typewriter">
             {`${words[index].substring(0, subIndex)}`}
-            <span className={`ml-1 text-[#13ec5b] ${blink ? 'opacity-100' : 'opacity-0'}`}>|</span>
+            <span className={`nf-landing-typewriter-cursor ${blink ? 'is-visible' : ''}`}>|</span>
         </span>
     );
 };
@@ -156,7 +156,7 @@ const FadeInScroll = ({ children, delay = 0 }: { children: React.ReactNode, dela
     return (
         <div
             ref={ref}
-            className={`transition-all duration-1000 transform ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-20'}`}
+            className={`nf-landing-reveal ${isVisible ? 'is-visible' : ''}`}
             style={{ transitionDelay: `${delay}ms` }}
         >
             {children}
@@ -167,41 +167,41 @@ const FadeInScroll = ({ children, delay = 0 }: { children: React.ReactNode, dela
 const Hero = () => {
     const navigate = useNavigate();
     return (
-        <section className="relative pt-32 pb-20 md:pt-48 md:pb-32 overflow-hidden bg-[#102216]">
+        <section className="nf-landing-hero">
             {/* Background Effects */}
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-[#13ec5b]/10 blur-[120px] rounded-full pointer-events-none opacity-30" />
+            <div className="nf-landing-hero-glow" />
 
-            <div className="max-w-7xl mx-auto px-6 sm:px-6 lg:px-8 relative z-10 text-center">
-                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 backdrop-blur-sm mb-8 animate-fade-in-up">
-                    <span className="w-2 h-2 rounded-full bg-[#13ec5b] animate-pulse" />
-                    <span className="text-[#13ec5b] text-xs font-bold uppercase tracking-wider">Novo: Gestão de Produtividade 2.0</span>
+            <div className="nf-landing-hero-content">
+                <div className="nf-landing-hero-badge">
+                    <span className="nf-landing-hero-indicator" />
+                    <span>Novo: Gestão de Produtividade 2.0</span>
                 </div>
 
-                <h1 className="text-3xl sm:text-5xl md:text-7xl font-display font-bold text-white leading-[1.1] mb-6 tracking-tight">
+                <h1 className="nf-landing-hero-title">
                     Finalmente, um sistema de gestão que sua equipe realmente vai usar.
                 </h1>
 
-                <div className="text-lg sm:text-2xl md:text-4xl font-light text-gray-300 mb-8 h-12">
-                    Pare de gerir o caos. Comece a fluir <span className="font-bold text-[#13ec5b]"><Typewriter words={['sem burocracia', 'sem atrasos', 'sem complicações']} /></span>.
+                <div className="nf-landing-hero-subtitle">
+                    Pare de gerir o caos. Comece a fluir <span><Typewriter words={['sem burocracia', 'sem atrasos', 'sem complicações']} /></span>.
                 </div>
 
-                <p className="text-lg md:text-xl text-[#92c9a4] max-w-3xl mx-auto mb-10 font-light leading-relaxed">
+                <p className="nf-landing-hero-description">
                     Chega de softwares pesados e processos lentos. O NowFlow foi desenhado para quem precisa de agilidade, com Time Tracking nativo e interface ultra-rápida.
                 </p>
 
-                <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-20 animate-fade-in-up" style={{ animationDelay: '0.1s' }}>
+                <div className="nf-landing-hero-actions" style={{ animationDelay: '0.1s' }}>
                     <button
                         onClick={() => navigate('/signup')}
-                        className="w-full sm:w-auto bg-[#13ec5b] hover:bg-[#0ea842] text-[#102216] h-16 px-10 rounded-full font-bold text-lg transition-all shadow-[0_0_25px_rgba(19,236,91,0.4)] hover:shadow-[0_0_35px_rgba(19,236,91,0.6)] hover:scale-105 flex items-center justify-center gap-2 group ring-4 ring-[#13ec5b]/20"
+                        className="nf-landing-primary-cta"
                     >
                         Começar Grátis
-                        <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                        <ArrowRight className="nf-landing-cta-arrow" />
                     </button>
 
                 </div>
 
                 {/* Dashboard Screenshot Mockup */}
-                <div className="mt-16 animate-float">
+                <div className="nf-landing-hero-mockup">
                     <MockupDashboard />
                 </div>
             </div>
@@ -223,41 +223,41 @@ const Hero = () => {
 const PainPoints = () => {
     const pains = [
         {
-            icon: <Clock className="w-8 h-8 text-red-500" />,
+            icon: <Clock className="nf-landing-pain-icon nf-landing-pain-icon--red" />,
             title: "O 'jogo de adivinhação' do tempo",
             desc: "Sem rastreamento real, você nunca sabe se um projeto deu lucro ou se sua equipe está sobrecarregada. Pare de estimar e comece a medir."
         },
         {
-            icon: <AlertTriangle className="w-8 h-8 text-yellow-500" />,
+            icon: <AlertTriangle className="nf-landing-pain-icon nf-landing-pain-icon--yellow" />,
             title: "A morte por mil notificações",
             desc: "Briefings no WhatsApp, arquivos no Email e feedback em comentários perdidos. O NowFlow enterra a dispersão de informações."
         },
         {
-            icon: <TrendingUp className="w-8 h-8 text-orange-500" />,
+            icon: <TrendingUp className="nf-landing-pain-icon nf-landing-pain-icon--orange" />,
             title: "O efeito gargalo",
             desc: "Quando ninguém sabe quem faz o quê, o trabalho trava. Visualize fluxos de ponta a ponta e elimine a confusão de uma vez por todas."
         }
     ];
 
     return (
-        <section className="py-24 bg-[#0e1e14]">
-            <div className="max-w-7xl mx-auto px-6 sm:px-6 lg:px-8">
-                <div className="text-center mb-16">
-                    <h2 className="text-3xl md:text-5xl font-display font-bold text-white mb-6">O custo invisível do caos operacional.</h2>
-                    <p className="text-text-muted text-lg max-w-2xl mx-auto leading-relaxed">
+        <section className="nf-landing-pains">
+            <div className="nf-landing-container">
+                <div className="nf-landing-section-heading">
+                    <h2>O custo invisível do caos operacional.</h2>
+                    <p>
                         Sistemas fragmentados não apenas atrasam entregas; eles esgotam sua equipe e corroem sua margem de lucro.
                     </p>
                 </div>
 
-                <div className="grid md:grid-cols-3 gap-8">
+                <div className="nf-landing-pain-grid">
                     {pains.map((pain, idx) => (
                         <FadeInScroll key={idx} delay={idx * 200}>
-                            <div className="group p-8 rounded-3xl bg-white/5 border border-white/5 backdrop-blur-xl hover:bg-white/10 transition-all hover:scale-105 hover:border-primary/30 hover:shadow-[0_0_30px_rgba(19,236,91,0.1)]">
-                                <div className="mb-6 bg-white/5 w-16 h-16 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <div className="nf-landing-pain-card">
+                                <div className="nf-landing-pain-card-icon">
                                     {pain.icon}
                                 </div>
-                                <h3 className="text-2xl font-bold text-white mb-4">{pain.title}</h3>
-                                <p className="text-text-muted leading-relaxed">
+                                <h3>{pain.title}</h3>
+                                <p>
                                     {pain.desc}
                                 </p>
                             </div>
@@ -276,119 +276,119 @@ const Features = () => {
     const [hoverTimer, setHoverTimer] = useState<number | null>(null);
 
     return (
-        <section id="features" className="py-24 relative overflow-hidden">
+        <section id="features" className="nf-landing-features">
             {/* Glows */}
-            <div className="absolute top-1/2 right-0 w-[600px] h-[600px] bg-primary/10 blur-[150px] rounded-full pointer-events-none" />
+            <div className="nf-landing-features-glow" />
 
-            <div className="max-w-7xl mx-auto px-6 sm:px-6 lg:px-8 space-y-32">
+            <div className="nf-landing-container nf-landing-feature-list">
                 {/* Feature 1: Kanban */}
-                <div className="flex flex-col lg:flex-row items-center gap-16">
-                    <div className="lg:w-1/2">
-                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[#13ec5b]/10 text-[#13ec5b] text-xs font-bold uppercase mb-6 border border-[#13ec5b]/20">
+                <div className="nf-landing-feature-row">
+                    <div className="nf-landing-feature-copy">
+                        <div className="nf-landing-feature-badge nf-landing-feature-badge--green">
                             <Layout size={14} />
                             <span>Visão Total</span>
                         </div>
-                        <h2 className="text-4xl md:text-5xl font-display font-bold text-white mb-6 leading-tight">
-                            Sua operação em <br /><span className="text-[#13ec5b]">um único olhar</span>.
+                        <h2 className="nf-landing-feature-title">
+                            Sua operação em <br /><span className="nf-landing-feature-highlight--green">um único olhar</span>.
                         </h2>
-                        <p className="text-gray-300 text-lg mb-8 leading-relaxed">
+                        <p className="nf-landing-feature-description">
                             Substitua as planilhas estáticas por um fluxo vivo. Saiba o status de cada entrega sem precisar perguntar para ninguém.
                         </p>
-                        <ul className="space-y-4">
+                        <ul className="nf-landing-feature-points nf-landing-feature-points--green">
                             {['Workflows Personalizáveis', 'Drag & Drop Fluido', 'Tags e Prioridades Claras'].map((item, i) => (
                                 <li
                                     key={i}
                                     onMouseEnter={() => setHoverKanban(i)}
                                     onMouseLeave={() => setHoverKanban(null)}
                                     onClick={() => setHoverKanban(hoverKanban === i ? null : i)}
-                                    className={`flex items-center gap-4 p-4 rounded-xl transition-all cursor-pointer border ${hoverKanban === i ? 'bg-[#13ec5b]/10 border-[#13ec5b]/30 translate-x-2' : 'bg-transparent border-transparent'}`}
+                                    className={`nf-landing-feature-point ${hoverKanban === i ? 'is-active' : ''}`}
                                 >
-                                    <div className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${hoverKanban === i ? 'bg-[#13ec5b] text-[#102216]' : 'bg-[#13ec5b]/20 text-[#13ec5b]'}`}>
+                                    <div className={`nf-landing-feature-check ${hoverKanban === i ? 'is-active' : ''}`}>
                                         <Check size={16} strokeWidth={3} />
                                     </div>
-                                    <span className={`font-medium transition-colors ${hoverKanban === i ? 'text-white' : 'text-gray-400'}`}>{item}</span>
+                                    <span>{item}</span>
                                 </li>
                             ))}
                         </ul>
                     </div>
-                    <div className="lg:w-1/2 w-full hidden sm:block">
-                        <div className={`transform transition-all duration-500 ${hoverKanban !== null ? 'scale-105 saturate-150' : 'scale-100'}`}>
+                    <div className="nf-landing-feature-visual">
+                        <div className={`nf-landing-feature-mockup ${hoverKanban !== null ? 'is-emphasized' : ''}`}>
                             <MockupKanban />
                         </div>
                     </div>
                 </div>
 
                 {/* Feature 2: Project Context */}
-                <div className="flex flex-col lg:flex-row-reverse items-center gap-16">
-                    <div className="lg:w-1/2">
-                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-purple-500/10 text-purple-400 text-xs font-bold uppercase mb-6 border border-purple-500/20">
+                <div className="nf-landing-feature-row nf-landing-feature-row--reverse">
+                    <div className="nf-landing-feature-copy">
+                        <div className="nf-landing-feature-badge nf-landing-feature-badge--purple">
                             <Database size={14} />
                             <span>Centralização</span>
                         </div>
-                        <h2 className="text-4xl md:text-5xl font-display font-bold text-white mb-6 leading-tight">
-                            O fim da dispersão <br /> <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400">de informações</span>.
+                        <h2 className="nf-landing-feature-title">
+                            O fim da dispersão <br /> <span className="nf-landing-feature-highlight--purple">de informações</span>.
                         </h2>
-                        <p className="text-gray-300 text-lg mb-8 leading-relaxed">
+                        <p className="nf-landing-feature-description">
                             Briefings, arquivos e histórico de decisões no mesmo lugar. Recupere as horas perdidas procurando arquivos em conversas antigas.
                         </p>
-                        <ul className="space-y-4">
+                        <ul className="nf-landing-feature-points nf-landing-feature-points--purple">
                             {['Chat por Tarefa', 'Upload de Arquivos Integrado', 'Histórico de Atividades'].map((item, i) => (
                                 <li
                                     key={i}
                                     onMouseEnter={() => setHoverChat(i)}
                                     onMouseLeave={() => setHoverChat(null)}
                                     onClick={() => setHoverChat(hoverChat === i ? null : i)}
-                                    className={`flex items-center gap-4 p-4 rounded-xl transition-all cursor-pointer border ${hoverChat === i ? 'bg-purple-500/10 border-purple-500/30 translate-x-2' : 'bg-transparent border-transparent'}`}
+                                    className={`nf-landing-feature-point ${hoverChat === i ? 'is-active' : ''}`}
                                 >
-                                    <div className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${hoverChat === i ? 'bg-purple-500 text-white' : 'bg-purple-500/20 text-purple-400'}`}>
+                                    <div className={`nf-landing-feature-check ${hoverChat === i ? 'is-active' : ''}`}>
                                         <Check size={16} strokeWidth={3} />
                                     </div>
-                                    <span className={`font-medium transition-colors ${hoverChat === i ? 'text-white' : 'text-gray-400'}`}>{item}</span>
+                                    <span>{item}</span>
                                 </li>
                             ))}
                         </ul>
                     </div>
-                    <div className="lg:w-1/2 w-full hidden sm:block">
-                        <div className={`transform transition-all duration-500 ${hoverChat !== null ? 'scale-105 brightness-110' : 'scale-100'}`}>
+                    <div className="nf-landing-feature-visual">
+                        <div className={`nf-landing-feature-mockup ${hoverChat !== null ? 'is-emphasized' : ''}`}>
                             <MockupTaskChat />
                         </div>
                     </div>
                 </div>
 
                 {/* Feature 3: Time Tracking */}
-                <div className="flex flex-col lg:flex-row items-center gap-16">
-                    <div className="lg:w-1/2">
-                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-cyan-500/10 text-cyan-400 text-xs font-bold uppercase mb-6 border border-cyan-500/20">
+                <div className="nf-landing-feature-row">
+                    <div className="nf-landing-feature-copy">
+                        <div className="nf-landing-feature-badge nf-landing-feature-badge--cyan">
                             <Clock size={14} />
                             <span>FOCO TOTAL</span>
                         </div>
-                        <h2 className="text-4xl md:text-5xl font-display font-bold text-white mb-6 leading-tight">
-                            Transforme horas perdidas em <br /><span className="text-cyan-400">resultados reais</span>.
+                        <h2 className="nf-landing-feature-title">
+                            Transforme horas perdidas em <br /><span className="nf-landing-feature-highlight--cyan">resultados reais</span>.
                         </h2>
-                        <p className="text-gray-300 text-lg mb-8 leading-relaxed">
+                        <p className="nf-landing-feature-description">
                             O único rastreador que sua equipe realmente vai usar. Entenda onde a energia do seu time está sendo investida e proteja o tempo das entregas que movem o ponteiro.
                         </p>
-                        <ul className="space-y-4">
+                        <ul className="nf-landing-feature-points nf-landing-feature-points--cyan">
                             {['Play/Pause intuitivo no Timer', 'Ajuste e Registro de Atividades', 'Visão de Esforço por Projeto'].map((item, i) => (
                                 <li
                                     key={i}
                                     onMouseEnter={() => setHoverTimer(i)}
                                     onMouseLeave={() => setHoverTimer(null)}
                                     onClick={() => setHoverTimer(hoverTimer === i ? null : i)}
-                                    className={`flex items-center gap-4 p-4 rounded-xl transition-all cursor-pointer border ${hoverTimer === i ? 'bg-cyan-500/10 border-cyan-500/30 translate-x-2' : 'bg-transparent border-transparent'}`}
+                                    className={`nf-landing-feature-point ${hoverTimer === i ? 'is-active' : ''}`}
                                 >
-                                    <div className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${hoverTimer === i ? 'bg-cyan-500 text-[#102216]' : 'bg-cyan-500/20 text-cyan-400'}`}>
+                                    <div className={`nf-landing-feature-check ${hoverTimer === i ? 'is-active' : ''}`}>
                                         <Check size={16} strokeWidth={3} />
                                     </div>
-                                    <span className={`font-medium transition-colors ${hoverTimer === i ? 'text-white' : 'text-gray-400'}`}>{item}</span>
+                                    <span>{item}</span>
                                 </li>
                             ))}
                         </ul>
                     </div>
-                    <div className="lg:w-1/2 w-full">
-                        <div className={`relative aspect-[4/3] bg-gradient-to-br from-[#102216] to-[#0B0E0F] rounded-2xl border border-white/10 shadow-2xl overflow-hidden group transition-all duration-500 ${hoverTimer !== null ? 'scale-105 border-cyan-500/40' : 'scale-100'}`}>
+                    <div className="nf-landing-feature-visual">
+                        <div className={`nf-landing-timer-frame ${hoverTimer !== null ? 'is-emphasized' : ''}`}>
                             {/* Background Decor */}
-                            <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-10"></div>
+                            <div className="nf-landing-noise" />
                             <MockupTimer />
                         </div>
                     </div>
@@ -414,45 +414,36 @@ const TestimonialsCarousel = () => {
     ];
 
     return (
-        <section className="py-24 bg-[#102216] border-t border-white/5 relative">
-            <div className="max-w-7xl mx-auto px-6 sm:px-6 lg:px-8 mb-12 text-center">
-                <h2 className="text-3xl md:text-4xl font-display font-bold text-white mb-4">O mercado está falando.</h2>
-                <p className="text-text-muted">Deslize para ver o que dizem sobre nós.</p>
+        <section className="nf-landing-testimonials">
+            <div className="nf-landing-testimonials-heading">
+                <h2>O mercado está falando.</h2>
+                <p>Deslize para ver o que dizem sobre nós.</p>
             </div>
 
-            <div className="relative w-full">
+            <div className="nf-landing-testimonials-viewport">
                 {/* Scroll Container */}
-                <div className="flex gap-6 overflow-x-auto snap-x snap-mandatory px-8 pb-8 no-scrollbar touch-pan-x cursor-grab active:cursor-grabbing">
+                <div className="nf-landing-testimonial-track">
                     {testimonials.map((t, i) => (
-                        <div key={i} className="snap-center sm:snap-start flex-shrink-0 w-[85vw] sm:w-[400px]">
-                            <div className="bg-[#162E20] p-8 rounded-2xl rounded-bl-sm border border-white/5 shadow-lg h-full flex flex-col justify-between transition-transform hover:scale-[1.02] duration-300">
-                                <p className="text-gray-200 text-lg leading-relaxed italic mb-6">"{t.text}"</p>
-                                <div className="flex items-center gap-4">
-                                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#13ec5b] to-[#0ea842] flex items-center justify-center text-[#102216] font-bold text-sm ring-2 ring-[#13ec5b]/30">
+                        <div key={i} className="nf-landing-testimonial-item">
+                            <div className="nf-landing-testimonial-card">
+                                <p className="nf-landing-testimonial-quote">"{t.text}"</p>
+                                <div className="nf-landing-testimonial-author">
+                                    <div className="nf-landing-testimonial-avatar">
                                         {t.author.charAt(0)}
                                     </div>
                                     <div>
-                                        <div className="text-white font-bold">{t.author}</div>
-                                        <div className="text-xs text-[#92c9a4] uppercase tracking-wide">{t.role}</div>
+                                        <div className="nf-landing-testimonial-name">{t.author}</div>
+                                        <div className="nf-landing-testimonial-role">{t.role}</div>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     ))}
                     {/* Padding final para scroll */}
-                    <div className="w-8 flex-shrink-0"></div>
+                    <div className="nf-landing-testimonial-spacer"></div>
                 </div>
             </div>
 
-            <style>{`
-                .no-scrollbar::-webkit-scrollbar {
-                    display: none;
-                }
-                .no-scrollbar {
-                    -ms-overflow-style: none;
-                    scrollbar-width: none;
-                }
-            `}</style>
         </section>
     );
 };
@@ -462,156 +453,156 @@ const Pricing = () => {
     const [isAnnual, setIsAnnual] = useState(false);
 
     return (
-        <section id="pricing" className="py-24 bg-[#05110A]" aria-label="Planos e Preços">
-            <div className="max-w-7xl mx-auto px-6 sm:px-6 lg:px-8">
-                <div className="text-center mb-12">
-                    <h2 className="text-4xl md:text-5xl font-display font-bold text-white mb-6">Simples e Transparente.</h2>
-                    <p className="text-text-muted text-lg mb-10">Escolha o plano ideal para escalar sua operação.</p>
+        <section id="pricing" className="nf-landing-pricing" aria-label="Planos e Preços">
+            <div className="nf-landing-container">
+                <div className="nf-landing-pricing-heading">
+                    <h2>Simples e Transparente.</h2>
+                    <p>Escolha o plano ideal para escalar sua operação.</p>
 
                     {/* Faturamento Toggle */}
-                    <div className="flex items-center justify-center gap-4">
-                        <span className={`text-sm font-medium transition-colors ${!isAnnual ? 'text-white' : 'text-gray-500'}`}>Mensal</span>
+                <div className="nf-pricing-toggle-row">
+                        <span className={`nf-pricing-period ${!isAnnual ? 'is-selected' : ''}`}>Mensal</span>
                         <button
                             onClick={() => setIsAnnual(!isAnnual)}
-                            className="relative w-16 h-8 rounded-full bg-white/10 border border-white/10 p-1 transition-colors hover:border-[#13ec5b]/30"
+                            className="nf-pricing-toggle"
                         >
                             <motion.div
                                 animate={{ x: isAnnual ? 32 : 0 }}
                                 transition={{ type: "spring", stiffness: 500, damping: 30 }}
-                                className="w-6 h-6 rounded-full bg-[#13ec5b] shadow-[0_0_10px_rgba(19,236,91,0.5)]"
+                                className="nf-pricing-toggle-knob"
                             />
                         </button>
-                        <div className="flex items-center gap-2">
-                            <span className={`text-sm font-medium transition-colors ${isAnnual ? 'text-white' : 'text-gray-500'}`}>Anual</span>
-                            <span className="bg-[#13ec5b]/10 text-[#13ec5b] text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider border border-[#13ec5b]/20">
+                        <div className="nf-pricing-annual-label">
+                            <span className={`nf-pricing-period ${isAnnual ? 'is-selected' : ''}`}>Anual</span>
+                            <span className="nf-pricing-savings">
                                 Economize até 25%
                             </span>
                         </div>
                     </div>
                 </div>
 
-                <div className="grid md:grid-cols-3 gap-8 mb-16">
+                <div className="nf-pricing-grid">
                     {/* Free */}
-                    <div className="p-8 rounded-3xl bg-white/5 border border-white/5 backdrop-blur-sm flex flex-col hover:bg-white/10 transition-colors" aria-label="Plano Free">
-                        <div className="mb-4">
-                            <h3 className="text-xl font-bold text-white">Free</h3>
-                            <p className="text-text-muted text-sm mt-2">Para micro-equipes iniciarem o fluxo.</p>
+                    <div className="nf-pricing-card nf-pricing-card--secondary" aria-label="Plano Free">
+                        <div className="nf-pricing-card-intro">
+                            <h3 className="nf-pricing-card-title">Free</h3>
+                            <p className="nf-pricing-card-description">Para micro-equipes iniciarem o fluxo.</p>
                         </div>
-                        <div className="mb-8">
-                            <span className="text-4xl font-bold text-white">R$ 0</span>
+                        <div className="nf-pricing-card-price nf-pricing-card-price--free">
+                            <span className="nf-pricing-amount">R$ 0</span>
                         </div>
-                        <ul className="space-y-4 mb-8 flex-1">
-                            <li className="flex items-center gap-2 text-text-muted text-sm"><Check size={16} className="text-white" /> Kanban Ilimitado</li>
-                            <li className="flex items-center gap-2 text-text-muted text-sm"><Check size={16} className="text-white" /> Time Tracking Manual</li>
-                            <li className="flex items-center gap-2 text-text-muted text-sm"><Check size={16} className="text-white" /> Até 3 Usuários</li>
-                            <li className="flex items-center gap-2 text-text-muted text-sm"><Check size={16} className="text-white" /> 500MB de Storage</li>
+                        <ul className="nf-pricing-feature-list nf-pricing-feature-list--free">
+                            <li className="nf-pricing-feature"><Check size={16} className="nf-pricing-check nf-pricing-check--light" /> Kanban Ilimitado</li>
+                            <li className="nf-pricing-feature"><Check size={16} className="nf-pricing-check nf-pricing-check--light" /> Time Tracking Manual</li>
+                            <li className="nf-pricing-feature"><Check size={16} className="nf-pricing-check nf-pricing-check--light" /> Até 3 Usuários</li>
+                            <li className="nf-pricing-feature"><Check size={16} className="nf-pricing-check nf-pricing-check--light" /> 500MB de Storage</li>
                         </ul>
-                        <button onClick={() => navigate('/signup')} className="w-full py-4 rounded-xl border border-white/20 text-white font-bold hover:bg-white/5 transition-colors">
+                        <button onClick={() => navigate('/signup')} className="nf-pricing-button nf-pricing-button--outline">
                             Começar teste grátis
                         </button>
-                        <p className="text-xs text-text-muted text-center mt-4">Sem fidelidade. Teste grátis por 14 dias sem cartão.</p>
+                        <p className="nf-pricing-footnote">Sem fidelidade. Teste grátis por 14 dias sem cartão.</p>
                     </div>
 
                     {/* Pro (Highlighted) */}
-                    <div className="relative p-8 rounded-3xl bg-[#162E20] border-2 border-[#13ec5b] shadow-[0_0_30px_rgba(19,236,91,0.2)] flex flex-col transform md:-translate-y-4 z-10" aria-label="Plano Pro - Escolha Estratégica">
-                        <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-gradient-to-r from-[#13ec5b] to-[#0ea842] text-[#0B0E0F] text-[10px] font-bold px-4 py-1.5 rounded-full uppercase tracking-wider shadow-[0_0_20px_rgba(19,236,91,0.4)] animate-pulse whitespace-nowrap z-20">
+                    <div className="nf-pricing-card nf-pricing-card--featured" aria-label="Plano Pro - Escolha Estratégica">
+                        <div className="nf-pricing-card-badge">
                             ESCOLHA ESTRATÉGICA
                         </div>
-                        <div className="mb-4">
-                            <h3 className="text-xl font-bold text-white">Pro</h3>
-                            <p className="text-[#13ec5b] text-sm mt-2">Controle total e inteligência.</p>
+                        <div className="nf-pricing-card-intro">
+                            <h3 className="nf-pricing-card-title">Pro</h3>
+                            <p className="nf-pricing-card-description nf-pricing-card-description--accent">Controle total e inteligência.</p>
                         </div>
-                        <div className="mb-2">
-                            <div className="flex items-baseline gap-1">
-                                <span className="text-sm text-text-muted">R$</span>
+                        <div className="nf-pricing-card-price">
+                            <div className="nf-pricing-amount-row">
+                                <span className="nf-pricing-currency">R$</span>
                                 <AnimatePresence mode="wait">
                                     <motion.span
                                         key={isAnnual ? 'annual' : 'monthly'}
                                         initial={{ opacity: 0, y: 10 }}
                                         animate={{ opacity: 1, y: 0 }}
                                         exit={{ opacity: 0, y: -10 }}
-                                        className="text-4xl font-bold text-white"
+                                        className="nf-pricing-amount"
                                     >
                                         {isAnnual ? '24,90' : '29,90'}
                                     </motion.span>
                                 </AnimatePresence>
-                                <span className="text-text-muted">/usuário</span>
+                                <span className="nf-pricing-per-user">/usuário</span>
                             </div>
-                            <div className="flex flex-col gap-1 mt-1">
-                                <p className="text-xs text-text-muted">Mínimo 10 usuários (R$ {isAnnual ? '2.988,00' : '299,00'}/{isAnnual ? 'ano' : 'mês'})</p>
+                            <div className="nf-pricing-minimum">
+                                <p className="nf-pricing-minimum-copy">Mínimo 10 usuários (R$ {isAnnual ? '2.988,00' : '299,00'}/{isAnnual ? 'ano' : 'mês'})</p>
                                 {isAnnual && (
-                                    <span className="text-[10px] text-[#13ec5b] font-bold uppercase tracking-tight">Equivalente a R$ 249,00/mês</span>
+                                    <span className="nf-pricing-equivalent">Equivalente a R$ 249,00/mês</span>
                                 )}
                             </div>
                         </div>
-                        <ul className="space-y-4 mb-8 mt-6 flex-1">
-                            <li className="flex items-center gap-2 text-white text-sm"><Check size={16} className="text-[#13ec5b] flex-shrink-0" /> Tudo do Starter +</li>
-                            <li className="flex items-center gap-2 text-white text-sm"><Check size={16} className="text-[#13ec5b] flex-shrink-0" /> 25GB de Storage</li>
-                            <li className="flex items-start gap-2 text-white text-sm"><Check size={16} className="text-[#13ec5b] flex-shrink-0 mt-0.5" /> <span><span className="font-bold">Pausa Inteligente Programada:</span> Configure limites automáticos para eliminar erros de registro e garantir a precisão do custo operacional.</span></li>
-                            <li className="flex items-center gap-2 text-white text-sm"><Check size={16} className="text-[#13ec5b] flex-shrink-0" /> <span className="font-bold">Gestão de Carga Horária</span></li>
-                            <li className="flex items-start gap-2 text-white text-sm"><Check size={16} className="text-[#13ec5b] flex-shrink-0 mt-0.5" /> <span><span className="font-bold">Relatórios Semanais de Produtividade:</span> Resumo automático do esforço da equipe enviado para o seu e-mail.</span></li>
-                            <li className="flex items-start gap-2 text-white text-sm"><Check size={16} className="text-[#13ec5b] flex-shrink-0 mt-0.5" /> <span><span className="font-bold">Suporte Prioritário e Humanizado:</span> Canal direto com nosso time de sucesso do cliente.</span></li>
+                        <ul className="nf-pricing-feature-list">
+                            <li className="nf-pricing-feature nf-pricing-feature--featured"><Check size={16} className="nf-pricing-check" /> Tudo do Starter +</li>
+                            <li className="nf-pricing-feature nf-pricing-feature--featured"><Check size={16} className="nf-pricing-check" /> 25GB de Storage</li>
+                            <li className="nf-pricing-feature nf-pricing-feature--top nf-pricing-feature--featured"><Check size={16} className="nf-pricing-check nf-pricing-check--top" /> <span><span className="nf-pricing-feature-emphasis">Pausa Inteligente Programada:</span> Configure limites automáticos para eliminar erros de registro e garantir a precisão do custo operacional.</span></li>
+                            <li className="nf-pricing-feature nf-pricing-feature--featured"><Check size={16} className="nf-pricing-check" /> <span className="nf-pricing-feature-emphasis">Gestão de Carga Horária</span></li>
+                            <li className="nf-pricing-feature nf-pricing-feature--top nf-pricing-feature--featured"><Check size={16} className="nf-pricing-check nf-pricing-check--top" /> <span><span className="nf-pricing-feature-emphasis">Relatórios Semanais de Produtividade:</span> Resumo automático do esforço da equipe enviado para o seu e-mail.</span></li>
+                            <li className="nf-pricing-feature nf-pricing-feature--top nf-pricing-feature--featured"><Check size={16} className="nf-pricing-check nf-pricing-check--top" /> <span><span className="nf-pricing-feature-emphasis">Suporte Prioritário e Humanizado:</span> Canal direto com nosso time de sucesso do cliente.</span></li>
                         </ul>
-                        <button onClick={() => navigate(`/signup?plan=pro&billing=${isAnnual ? 'annual' : 'monthly'}`)} className="w-full py-4 rounded-xl bg-[#13ec5b] hover:bg-[#0ea842] text-[#0B0E0F] font-bold transition-all shadow-lg hover:shadow-[#13ec5b]/20 transform hover:-translate-y-1">
+                        <button onClick={() => navigate(`/signup?plan=pro&billing=${isAnnual ? 'annual' : 'monthly'}`)} className="nf-pricing-button nf-pricing-button--primary">
                             Começar teste grátis
                         </button>
-                        <p className="text-xs text-text-muted text-center mt-4">Sem fidelidade. Teste grátis por 14 dias sem cartão.</p>
+                        <p className="nf-pricing-footnote">Sem fidelidade. Teste grátis por 14 dias sem cartão.</p>
                     </div>
 
                     {/* Starter */}
-                    <div className="p-8 rounded-3xl bg-white/5 border border-white/5 backdrop-blur-sm flex flex-col hover:bg-white/10 transition-colors" aria-label="Plano Starter">
-                        <div className="mb-4">
-                            <h3 className="text-xl font-bold text-white">Starter</h3>
-                            <p className="text-text-muted text-sm mt-2">Para processos padronizados.</p>
+                    <div className="nf-pricing-card nf-pricing-card--secondary" aria-label="Plano Starter">
+                        <div className="nf-pricing-card-intro">
+                            <h3 className="nf-pricing-card-title">Starter</h3>
+                            <p className="nf-pricing-card-description">Para processos padronizados.</p>
                         </div>
-                        <div className="mb-2">
-                            <div className="flex items-baseline gap-1">
-                                <span className="text-sm text-text-muted">R$</span>
+                        <div className="nf-pricing-card-price">
+                            <div className="nf-pricing-amount-row">
+                                <span className="nf-pricing-currency">R$</span>
                                 <AnimatePresence mode="wait">
                                     <motion.span
                                         key={isAnnual ? 'annual' : 'monthly'}
                                         initial={{ opacity: 0, y: 10 }}
                                         animate={{ opacity: 1, y: 0 }}
                                         exit={{ opacity: 0, y: -10 }}
-                                        className="text-4xl font-bold text-white"
+                                        className="nf-pricing-amount"
                                     >
                                         {isAnnual ? '14,90' : '19,90'}
                                     </motion.span>
                                 </AnimatePresence>
-                                <span className="text-text-muted">/usuário</span>
+                                <span className="nf-pricing-per-user">/usuário</span>
                             </div>
-                            <div className="flex flex-col gap-1 mt-1">
-                                <p className="text-xs text-text-muted">Mínimo 5 usuários (R$ {isAnnual ? '894,00' : '99,50'}/{isAnnual ? 'ano' : 'mês'})</p>
+                            <div className="nf-pricing-minimum">
+                                <p className="nf-pricing-minimum-copy">Mínimo 5 usuários (R$ {isAnnual ? '894,00' : '99,50'}/{isAnnual ? 'ano' : 'mês'})</p>
                                 {isAnnual && (
-                                    <span className="text-[10px] text-[#13ec5b] font-bold uppercase tracking-tight">Equivalente a R$ 74,50/mês</span>
+                                    <span className="nf-pricing-equivalent">Equivalente a R$ 74,50/mês</span>
                                 )}
                             </div>
                         </div>
-                        <ul className="space-y-4 mb-8 mt-6 flex-1">
-                            <li className="flex items-center gap-2 text-text-muted text-sm"><Check size={16} className="text-white" /> Tudo do Free +</li>
-                            <li className="flex items-center gap-2 text-text-muted text-sm"><Check size={16} className="text-white" /> 5GB de Storage</li>
-                            <li className="flex items-center gap-2 text-text-muted text-sm"><Check size={16} className="text-white" /> Workflows Customizados</li>
-                            <li className="flex items-center gap-2 text-text-muted text-sm"><Check size={16} className="text-white" /> Campos Personalizados</li>
-                            <li className="flex items-center gap-2 text-text-muted text-sm"><Check size={16} className="text-white" /> Relatórios de Tempo</li>
+                        <ul className="nf-pricing-feature-list">
+                            <li className="nf-pricing-feature"><Check size={16} className="nf-pricing-check nf-pricing-check--light" /> Tudo do Free +</li>
+                            <li className="nf-pricing-feature"><Check size={16} className="nf-pricing-check nf-pricing-check--light" /> 5GB de Storage</li>
+                            <li className="nf-pricing-feature"><Check size={16} className="nf-pricing-check nf-pricing-check--light" /> Workflows Customizados</li>
+                            <li className="nf-pricing-feature"><Check size={16} className="nf-pricing-check nf-pricing-check--light" /> Campos Personalizados</li>
+                            <li className="nf-pricing-feature"><Check size={16} className="nf-pricing-check nf-pricing-check--light" /> Relatórios de Tempo</li>
                         </ul>
-                        <button onClick={() => navigate(`/signup?plan=starter&billing=${isAnnual ? 'annual' : 'monthly'}`)} className="w-full py-4 rounded-xl border border-white/20 text-white font-bold hover:bg-white/5 transition-colors">
+                        <button onClick={() => navigate(`/signup?plan=starter&billing=${isAnnual ? 'annual' : 'monthly'}`)} className="nf-pricing-button nf-pricing-button--outline">
                             Começar teste grátis
                         </button>
-                        <p className="text-xs text-text-muted text-center mt-4">Sem fidelidade. Teste grátis por 14 dias sem cartão.</p>
+                        <p className="nf-pricing-footnote">Sem fidelidade. Teste grátis por 14 dias sem cartão.</p>
                     </div>
                 </div>
 
                 {/* Final CTA */}
-                <div className="relative rounded-3xl overflow-hidden bg-gradient-to-r from-[#162E20] to-[#0B0E0F] border border-primary/20 p-12 text-center mb-24">
-                    <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 brightness-100 contrast-150"></div>
-                    <div className="relative z-10">
-                        <h2 className="text-4xl md:text-6xl font-display font-bold text-white mb-6">
-                            Pronto para parar de <br /><span className="text-primary">perder tempo?</span>
+                <div className="nf-landing-final-cta">
+                    <div className="nf-landing-final-cta-noise" aria-hidden="true"></div>
+                    <div className="nf-landing-final-cta-content">
+                        <h2 className="nf-landing-final-cta-title">
+                            Pronto para parar de <br /><span className="nf-landing-final-cta-highlight">perder tempo?</span>
                         </h2>
-                        <button onClick={() => navigate('/signup')} className="w-full sm:w-auto px-12 py-5 rounded-xl bg-primary hover:bg-primary-dark text-[#0B0E0F] text-lg font-bold transition-all shadow-[0_0_30px_rgba(19,236,91,0.3)] hover:shadow-[0_0_50px_rgba(19,236,91,0.5)] transform hover:-translate-y-1">
+                        <button onClick={() => navigate('/signup')} className="nf-landing-final-cta-button">
                             Comece hoje seu teste gratuito
                         </button>
-                        <p className="text-text-muted text-sm mt-4">Teste de 14 dias sem compromisso.</p>
+                        <p className="nf-landing-final-cta-note">Teste de 14 dias sem compromisso.</p>
                     </div>
                 </div>
             </div>
@@ -666,21 +657,21 @@ const FAQ = () => {
     const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
     return (
-        <section className="py-24 bg-[#102216] border-t border-white/5">
-            <div className="max-w-3xl mx-auto px-6 sm:px-6 lg:px-8">
-                <h2 className="text-3xl md:text-4xl font-display font-bold text-white mb-12 text-center">Tire suas dúvidas</h2>
-                <div className="grid md:grid-cols-2 gap-4">
+        <section className="nf-landing-faq">
+            <div className="nf-landing-faq-container">
+                <h2 className="nf-landing-faq-title">Tire suas dúvidas</h2>
+                <div className="nf-landing-faq-grid">
                     {questions.map((item, idx) => (
-                        <div key={idx} className="flex flex-col border border-white/10 rounded-2xl overflow-hidden bg-white/5 transition-colors hover:border-[#13ec5b]/30 h-full">
+                        <div key={idx} className="nf-landing-faq-item">
                             <button
                                 onClick={() => setActiveIndex(activeIndex === idx ? null : idx)}
-                                className="w-full flex items-center justify-between p-6 text-left focus:outline-none gap-4"
+                                className="nf-landing-faq-question"
                             >
-                                <span className={`font-bold text-lg transition-colors ${activeIndex === idx ? 'text-[#13ec5b]' : 'text-white'}`}>
+                                <span className={`nf-landing-faq-question-label ${activeIndex === idx ? 'is-open' : ''}`}>
                                     {item.q}
                                 </span>
                                 <ChevronDown
-                                    className={`w-5 h-5 text-gray-400 flex-shrink-0 transition-transform duration-300 ${activeIndex === idx ? 'rotate-180 text-[#13ec5b]' : ''}`}
+                                    className={`nf-landing-faq-chevron ${activeIndex === idx ? 'is-open' : ''}`}
                                 />
                             </button>
                             <AnimatePresence>
@@ -691,7 +682,7 @@ const FAQ = () => {
                                         exit={{ height: 0, opacity: 0 }}
                                         transition={{ duration: 0.3, ease: "easeInOut" }}
                                     >
-                                        <div className="px-6 pb-6 text-gray-300 leading-relaxed border-t border-white/5 pt-4 text-sm">
+                                        <div className="nf-landing-faq-answer">
                                             {item.a}
                                         </div>
                                     </motion.div>
@@ -707,59 +698,59 @@ const FAQ = () => {
 
 const Footer = () => {
     return (
-        <footer className="bg-[#05110A] border-t border-white/5 pt-20 pb-12">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-12 md:gap-8 mb-16">
+        <footer className="nf-landing-footer">
+            <div className="nf-landing-footer-container">
+                <div className="nf-landing-footer-grid">
                     {/* Coluna 1: Logo e Valor */}
-                    <div className="space-y-6">
-                        <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="flex items-center gap-3 hover:opacity-80 transition-opacity">
-                            <img src="/Logo-nowflow-banco.png" alt="NowFlow Logo" className="h-10 w-auto object-contain" />
+                    <div className="nf-landing-footer-brand">
+                        <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="nf-landing-footer-logo">
+                            <img src="/Logo-nowflow-banco.png" alt="NowFlow Logo" className="nf-landing-footer-logo-image" />
                         </button>
-                        <p className="text-gray-400 text-sm leading-relaxed">
+                        <p className="nf-landing-footer-description">
                             A plataforma definitiva para equipes que precisam de agilidade sem abrir mão do controle financeiro e operacional.
                         </p>
                     </div>
 
                     {/* Coluna 2: Produto */}
                     <div>
-                        <h4 className="text-white font-bold mb-6">Produto</h4>
-                        <ul className="space-y-4 text-sm text-gray-400">
-                            <li><button onClick={() => document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' })} className="hover:text-[#13ec5b] transition-colors">Funcionalidades</button></li>
-                            <li><button onClick={() => document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' })} className="hover:text-[#13ec5b] transition-colors">Preços</button></li>
+                        <h4 className="nf-landing-footer-heading">Produto</h4>
+                        <ul className="nf-landing-footer-links">
+                            <li><button onClick={() => document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' })} className="nf-landing-footer-link">Funcionalidades</button></li>
+                            <li><button onClick={() => document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' })} className="nf-landing-footer-link">Preços</button></li>
 
-                            <li><button onClick={() => window.location.href = '/roadmap'} className="hover:text-[#13ec5b] transition-colors">Roadmap</button></li>
+                            <li><button onClick={() => window.location.href = '/roadmap'} className="nf-landing-footer-link">Roadmap</button></li>
                         </ul>
                     </div>
 
                     {/* Coluna 3: Empresa */}
                     <div>
-                        <h4 className="text-white font-bold mb-6">Empresa</h4>
-                        <ul className="space-y-4 text-sm text-gray-400">
-                            <li><button onClick={() => window.location.href = '/about'} className="hover:text-[#13ec5b] transition-colors">Sobre Nós</button></li>
-                            <li><button onClick={() => window.location.href = '/contact'} className="hover:text-[#13ec5b] transition-colors">Contato</button></li>
+                        <h4 className="nf-landing-footer-heading">Empresa</h4>
+                        <ul className="nf-landing-footer-links">
+                            <li><button onClick={() => window.location.href = '/about'} className="nf-landing-footer-link">Sobre Nós</button></li>
+                            <li><button onClick={() => window.location.href = '/contact'} className="nf-landing-footer-link">Contato</button></li>
                         </ul>
                     </div>
 
                     {/* Coluna 4: Legal */}
                     <div>
-                        <h4 className="text-white font-bold mb-6">Legal</h4>
-                        <ul className="space-y-4 text-sm text-gray-400">
-                            <li><button onClick={() => window.location.href = '/legal'} className="hover:text-[#13ec5b] transition-colors">Termos de Uso</button></li>
-                            <li><button onClick={() => window.location.href = '/legal'} className="hover:text-[#13ec5b] transition-colors">Política de Privacidade</button></li>
-                            <li><button onClick={() => window.location.href = '/security'} className="hover:text-[#13ec5b] transition-colors">Segurança</button></li>
+                        <h4 className="nf-landing-footer-heading">Legal</h4>
+                        <ul className="nf-landing-footer-links">
+                            <li><button onClick={() => window.location.href = '/legal'} className="nf-landing-footer-link">Termos de Uso</button></li>
+                            <li><button onClick={() => window.location.href = '/legal'} className="nf-landing-footer-link">Política de Privacidade</button></li>
+                            <li><button onClick={() => window.location.href = '/security'} className="nf-landing-footer-link">Segurança</button></li>
                         </ul>
                     </div>
                 </div>
 
-                <div className="pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-4">
-                    <p className="text-gray-500 text-xs">
+                <div className="nf-landing-footer-bottom">
+                    <p className="nf-landing-footer-copyright">
                         © 2026 NowFlow. Todos os direitos reservados.
                     </p>
-                    <div className="flex items-center gap-6">
+                    <div className="nf-landing-footer-socials">
                         {/* Redes Sociais (Placeholders) */}
-                        <a href="#" className="text-gray-500 hover:text-white transition-colors text-xs">Instagram</a>
-                        <a href="#" className="text-gray-500 hover:text-white transition-colors text-xs">LinkedIn</a>
-                        <a href="#" className="text-gray-500 hover:text-white transition-colors text-xs">Twitter</a>
+                        <a href="#" className="nf-landing-footer-social-link">Instagram</a>
+                        <a href="#" className="nf-landing-footer-social-link">LinkedIn</a>
+                        <a href="#" className="nf-landing-footer-social-link">Twitter</a>
                     </div>
                 </div>
             </div>
@@ -770,12 +761,12 @@ const Footer = () => {
 // Sticky Mobile CTA for High Conversion
 const StickyMobileCTA = () => {
     return (
-        <div className="fixed bottom-0 left-0 w-full p-4 bg-[#0B0E0F]/90 backdrop-blur-lg border-t border-white/10 md:hidden z-50 flex items-center justify-between gap-4">
-            <div className="block">
-                <p className="text-white text-xs font-bold">Teste o NowFlow</p>
-                <p className="text-text-muted text-[10px]">Cancele quando quiser</p>
+        <div className="nf-landing-mobile-cta">
+            <div className="nf-landing-mobile-cta-copy">
+                <p className="nf-landing-mobile-cta-title">Teste o NowFlow</p>
+                <p className="nf-landing-mobile-cta-note">Cancele quando quiser</p>
             </div>
-            <a href="/signup" className="flex-1 bg-primary text-[#0B0E0F] text-center py-3 rounded-xl font-bold text-sm shadow-[0_0_15px_rgba(19,236,91,0.3)]">
+            <a href="/signup" className="nf-landing-mobile-cta-button">
                 Começar Grátis
             </a>
         </div>
@@ -789,7 +780,7 @@ export default function LandingPage() {
     }, []);
 
     return (
-        <div className="min-h-screen bg-[#102216] text-white selection:bg-[#13ec5b] selection:text-[#102216]">
+        <div className="nf-landing-page">
             <Navbar />
 
             <main>
