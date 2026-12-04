@@ -36,20 +36,20 @@ interface TaskCardProps {
     onUpdate: () => void;
 }
 
-const getPriorityColor = (priority: string) => {
+const getPriorityClass = (priority: string) => {
     switch (priority) {
-        case 'HIGH': return '#ef4444';
-        case 'MEDIUM': return '#fb923c';
-        case 'LOW': return '#60a5fa';
-        default: return '#10B981';
+        case 'HIGH': return 'nf-prio-high';
+        case 'MEDIUM': return 'nf-prio-medium';
+        case 'LOW': return 'nf-prio-low';
+        default: return 'nf-prio-default';
     }
 };
 
 const getPriorityIcon = (priority: string) => {
     switch (priority) {
-        case 'HIGH': return <span className="material-symbols-outlined text-red-500 text-sm font-bold" title="Alta Prioridade">flag</span>;
-        case 'MEDIUM': return <span className="material-symbols-outlined text-orange-400 text-sm" title="Média Prioridade">flag</span>;
-        case 'LOW': return <span className="material-symbols-outlined text-blue-400 text-sm" title="Baixa Prioridade">flag</span>;
+        case 'HIGH': return <span className="material-symbols-outlined nf-prio-high" title="Alta Prioridade">flag</span>;
+        case 'MEDIUM': return <span className="material-symbols-outlined nf-prio-medium" title="Média Prioridade">flag</span>;
+        case 'LOW': return <span className="material-symbols-outlined nf-prio-low" title="Baixa Prioridade">flag</span>;
         default: return null;
     }
 };
@@ -72,22 +72,17 @@ const TaskCard = ({ task, index, columnVariant, isOverdue, clientsList, activeTe
                     {...provided.draggableProps}
                     {...provided.dragHandleProps}
                     onClick={() => navigate(`/tasks/${task.task_number}`)}
-                    className={`group relative bg-surface-dark p-4 rounded-lg shadow-sm border cursor-grab hover:shadow-md transition-[border-color,box-shadow,opacity] duration-200 mb-2
-                        ${isOverdue ? 'border-red-500/50' : 'border-input-border/30 hover:border-primary/50'}
-                        ${columnVariant === 'done' ? 'opacity-60 hover:opacity-100' : ''}
-                        ${snapshot.isDragging ? 'shadow-2xl ring-2 ring-primary rotate-2 z-50' : ''}
-                    `}
+                    className={`nf-task-card ${isOverdue ? 'nf-task-card--overdue' : ''} ${columnVariant === 'done' ? 'nf-task-card--done' : ''} ${snapshot.isDragging ? 'nf-task-card--dragging' : ''}`}
                     style={{ ...provided.draggableProps.style }}
                 >
                     {/* Priority Color Strip (Left) */}
                     <div
-                        className="absolute top-2 bottom-2 left-0 w-1 rounded-r-md"
-                        style={{ backgroundColor: getPriorityColor(task.priority) }}
+                        className={`nf-task-card-strip nf-prio-strip ${getPriorityClass(task.priority)}`}
                     ></div>
 
-                    <div className="pl-3 flex flex-col gap-2 relative">
+                    <div className="nf-task-card-body">
                         {/* Task Action Menu (Absolute Right) */}
-                        <div className="absolute top-0 right-0 z-20 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <div className="nf-task-card-menu">
                             <TaskActionMenu
                                 task={task}
                                 onEdit={() => onEdit(task)}
@@ -97,9 +92,9 @@ const TaskCard = ({ task, index, columnVariant, isOverdue, clientsList, activeTe
                         </div>
 
                         {/* Header: ID & Client/Project */}
-                        <div className="flex items-center justify-between mb-0.5 pr-6">
-                            <div className="flex items-center gap-2 overflow-hidden">
-                                <span className="text-[10px] font-mono text-text-muted">#{task.task_number}</span>
+                        <div className="nf-task-card-top">
+                            <div className="nf-task-card-meta-left">
+                                <span className="nf-task-number">#{task.task_number}</span>
                                 {/* Client Name Lookup Logic */}
                                 {(() => {
                                     const lookupClientName = clientsList.find(c => c.id === task.client_id)?.name;
@@ -109,7 +104,7 @@ const TaskCard = ({ task, index, columnVariant, isOverdue, clientsList, activeTe
                                     const displayText = lookupClientName || taskClientName || projectClientName || projectLookupName || task.project?.name;
 
                                     return displayText && (
-                                        <span className="text-[10px] uppercase font-bold px-1.5 py-0.5 rounded bg-white/5 text-text-secondary truncate max-w-[150px]">
+                                        <span className="nf-task-client-chip">
                                             {displayText}
                                         </span>
                                     );
@@ -119,16 +114,16 @@ const TaskCard = ({ task, index, columnVariant, isOverdue, clientsList, activeTe
                         </div>
 
                         {/* Title */}
-                        <h4 className={`text-[15px] font-semibold text-text-primary leading-snug mt-1 mb-2 ${columnVariant === 'done' ? 'line-through text-text-muted' : ''}`}>
+                        <h4 className={`nf-task-card-title ${columnVariant === 'done' ? 'nf-task-card-title--done' : ''}`}>
                             {task.title}
                         </h4>
 
                         {/* Metadata Footer */}
-                        <div className="flex items-end justify-between mt-auto">
+                        <div className="nf-task-card-footer">
                             {/* Left: Date / Continuous */}
                             <div className="flex items-center gap-2">
                                 {task.due_date ? (
-                                    <div className={`flex items-center gap-1 text-[11px] font-medium ${isOverdue || new Date(task.due_date).toDateString() === new Date().toDateString() ? 'text-red-500' : 'text-text-secondary'}`}>
+                                    <div className={`nf-task-date ${isOverdue || new Date(task.due_date).toDateString() === new Date().toDateString() ? 'nf-task-date--danger' : ''}`}>
                                         <span className="material-symbols-outlined text-[13px]">calendar_today</span>
                                         <span>
                                             {(() => {
@@ -140,12 +135,12 @@ const TaskCard = ({ task, index, columnVariant, isOverdue, clientsList, activeTe
                                 ) : (
                                     <>
                                         {task.is_continuous ? (
-                                            <div className="flex items-center gap-1 text-[11px] text-text-muted" title="Tarefa Contínua (Sem Prazo por Estratégia)">
+                                            <div className="nf-task-date nf-task-date--muted" title="Tarefa Contínua (Sem Prazo por Estratégia)">
                                                 <span className="material-symbols-outlined text-[14px]">all_inclusive</span>
                                                 <span>Contínua</span>
                                             </div>
                                         ) : (
-                                            <div className="flex items-center gap-1 text-[11px] text-amber-500/80" title="Sem Prazo Definido (Atenção: Data Esquecida)">
+                                            <div className="nf-task-date nf-task-date--warning" title="Sem Prazo Definido (Atenção: Data Esquecida)">
                                                 <span className="material-symbols-outlined text-[14px]">warning</span>
                                                 <span>Sem Prazo</span>
                                             </div>
@@ -155,7 +150,7 @@ const TaskCard = ({ task, index, columnVariant, isOverdue, clientsList, activeTe
                             </div>
 
                             {/* Right: Icons */}
-                            <div className="flex items-center gap-2 text-text-muted">
+                            <div className="nf-task-card-icons">
                                 {resolvedClientId && canAccessClientCredentials(resolvedClientId) && (
                                     <button
                                         type="button"
@@ -163,22 +158,22 @@ const TaskCard = ({ task, index, columnVariant, isOverdue, clientsList, activeTe
                                             e.stopPropagation();
                                             navigate(`/credentials/${resolvedClientId}`);
                                         }}
-                                        className="flex items-center justify-center rounded p-0.5 text-text-muted transition-colors hover:bg-primary/15 hover:text-primary"
+                                        className="nf-task-cred-btn"
                                         title="Abrir credenciais do cliente"
                                     >
                                         <span className="material-symbols-outlined leading-none" style={{ fontSize: '14px' }}>vpn_key</span>
                                     </button>
                                 )}
                                 {task.board_ids && task.board_ids.length > 1 && (
-                                    <div className="flex items-center gap-1 text-[#00FF00] bg-[#00FF00]/10 px-1.5 py-0.5 rounded border border-[#00FF00]/30 shadow-[0_0_5px_rgba(0,255,0,0.2)]" title="Tarefa Espelhada em Múltiplos Quadros">
+                                    <div className="nf-task-chip nf-task-chip--info" title="Tarefa Espelhada em Múltiplos Quadros">
                                         <span className="material-symbols-outlined text-[12px] font-bold">dashboard_customize</span>
                                         <span className="text-[10px] font-bold">+{task.board_ids.length - 1}</span>
                                     </div>
                                 )}
                                 {task.task_assignees && task.task_assignees.length > 1 && (
-                                    <div className={`flex items-center gap-1 px-1.5 py-0.5 rounded border ${task.task_assignees.filter(t => t.completed_at).length === task.task_assignees.length
-                                        ? 'text-green-400 bg-green-400/10 border-green-400/20'
-                                        : 'text-orange-400 bg-orange-400/10 border-orange-400/20'
+                                    <div className={`nf-task-chip ${task.task_assignees.filter(t => t.completed_at).length === task.task_assignees.length
+                                        ? 'nf-task-chip--success'
+                                        : 'nf-task-chip--warning'
                                         }`} title="Participantes que entregaram sua parte">
                                         <span className="material-symbols-outlined text-[12px]">group_add</span>
                                         <span className="text-[10px] font-bold">
@@ -187,7 +182,7 @@ const TaskCard = ({ task, index, columnVariant, isOverdue, clientsList, activeTe
                                     </div>
                                 )}
                                 {(hasChecklist || attachmentCount > 0) && (
-                                    <div className="flex items-center gap-2 text-text-muted">
+                                    <div className="nf-task-card-icons">
                                         {hasChecklist && (
                                             <span className="material-symbols-outlined text-[14px]" title="Contém Checklist">check_box</span>
                                         )}
@@ -203,14 +198,14 @@ const TaskCard = ({ task, index, columnVariant, isOverdue, clientsList, activeTe
 
                             {/* Checklist Bar */}
                             {checklistStats.total > 0 && (
-                                <div className="w-full mt-2 mb-1">
-                                    <div className="flex justify-between items-center mb-0.5">
-                                        <span className="text-[9px] text-text-muted font-bold">Checklist</span>
-                                        <span className="text-[9px] text-text-secondary">{checklistStats.completed}/{checklistStats.total}</span>
+                                <div className="nf-task-checklist-bar">
+                                    <div className="nf-task-checklist-meta">
+                                        <span>Checklist</span>
+                                        <span>{checklistStats.completed}/{checklistStats.total}</span>
                                     </div>
-                                    <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
+                                    <div className="nf-task-checklist-track">
                                         <div
-                                            className="h-full bg-[#00FF00] transition-all duration-300 shadow-[0_0_8px_rgba(0,255,0,0.4)]"
+                                            className="nf-task-checklist-fill"
                                             style={{ width: `${checklistProgress}%` }}
                                         ></div>
                                     </div>
@@ -218,15 +213,15 @@ const TaskCard = ({ task, index, columnVariant, isOverdue, clientsList, activeTe
                             )}
 
                             {/* Avatar */}
-                            <div className="relative">
+                            <div className="nf-task-avatar-wrap">
                                 {activeTeamLog && (
-                                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-50"></span>
+                                    <span className="nf-task-avatar-ping"></span>
                                 )}
                                 <UserAvatar
                                     user={task.assignee}
                                     size="xs"
                                     showBorder={true}
-                                    className={`${activeTeamLog ? 'border-primary ring-1 ring-primary' : 'border-[#333]'}`}
+                                    className={activeTeamLog ? 'nf-avatar-active' : 'nf-avatar-subtle'}
                                 />
                             </div>
                         </div>

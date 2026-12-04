@@ -40,23 +40,23 @@ export default function NewColumnModal({ isOpen, onClose, onAdd }: NewColumnModa
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-background-dark/80 backdrop-blur-sm p-4 animate-fade-in">
-            <div className="w-full max-w-md transform overflow-hidden rounded-2xl border border-border-green/50 bg-[#162E20]/90 backdrop-blur-md p-8 shadow-2xl transition-all shadow-black/50">
+        <div className="nf-confirm-overlay">
+            <div className="nf-column-modal">
 
-                <div className="flex items-center justify-between mb-6">
-                    <h3 className="text-xl font-bold text-white font-display">Nova Coluna</h3>
+                <div className="nf-column-modal-header">
+                    <h3>Nova Coluna</h3>
                     <button
                         onClick={onClose}
-                        className="rounded-full p-1 text-text-subtle hover:bg-white/5 hover:text-white transition-colors"
+                        className="nf-icon-btn"
                     >
                         <span className="material-symbols-outlined">close</span>
                     </button>
                 </div>
 
                 <form onSubmit={handleSubmit}>
-                    <div className="mb-8">
+                    <div className="nf-column-modal-field">
                         <label
-                            className="block text-xs font-semibold uppercase tracking-wider text-text-subtle mb-2"
+                            className="nf-column-modal-label"
                             htmlFor="column-name"
                         >
                             Nome da Coluna
@@ -69,22 +69,22 @@ export default function NewColumnModal({ isOpen, onClose, onAdd }: NewColumnModa
                             value={title}
                             onChange={(e) => setTitle(e.target.value)}
                             placeholder="Ex: Em Teste, Deploy, Backlog..."
-                            className="w-full rounded-xl border border-border-green bg-background-dark px-4 py-3 text-white placeholder-text-subtle/50 focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-all"
+                            className="nf-input"
                         />
                     </div>
 
-                    <div className="flex items-center justify-end gap-3">
+                    <div className="nf-column-modal-actions">
                         <button
                             type="button"
                             onClick={onClose}
-                            className="px-4 py-2.5 text-sm font-medium text-text-subtle hover:text-white transition-colors rounded-xl hover:bg-white/5"
+                            className="nf-btn nf-btn--ghost"
                         >
                             Cancelar
                         </button>
                         <button
                             type="submit"
                             disabled={!title.trim()}
-                            className="flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-2.5 text-sm font-bold text-background-dark shadow-neon hover:shadow-[0_0_20px_rgba(19,236,91,0.6)] hover:scale-[1.02] transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none font-display"
+                            className="nf-btn nf-btn--primary"
                         >
                             Adicionar Coluna
                         </button>

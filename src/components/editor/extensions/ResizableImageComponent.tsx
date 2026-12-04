@@ -53,7 +53,7 @@ export const ResizableImageComponent: React.FC<NodeViewProps> = ({ node, updateA
     };
 
     return (
-        <NodeViewWrapper className="image-component relative inline-block leading-none" style={{ display: 'inline-block' }}>
+        <NodeViewWrapper className={`nf-resizable-img-wrap ${selected || resizing ? 'nf-resizable-img-wrap--selected' : ''}`}>
             <img
                 ref={imageRef}
                 src={node.attrs.src}
@@ -77,47 +77,19 @@ export const ResizableImageComponent: React.FC<NodeViewProps> = ({ node, updateA
                 <>
                     {/* Corner Handles - Simplified to trigger generic width resize */}
                     <div
-                        className="image-resizer image-resizer-se"
-                        style={{
-                            position: 'absolute',
-                            bottom: -6,
-                            right: -6,
-                            cursor: 'ew-resize',
-                            zIndex: 50
-                        }}
+                        className="nf-resizable-img-handle nf-resizable-img-handle--se"
                         onMouseDown={onMouseDown}
                     />
                     <div
-                        className="image-resizer image-resizer-sw"
-                        style={{
-                            position: 'absolute',
-                            bottom: -6,
-                            left: -6,
-                            cursor: 'ew-resize',
-                            zIndex: 50
-                        }}
+                        className="nf-resizable-img-handle nf-resizable-img-handle--sw"
                         onMouseDown={onMouseDown}
                     />
                     <div
-                        className="image-resizer image-resizer-nw"
-                        style={{
-                            position: 'absolute',
-                            top: -6,
-                            left: -6,
-                            cursor: 'ew-resize',
-                            zIndex: 50
-                        }}
+                        className="nf-resizable-img-handle nf-resizable-img-handle--nw"
                         onMouseDown={onMouseDown}
                     />
                     <div
-                        className="image-resizer image-resizer-ne"
-                        style={{
-                            position: 'absolute',
-                            top: -6,
-                            right: -6,
-                            cursor: 'ew-resize',
-                            zIndex: 50
-                        }}
+                        className="nf-resizable-img-handle nf-resizable-img-handle--ne"
                         onMouseDown={onMouseDown}
                     />
                 </>

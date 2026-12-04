@@ -177,25 +177,25 @@ export default function WorkloadBoard({ users, teamId, onTaskClick }: WorkloadBo
 
     if (loading && allTasks.length === 0) {
         return (
-            <div className="flex h-full items-center justify-center text-text-muted">
-                <span className="animate-pulse">Carregando Tarefas...</span>
+            <div className="nf-workload-empty-state">
+                <span className="nf-workload-loading">Carregando Tarefas...</span>
             </div>
         );
     }
 
     return (
-        <div className="flex h-full w-full flex-col bg-background">
+        <div className="nf-workload-board">
             {users.length === 0 && (
-                <div className="m-6 flex flex-1 flex-col items-center justify-center rounded-xl border-2 border-dashed border-white/5 text-text-muted opacity-50">
+                <div className="nf-workload-board-empty">
                     <span className="material-symbols-outlined mb-2 text-4xl">group_add</span>
                     <p>Selecione membros da equipe para visualizar a carga de trabalho.</p>
                 </div>
             )}
 
             {users.length > 0 && (
-                <div className="custom-scrollbar flex-1 overflow-x-auto overflow-y-hidden">
+                <div className="nf-workload-board-scroll">
                     <DragDropContext onDragEnd={onDragEnd}>
-                        <div className="flex h-full min-w-min select-none items-start justify-start gap-4 px-4 pt-2 pb-6">
+                        <div className="nf-workload-grid">
                             {groupedTasks.unassigned?.length > 0 && (
                                 <WorkloadColumn
                                     key="unassigned"

@@ -87,10 +87,10 @@ export default function TaskActionMenu({ task, onEdit, onUpdate, onClone }: Task
     };
 
     return (
-        <div ref={dropdownRef} className="relative">
+        <div ref={dropdownRef} className="nf-menu-wrap">
             <button
                 onClick={toggleMenu}
-                className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
+                className={`nf-menu-trigger ${isOpen ? 'nf-menu-trigger--open' : ''}`}
                 title="Ações Rápidas"
             >
                 <span className="material-symbols-outlined text-[20px]">more_vert</span>
@@ -103,7 +103,7 @@ export default function TaskActionMenu({ task, onEdit, onUpdate, onClone }: Task
                         top: coords.top,
                         left: coords.left,
                     }}
-                    className="fixed w-[180px] bg-surface-dark border border-gray-700 rounded-xl shadow-[0_10px_40px_rgba(0,0,0,0.5)] z-[9999] overflow-hidden animate-in fade-in zoom-in-95 duration-100 flex flex-col p-1"
+                    className="nf-menu-popover nf-menu-popover--portal"
                 >
                     {/* Edit */}
                     <button
@@ -112,7 +112,7 @@ export default function TaskActionMenu({ task, onEdit, onUpdate, onClone }: Task
                             setIsOpen(false);
                             onEdit();
                         }}
-                        className="w-full text-left px-3 py-2.5 text-sm text-gray-300 hover:text-white hover:bg-white/5 rounded-lg transition-colors flex items-center gap-3"
+                        className="nf-menu-item"
                     >
                         <span className="material-symbols-outlined text-[18px]">edit</span>
                         Editar
@@ -124,7 +124,7 @@ export default function TaskActionMenu({ task, onEdit, onUpdate, onClone }: Task
                             e.stopPropagation();
                             handleClone();
                         }}
-                        className="w-full text-left px-3 py-2.5 text-sm text-gray-300 hover:text-white hover:bg-white/5 rounded-lg transition-colors flex items-center gap-3"
+                        className="nf-menu-item"
                         disabled={loading}
                     >
                         <span className="material-symbols-outlined text-[18px]">content_copy</span>
@@ -134,13 +134,13 @@ export default function TaskActionMenu({ task, onEdit, onUpdate, onClone }: Task
                     {/* Delete - Admin OR (Manager + Creator) Only */}
                     {(isAdmin || (userProfile?.role === 'MANAGER' && task.creator?.id === userProfile?.id)) && (
                         <>
-                            <div className="h-px bg-gray-700 my-1 mx-2" />
+                            <div className="nf-menu-divider" />
                             <button
                                 onClick={(e) => {
                                     e.stopPropagation();
                                     handleDelete();
                                 }}
-                                className="w-full text-left px-3 py-2.5 text-sm text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-lg transition-colors flex items-center gap-3"
+                                className="nf-menu-item nf-menu-item--danger"
                             >
                                 <span className="material-symbols-outlined text-[18px]">delete</span>
                                 Excluir
@@ -153,18 +153,18 @@ export default function TaskActionMenu({ task, onEdit, onUpdate, onClone }: Task
 
             {/* Delete Modal Portal */}
             {showDeleteModal && createPortal(
-                <div className="fixed inset-0 bg-background-dark/80 backdrop-blur-sm z-[10000] flex items-center justify-center p-4 animate-in fade-in">
-                    <div className="bg-surface-dark border border-gray-700 rounded-xl p-6 max-w-md w-full shadow-2xl" onClick={e => e.stopPropagation()}>
-                        <h3 className="text-xl font-bold text-white mb-2">Excluir Tarefa?</h3>
-                        <p className="text-gray-400 mb-6">
-                            Tem certeza que deseja excluir a tarefa <span className="text-white font-medium">"{task.title}"</span>? Esta ação é irreversível.
+                <div className="nf-confirm-overlay">
+                    <div className="nf-confirm-dialog" onClick={e => e.stopPropagation()}>
+                        <h3 className="nf-confirm-title">Excluir Tarefa?</h3>
+                        <p className="nf-confirm-copy">
+                            Tem certeza que deseja excluir a tarefa <span className="nf-confirm-emphasis">"{task.title}"</span>? Esta ação é irreversível.
                         </p>
 
-                        <div className="flex items-center justify-end gap-3">
+                        <div className="nf-confirm-actions">
                             <button
                                 type="button"
                                 onClick={() => setShowDeleteModal(false)}
-                                className="px-4 py-2 text-sm font-medium text-gray-300 hover:text-white hover:bg-white/5 rounded-lg transition-colors"
+                                className="nf-btn nf-btn--secondary"
                                 disabled={loading}
                             >
                                 Cancelar
@@ -172,7 +172,7 @@ export default function TaskActionMenu({ task, onEdit, onUpdate, onClone }: Task
                             <button
                                 type="button"
                                 onClick={confirmDelete}
-                                className="px-4 py-2 text-sm font-bold text-white bg-red-600 hover:bg-red-700 rounded-lg shadow-lg shadow-red-600/20 transition-all flex items-center gap-2"
+                                className="nf-btn nf-btn--danger-solid"
                                 disabled={loading}
                             >
                                 {loading && <span className="material-symbols-outlined animate-spin text-[16px]">progress_activity</span>}

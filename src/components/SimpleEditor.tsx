@@ -155,11 +155,11 @@ const SimpleEditor = ({ value, onChange, placeholder, onImageUpload, hideToolbar
                 } else {
                     // For non-image files, insert a "card" simulation
                     const content = `
-                        <div class="max-w-xs rounded-lg overflow-hidden border border-gray-700 shadow-md my-2 select-none flex items-center p-3 gap-3 bg-surface-dark/50">
+                        <div class="nf-editor-file-card">
                              <span class="material-symbols-outlined text-primary">description</span>
-                             <div class="flex flex-col overflow-hidden">
-                                <span class="text-sm font-bold text-white truncate">${file.name}</span>
-                                <span class="text-xs text-gray-400">${(file.size / 1024).toFixed(1)}kb</span>
+                             <div class="nf-editor-file-meta">
+                                <span class="nf-editor-file-name">${file.name}</span>
+                                <span class="nf-editor-file-size">${(file.size / 1024).toFixed(1)}kb</span>
                              </div>
                         </div>
                     `;
@@ -225,16 +225,13 @@ const SimpleEditor = ({ value, onChange, placeholder, onImageUpload, hideToolbar
 
     return (
         <div
-            className={`
-                w-full h-full bg-input-bg border border-input-border rounded-xl overflow-hidden focus-within:ring-1 focus-within:ring-primary transition-all flex flex-col shadow-sm
-                ${isFullscreen ? 'fixed inset-0 z-[9999] rounded-none m-0 h-screen border-none bg-[#102216]' : ''}
-            `}
+            className={`nf-editor-wrap ${isFullscreen ? 'nf-editor-wrap--fullscreen' : ''}`}
             onDrop={handleDrop}
             onDragOver={(e) => e.preventDefault()}
         >
             {/* Toolbar */}
             {!hideToolbar && (
-                <div className={`flex flex-wrap items-center gap-1 w-full p-2 transition-all ${isFullscreen ? 'sticky top-0 z-50 bg-[#102216] border-b border-border-main justify-center shadow-lg relative gap-3' : 'px-4'}`}>
+                <div className={`nf-editor-toolbar ${isFullscreen ? 'nf-editor-toolbar--fullscreen' : ''}`}>
 
                     {/* Font Family Selector */}
                     <select
@@ -466,67 +463,10 @@ const SimpleEditor = ({ value, onChange, placeholder, onImageUpload, hideToolbar
             )}
 
             {/* Editor Content */}
-            <div className={`flex-1 overflow-y-auto ${isFullscreen ? 'p-10 max-w-4xl mx-auto w-full' : ''}`}>
-                <EditorContent editor={editor} className="h-full" />
+            <div className={`nf-editor-content ${isFullscreen ? 'nf-editor-content--fullscreen' : ''}`}>
+                <EditorContent editor={editor} />
             </div>
-
-            <style>{`
-                /* Custom styles for TipTap components to match the layout */
-                ul[data-type="taskList"] {
-                    list-style: none;
-                    padding: 0;
-                }
-                ul[data-type="taskList"] li {
-                    display: flex;
-                    align-items: flex-start;
-                    gap: 0.5rem;
-                    margin-bottom: 0.5rem;
-                }
-                ul[data-type="taskList"] li input[type="checkbox"] {
-                    margin-top: 0.25rem;
-                    accent-color: #13ec5b;
-                    scale: 1.2;
-                    cursor: pointer;
-                }
-                ul[data-type="taskList"] li div {
-                    flex: 1;
-                }
-                .prose blockquote {
-                    border-left-color: #13ec5b;
-                    background: var(--color-surface-highlight);
-                    padding: 0.5rem 1rem;
-                    border-radius: 0 0.5rem 0.5rem 0;
-                }
-                .prose code {
-                    background: rgba(0,0,0,0.3);
-                    padding: 0.2rem 0.4rem;
-                    border-radius: 0.25rem;
-                    font-size: 0.85em;
-                    color: #13ec5b;
-                }
-                 .prose pre {
-                    background: var(--color-surface-card);
-                    padding: 1rem;
-                    border-radius: 0.5rem;
-                    border: 1px solid var(--color-border-main);
-                }
-                /* Editor full height fix for flex layout */
-                .ProseMirror {
-                    min-height: 100%;
-                    height: 100%;
-                    outline: none;
-                    display: flex;
-                    flex-direction: column;
-                }
-                .ProseMirror p.is-editor-empty:first-child::before {
-                    color: #9ca3af;
-                    content: attr(data-placeholder);
-                    float: left;
-                    height: 0;
-                    pointer-events: none;
-                }
-            `}</style>
-        </div >
+</div >
     );
 };
 

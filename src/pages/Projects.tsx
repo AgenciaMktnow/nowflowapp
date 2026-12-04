@@ -632,7 +632,7 @@ export default function Projects() {
     );
 
     return (
-        <div className="flex flex-col h-full overflow-hidden bg-black/20">
+        <div className="nf-op-page">
             {/* Header */}
             <Header
                 title="Projetos"
@@ -750,7 +750,7 @@ export default function Projects() {
                 <div className="flex items-center gap-3 flex-shrink-0 pl-2 border-l border-border-dark bg-background-dark z-10">
                     <button
                         onClick={() => navigate(selectedProject ? `/tasks/new?projectId=${selectedProject}` : '/tasks/new')}
-                        className="flex items-center justify-center gap-2 bg-primary hover:bg-green-400 text-black font-bold py-1.5 px-3 rounded-lg transition-all shadow-lg shadow-primary/20 whitespace-nowrap text-sm flex-shrink-0">
+                        className="nf-btn nf-btn--primary">
                         <span className="material-symbols-outlined text-[18px]">add</span>
                         Tarefa
                     </button>
@@ -794,11 +794,11 @@ export default function Projects() {
                 </div>
             ) : (
                 <DragDropContext onDragEnd={onDragEnd}>
-                    <div className="flex-1 overflow-x-auto p-2 md:p-6">
+                    <div className="nf-kanban-viewport">
                         <Droppable droppableId="all-columns" direction="horizontal" type="COLUMN">
                             {(provided) => (
                                 <div
-                                    className="inline-flex h-full items-start gap-5 pb-2 snap-x snap-mandatory px-4 md:px-0"
+                                    className="nf-kanban-scroll"
                                     ref={provided.innerRef}
                                     {...provided.droppableProps}
                                 >
@@ -816,14 +816,14 @@ export default function Projects() {
                                                     <div
                                                         ref={provided.innerRef}
                                                         {...provided.draggableProps}
-                                                        className="w-[85vw] md:w-[300px] flex-shrink-0 flex flex-col max-h-full bg-surface-dark rounded-xl border border-border-dark snap-center"
+                                                        className="nf-kanban-col"
                                                     >
                                                         {/* Column Header */}
                                                         <div
                                                             {...provided.dragHandleProps}
-                                                            className="p-3 flex items-center justify-between sticky top-0 bg-inherit rounded-t-xl z-10 border-b border-border-dark"
+                                                            className="nf-kanban-col-header"
                                                         >
-                                                            <div className="flex flex-col gap-1 flex-1 min-w-0">
+                                                            <div className="nf-kanban-col-title-wrap">
                                                                 <div className="flex items-center gap-2">
                                                                     {editingColumnId === column.id ? (
                                                                         <input
@@ -833,9 +833,9 @@ export default function Projects() {
                                                                             className="bg-black/20 text-white text-xs font-bold px-1 rounded outline-none w-full"
                                                                         />
                                                                     ) : (
-                                                                        <h3 className="font-bold text-text-primary text-sm uppercase tracking-wider truncate" title={column.title}>{column.title}</h3>
+                                                                        <h3 className="nf-kanban-col-title" title={column.title}>{column.title}</h3>
                                                                     )}
-                                                                    <span className="bg-white/5 text-text-muted px-1.5 py-0.5 rounded text-[10px] font-bold">{columnTasks.length}</span>
+                                                                    <span className="nf-kanban-col-count">{columnTasks.length}</span>
                                                                 </div>
 
                                                                 {/* Column Intelligence */}
@@ -859,7 +859,7 @@ export default function Projects() {
                                                                 <div
                                                                     ref={provided.innerRef}
                                                                     {...provided.droppableProps}
-                                                                    className={`flex-1 overflow-y-auto p-2 custom-scrollbar transition-colors duration-200 ${snapshot.isDraggingOver ? 'bg-white/5' : ''}`}
+                                                                    className={`nf-kanban-col-body ${snapshot.isDraggingOver ? 'nf-kanban-col--dragging-over' : ''}`}
                                                                 >
                                                                     {visibleColumnTasks.map((task, index) => {
                                                                         const isOverdue = task.due_date && new Date(task.due_date) < new Date() && task.status !== 'DONE';
@@ -885,14 +885,14 @@ export default function Projects() {
                                                                         <button
                                                                             type="button"
                                                                             onClick={() => setVisibleCompletedCount(count => count + 50)}
-                                                                            className="w-full py-3 text-xs font-semibold text-primary hover:text-white border border-primary/20 hover:border-primary/50 rounded-lg"
+                                                                            className="nf-kanban-add-task"
                                                                         >
                                                                             Mostrar mais ({columnTasks.length - visibleColumnTasks.length})
                                                                         </button>
                                                                     )}
 
                                                                     {columnTasks.length === 0 && (
-                                                                        <div className="h-20 flex items-center justify-center text-text-muted/20 border-2 border-dashed border-white/5 rounded-lg text-xs">
+                                                                        <div className="nf-kanban-col-empty">
                                                                             Vazio
                                                                         </div>
                                                                     )}
@@ -942,7 +942,7 @@ export default function Projects() {
                                                     </div>
                                                 </div>
 
-                                                <div className="flex-1 overflow-y-auto p-2 custom-scrollbar">
+                                                <div className="nf-kanban-col-body">
                                                     {unmappedTasks.map((task, index) => (
                                                         <TaskCard
                                                             key={task.id}

@@ -8,6 +8,9 @@
 @import "./styles/layout.css";
 @import "./styles/pages/credentials.css";
 @import "./styles/pages/people.css";
+@import "./styles/pages/kanban.css";
+@import "./styles/pages/tasks.css";
+@import "./styles/pages/calendar.css";
 
 /* Transitional mapping so unmigrated screens inherit the active Light/Dark tokens */
 @theme {

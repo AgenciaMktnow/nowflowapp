@@ -592,24 +592,21 @@ export default function MyQueue() {
     };
 
     return (
-        <div className="flex-1 flex flex-col h-full overflow-hidden relative bg-background-dark">
+        <div className="nf-queue-shell">
             <Header
                 title="Minha Fila"
             />
 
-            <div className="flex-1 overflow-y-auto custom-scrollbar">
-                <div className="max-w-7xl mx-auto p-6 flex flex-col gap-6">
+            <div className="nf-queue-scroll">
+                <div className="nf-queue-page">
 
                     {/* Header: Tabs + Filters */}
-                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-20 bg-background">
+                    <div className="nf-queue-header">
                         {/* View Mode Tabs */}
-                        <div className="bg-surface-highlight/50 p-1.5 rounded-xl backdrop-blur-sm border border-white/5 flex items-center gap-1 w-fit">
+                        <div className="nf-segmented">
                             <button
                                 onClick={() => setViewMode('PERSONAL')}
-                                className={`px-4 py-2 rounded-lg text-sm font-bold transition-all flex items-center gap-2 ${viewMode === 'PERSONAL'
-                                    ? 'bg-primary text-background-dark shadow-[0_0_15px_rgba(19,236,91,0.2)]'
-                                    : 'text-text-secondary hover:text-white hover:bg-white/5'
-                                    }`}
+                                className={`nf-segmented-btn ${viewMode === 'PERSONAL' ? 'nf-segmented-btn--active' : ''}`}
                             >
                                 <span className="material-symbols-outlined text-[18px]">list</span>
                                 Minha Fila
@@ -619,10 +616,7 @@ export default function MyQueue() {
                             {(userProfile?.role === 'ADMIN' || userProfile?.role === 'MANAGER') && (
                                 <button
                                     onClick={() => setViewMode('WORKLOAD')}
-                                    className={`px-4 py-2 rounded-lg text-sm font-bold transition-all flex items-center gap-2 ${viewMode === 'WORKLOAD'
-                                        ? 'bg-primary text-background-dark shadow-[0_0_15px_rgba(19,236,91,0.2)]'
-                                        : 'text-text-secondary hover:text-white hover:bg-white/5'
-                                        }`}
+                                    className={`nf-segmented-btn ${viewMode === 'WORKLOAD' ? 'nf-segmented-btn--active' : ''}`}
                                 >
                                     <span className="material-symbols-outlined text-[18px]">view_kanban</span>
                                     Gestão
@@ -655,12 +649,12 @@ export default function MyQueue() {
                         {/* PERSONAL FILTERS - Only show in Personal Mode */}
                         {viewMode === 'PERSONAL' && (
                             <div className="flex items-center gap-4 w-full md:w-auto justify-between md:justify-end">
-                                <div className="bg-surface-highlight/50 p-1.5 rounded-xl backdrop-blur-sm border border-white/5 flex items-center gap-1 overflow-x-auto">
+                                <div className="nf-segmented">
                                     {(['MINE', 'CREATED', 'REVIEW'] as const).map(tab => (
                                         <button
                                             key={tab}
                                             onClick={() => setActiveTab(tab)}
-                                            className={`px-4 py-2 rounded-lg text-sm font-bold transition-all whitespace-nowrap ${activeTab === tab ? 'bg-primary text-background-dark shadow-[0_0_15px_rgba(19,236,91,0.2)]' : 'text-text-secondary hover:text-white hover:bg-white/5'}`}
+                                            className={`nf-segmented-btn ${activeTab === tab ? 'nf-segmented-btn--active' : ''}`}
                                         >
                                             {tab === 'MINE' ? 'Para mim' : (tab === 'CREATED' ? 'Criei' : 'Aprovações')}
                                         </button>
@@ -669,7 +663,7 @@ export default function MyQueue() {
 
                                 <button
                                     onClick={() => navigate('/tasks/new')}
-                                    className="flex items-center gap-2 px-5 py-2.5 bg-primary hover:bg-[#0fd650] text-background-dark font-bold rounded-xl transition-all shadow-[0_4px_15px_rgba(19,236,91,0.3)] hover:scale-105 active:scale-95 whitespace-nowrap"
+                                    className="nf-btn nf-btn--primary"
                                 >
                                     <span className="material-symbols-outlined text-xl">add</span>
                                     <span>Nova Tarefa</span>
@@ -730,7 +724,7 @@ export default function MyQueue() {
                             <Droppable droppableId="queue-list">
                                 {(provided) => (
                                     <div
-                                        className="flex flex-col gap-4"
+                                        className="nf-queue-list"
                                         {...provided.droppableProps}
                                         ref={provided.innerRef}
                                         aria-busy={isLoadingTasks}
@@ -746,7 +740,7 @@ export default function MyQueue() {
                                                             ref={provided.innerRef}
                                                             {...provided.draggableProps}
                                                             onClick={() => navigate(`/tasks/${task.task_number}`)}
-                                                            className={`group flex items-center gap-5 p-6 bg-surface-highlight rounded-xl border transition-all cursor-pointer relative ${isTimerActive ? 'border-primary/50 bg-primary/5 shadow-[0_0_25px_rgba(19,236,91,0.1)]' : 'border-transparent hover:border-white/10'} ${snapshot.isDragging ? 'shadow-[0_10px_40px_rgba(0,0,0,0.6)] z-50 scale-[1.02] border-primary/50' : ''} ${task.priority === 'HIGH' ? 'border-l-[5px] !border-l-orange-500' : (task.priority === 'MEDIUM' ? 'border-l-[5px] !border-l-blue-500' : '')}`}
+                                                            className={`nf-queue-row ${isTimerActive ? 'nf-queue-row--active' : ''} ${snapshot.isDragging ? 'nf-queue-row--dragging' : ''} ${task.priority === 'HIGH' ? 'nf-queue-row--high' : task.priority === 'MEDIUM' ? 'nf-queue-row--medium' : ''}`}
                                                         >
                                                             {/* Drag Handle */}
                                                             <div {...provided.dragHandleProps} className="flex items-center justify-center p-2 rounded hover:bg-white/5 text-text-secondary/30 hover:text-text-secondary/60 cursor-grab active:cursor-grabbing transition-colors touch-none">
@@ -771,12 +765,12 @@ export default function MyQueue() {
                                                                         const projectClientName = (task.project as any)?.client?.name;
                                                                         const displayText = taskClientName || projectClientName || task.project?.name;
                                                                         return displayText ? (
-                                                                            <span className="px-2 py-1 rounded text-[10px] font-bold bg-[#38bdf8]/10 text-[#38bdf8] uppercase truncate max-w-[150px]">
+                                                                            <span className="nf-queue-client-tag">
                                                                                 {displayText}
                                                                             </span>
                                                                         ) : null;
                                                                     })()}
-                                                                    <span className={`px-2 py-1 rounded text-[10px] font-bold uppercase ${task.priority === 'HIGH' ? 'bg-orange-500/10 text-orange-400' : (task.priority === 'MEDIUM' ? 'bg-blue-500/10 text-blue-400' : 'bg-white/5 text-text-muted')}`}>
+                                                                    <span className={`nf-task-chip ${task.priority === 'HIGH' ? 'nf-task-chip--warning' : task.priority === 'MEDIUM' ? 'nf-task-chip--info' : ''}`}>
                                                                         {task.priority === 'HIGH' ? 'Alta' : (task.priority === 'MEDIUM' ? 'Média' : 'Baixa')}
                                                                     </span>
                                                                     {(() => {
@@ -797,7 +791,7 @@ export default function MyQueue() {
                                                                         );
                                                                     })()}
                                                                 </div>
-                                                                <h3 className={`font-bold text-xl leading-snug transition-colors mb-1 ${isTimerActive ? 'text-primary' : 'text-white group-hover:text-primary/90'}`}>{task.title}</h3>
+                                                                <h3 className={`nf-queue-row-title ${isTimerActive ? 'nf-queue-row-title--active' : ''}`}>{task.title}</h3>
 
                                                                 {/* Project / Client / Type Context */}
                                                                 <div className="flex items-center gap-2 mb-2 text-xs text-text-muted">
@@ -869,9 +863,9 @@ export default function MyQueue() {
 
                                                             {/* Timer Display */}
                                                             {isTimerActive && (
-                                                                <div className="flex items-center gap-3 bg-background-dark/80 px-6 py-3 rounded-xl border border-primary/20 shadow-[0_0_20px_rgba(19,236,91,0.15)] backdrop-blur-md">
+                                                                <div className="nf-timer-banner nf-timer-banner--running">
                                                                     <span className="material-symbols-outlined text-primary text-2xl animate-pulse">timelapse</span>
-                                                                    <span className="font-mono font-bold text-primary text-2xl tracking-wider">{formatTimer(historicTime + timerElapsedTime)}</span>
+                                                                    <span className="nf-timer-digits">{formatTimer(historicTime + timerElapsedTime)}</span>
                                                                 </div>
                                                             )}
 
@@ -1004,15 +998,15 @@ export default function MyQueue() {
                                                             {/* Action Buttons */}
                                                             <div className="flex items-center gap-3">
                                                                 {isTimerActive ? (
-                                                                    <button onClick={handlePauseTimer} className="size-14 rounded-full bg-primary hover:bg-[#0fd650] flex items-center justify-center text-background-dark shadow-[0_6px_20px_rgba(19,236,91,0.4)] transition-transform hover:scale-110 active:scale-95" title="Pausar">
+                                                                    <button onClick={handlePauseTimer} className="nf-round-action nf-round-action--pause" title="Pausar">
                                                                         <span className="material-symbols-outlined fill text-3xl">pause</span>
                                                                     </button>
                                                                 ) : (
-                                                                    <button onClick={(e) => handleStartTask(e, task)} className="size-14 rounded-full bg-surface-dark hover:bg-primary hover:text-background-dark flex items-center justify-center text-primary shadow-lg transition-all border-2 border-primary/30 hover:border-transparent active:scale-95" title="Iniciar">
+                                                                    <button onClick={(e) => handleStartTask(e, task)} className="nf-round-action nf-round-action--start" title="Iniciar">
                                                                         <span className="material-symbols-outlined fill text-3xl">play_arrow</span>
                                                                     </button>
                                                                 )}
-                                                                <button onClick={(e) => handleQuickComplete(e, task)} className="size-14 rounded-full bg-surface-dark hover:bg-green-500 hover:text-white flex items-center justify-center text-text-secondary transition-all shadow-lg border-2 border-white/10 hover:border-transparent active:scale-95 group/check" title="Concluir">
+                                                                <button onClick={(e) => handleQuickComplete(e, task)} className="nf-round-action nf-round-action--complete" title="Concluir">
                                                                     <span className="material-symbols-outlined text-3xl group-hover/check:scale-110 transition-transform">check</span>
                                                                 </button>
                                                             </div>
@@ -1037,7 +1031,7 @@ export default function MyQueue() {
 
                     {/* WORKLOAD VIEW */}
                     {viewMode === 'WORKLOAD' && (
-                        <div className="flex-1 h-full min-h-[600px]">
+                        <div className="nf-workload-grid">
                             <WorkloadBoard
                                 onTaskClick={(task) => navigate(`/tasks/${task.task_number}`)}
                                 users={availableUsers.filter(u => selectedUserIds.includes(u.id))}

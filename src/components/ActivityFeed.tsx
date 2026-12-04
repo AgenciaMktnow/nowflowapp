@@ -1,24 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 
-// Helper to inject custom scrollbar styles if not global
-const scrollbarStyles = `
-  .custom-scrollbar::-webkit-scrollbar {
-    width: 6px;
-  }
-  .custom-scrollbar::-webkit-scrollbar-track {
-    background: rgba(255, 255, 255, 0.05);
-    border-radius: 4px;
-  }
-  .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.1);
-    border-radius: 4px;
-  }
-  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.2);
-  }
-`;
-
 import UserAvatar from './common/UserAvatar';
 
 type Activity = {
@@ -132,14 +114,14 @@ export default function ActivityFeed({ taskId }: ActivityFeedProps) {
 
     const getActivityColor = (type: string) => {
         switch (type) {
-            case 'STATUS_CHANGE': return 'text-blue-400 bg-blue-400/10';
-            case 'TIMER_START': return 'text-green-400 bg-green-400/10';
-            case 'TIMER_STOP': return 'text-orange-400 bg-orange-400/10';
-            case 'ATTACHMENT_ADD': return 'text-purple-400 bg-purple-400/10';
-            case 'RETURN_TASK': return 'text-red-400 bg-red-400/10';
-            case 'REOPENED': return 'text-pink-400 bg-pink-400/10';
-            case 'MY_PART': return 'text-emerald-400 bg-emerald-400/10';
-            default: return 'text-text-muted-dark bg-surface-dark';
+            case 'STATUS_CHANGE': return 'nf-activity-icon--info';
+            case 'TIMER_START': return 'nf-activity-icon--success';
+            case 'TIMER_STOP': return 'nf-activity-icon--warning';
+            case 'ATTACHMENT_ADD': return 'nf-activity-icon--purple';
+            case 'RETURN_TASK': return 'nf-activity-icon--danger';
+            case 'REOPENED': return 'nf-activity-icon--purple';
+            case 'MY_PART': return 'nf-activity-icon--success';
+            default: return 'nf-activity-icon--neutral';
         }
     };
 
@@ -167,16 +149,15 @@ export default function ActivityFeed({ taskId }: ActivityFeedProps) {
     if (activities.length === 0) return <div className="text-center py-4 text-text-muted-dark text-xs">Nenhuma atividade recente.</div>;
 
     return (
-        <div className="space-y-4">
-            <style>{scrollbarStyles}</style>
+        <div className="nf-activity-feed">
             <h3 className="text-xs font-bold text-text-muted-dark uppercase tracking-wider mb-2">Atividade Recente</h3>
-            <div className="space-y-4 relative max-h-[320px] overflow-y-auto pr-2 custom-scrollbar">
-                <div className="absolute left-4 top-2 bottom-2 w-px bg-border-dark z-0"></div>
+            <div className="nf-activity-list nf-activity-feed-scroll">
+                <div className="nf-activity-timeline"></div>
 
                 {activities.map((activity) => {
                     const user = getUserDetails(activity.user);
                     return (
-                        <div key={activity.id} className="relative z-10 flex items-start gap-3">
+                        <div key={activity.id} className="nf-activity-feed-item">
                             {/* Avatar */}
                             <UserAvatar
                                 user={user}
@@ -184,19 +165,19 @@ export default function ActivityFeed({ taskId }: ActivityFeedProps) {
                                 className="border-2 border-background-dark text-text-muted-dark bg-surface-dark font-bold shrink-0"
                             />
 
-                            <div className="flex-1 bg-surface-dark/50 border border-border-dark/50 rounded-lg p-3 hover:bg-surface-dark transition-colors">
-                                <div className="flex items-center gap-2 mb-1">
+                            <div className="nf-activity-feed-card">
+                                <div className="nf-activity-feed-header">
                                     <span className={`material-symbols-outlined text-[16px] p-1 rounded-full ${getActivityColor(activity.action_type)}`}>
                                         {getActivityIcon(activity.action_type)}
                                     </span>
-                                    <span className="text-sm font-semibold text-white">
+                                    <span className="nf-activity-feed-name">
                                         {user?.full_name || 'Usuário Removido'}
                                     </span>
-                                    <span className="text-xs text-text-muted-dark font-normal line-clamp-2">
+                                    <span className="nf-activity-feed-message">
                                         {getMessage(activity)}
                                     </span>
                                 </div>
-                                <div className="text-[10px] text-slate-500 pl-8">
+                                <div className="nf-activity-feed-date">
                                     {timeAgo(activity.created_at)}
                                 </div>
                             </div>

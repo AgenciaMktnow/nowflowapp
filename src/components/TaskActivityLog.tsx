@@ -166,18 +166,14 @@ const TaskActivityLog = ({ taskId }: TaskActivityLogProps) => {
     if (activities.length === 0) return <div className="p-4 text-center text-xs text-gray-500 italic">Nenhuma atividade registrada ainda.</div>;
 
     return (
-        <div className="relative pl-4 border-l border-white/10 ml-2 space-y-6 py-2">
+        <div className="nf-activity-list">
             {activities.map((activity) => (
-                <div key={activity.id} className="relative flex gap-3 text-sm group">
+                <div key={activity.id} className="nf-activity-item">
                     {/* Timeline Dot */}
-                    <div className={`absolute -left-[21px] mt-1.5 w-2.5 h-2.5 rounded-full border-2 border-surface-card bg-surface-card z-10 
-                        ${activity.action_type === 'MY_PART' ? 'bg-green-500 border-green-500' : ''}
-                        ${activity.action_type === 'REOPENED' ? 'bg-purple-500 border-purple-500' : ''}
-                        ${activity.action_type === 'CREATED' ? 'bg-primary border-primary' : 'bg-gray-600 border-gray-600'}
-                    `}></div>
+                    <div className={`nf-activity-icon ${activity.action_type === 'MY_PART' ? 'nf-activity-icon--success' : activity.action_type === 'REOPENED' ? 'nf-activity-icon--purple' : activity.action_type === 'CREATED' ? 'nf-activity-icon--primary' : ''}`}></div>
 
                     {/* Content */}
-                    <div className="flex flex-col gap-1 w-full">
+                    <div className="nf-activity-body">
                         <div className="flex items-center gap-2">
                             {/* Avatar */}
                             <UserAvatar
@@ -187,7 +183,7 @@ const TaskActivityLog = ({ taskId }: TaskActivityLogProps) => {
                             />
 
                             {/* Message */}
-                            <div className="text-[13px] leading-snug break-words">
+                            <div className="nf-activity-message">
                                 {formatMessage(activity)}
                             </div>
                         </div>

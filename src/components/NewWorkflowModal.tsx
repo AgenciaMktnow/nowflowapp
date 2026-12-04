@@ -175,12 +175,12 @@ export default function NewWorkflowModal({
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-lg animate-[fadeIn_.25s_ease] overflow-y-auto">
-            <div className="w-full h-full md:p-10 lg:p-14 max-w-[1200px] mx-auto flex flex-col gap-8 relative animate-[scaleIn_.25s_ease]">
+        <div className="nf-wf-overlay">
+            <div className="nf-wf-container">
 
                 {/* Header */}
-                <section className="flex flex-col gap-3 pt-10 md:pt-0 px-6 md:px-0 pb-6 border-b border-border-green/40">
-                    <nav className="flex items-center text-xs text-text-subtle mb-1 space-x-2">
+                <section className="nf-wf-header">
+                    <nav className="nf-wf-breadcrumb">
                         <span>Configurações</span>
                         <span className="material-symbols-outlined text-[10px]">chevron_right</span>
                         <span>Geral</span>
@@ -197,13 +197,13 @@ export default function NewWorkflowModal({
                         <div className="flex items-center gap-3">
                             <button
                                 onClick={onClose}
-                                className="px-6 py-2.5 rounded-full border border-border-green text-text-subtle hover:text-white hover:bg-surface-dark transition-all duration-200 hover:scale-105 font-medium"
+                                className="nf-wf-cancel"
                             >
                                 Cancelar
                             </button>
                             <button
                                 onClick={handleSave}
-                                className="px-6 py-2.5 rounded-full bg-primary text-background-dark font-bold hover:shadow-neon hover:bg-[#34f073] transition-all duration-200 hover:scale-105 flex items-center gap-2"
+                                className="nf-btn nf-btn--primary"
                             >
                                 <span className="material-symbols-outlined">save</span>
                                 Salvar Fluxo
@@ -213,7 +213,7 @@ export default function NewWorkflowModal({
                 </section>
 
                 {/* Content */}
-                <div className="glass-panel rounded-2xl p-6 md:p-10 flex flex-col gap-12 mx-6 md:mx-0 mb-10 md:mb-0 shadow-[0_0_40px_rgba(0,0,0,0.6)]">
+                <div className="nf-wf-content">
 
                     {/* Basic Info */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pb-8 border-b border-border-green/50">
@@ -267,7 +267,7 @@ export default function NewWorkflowModal({
                                 <span className="material-symbols-outlined text-primary">alt_route</span>
                                 Construtor de Etapas
                             </h2>
-                            <button className="text-xs font-bold text-primary uppercase tracking-wider hover:text-white transition-colors">
+                            <button className="nf-wf-expand-all">
                                 Expandir Tudo
                             </button>
                         </div>
@@ -276,18 +276,17 @@ export default function NewWorkflowModal({
                         <div className="absolute left-[27px] md:left-[27px] top-[60px] bottom-[80px] w-[2px] bg-gradient-to-b from-primary via-primary/40 to-transparent z-0 animate-pulse"></div>
 
                         {/* Steps List */}
-                        <div className="flex flex-col gap-6 relative z-10 max-w-4xl mx-auto">
+                        <div className="nf-wf-steps-wrap">
                             {steps.map((step, index) => (
                                 <div
                                     key={step.id || index}
-                                    className="group relative flex items-start gap-6 animate-[slideUp_.25s_ease] transition-all duration-300 hover:scale-[1.01]" style={{ animationDelay: `${index * 50}ms` }}>
-                                    <div className={`mt-5 flex-shrink-0 size-9 rounded-full bg-gradient-to-br from-primary/20 to-primary/5 border border-primary/40 flex items-center justify-center text-sm font-bold text-primary shadow-[0_0_15px_rgba(0,255,150,0.25)] relative z-20 transition-all duration-300 group-hover:scale-110 ${step.name ? 'border-primary text-primary' : 'border-border-green text-text-subtle'
-                                        }`}>
+                                    className="nf-wf-step-row group" style={{ animationDelay: `${index * 50}ms` }}>
+                                    <div className={`nf-wf-step-badge ${step.name ? 'nf-wf-step-badge--complete' : ''}`}>
                                         {index + 1}
                                     </div>
-                                    <div className="flex-1 bg-gradient-to-br from-surface-dark to-background-dark border border-border-green/60 hover:border-primary/60 rounded-2xl p-5 md:p-6 transition-all duration-300 hover:shadow-[0_0_30px_rgba(0,255,150,0.18)] hover:-translate-y-[3px] backdrop-blur-sm">
+                                    <div className="nf-wf-step-card">
                                         <div className="flex flex-col md:flex-row md:items-start gap-4 md:gap-6 lg:gap-8">
-                                            <div className="hidden md:flex flex-col gap-1 text-border-green cursor-move py-3 hover:text-white transition-all duration-200 hover:scale-110">
+                                            <div className="nf-wf-drag-handle">
                                                 <span className="material-symbols-outlined text-[18px]">drag_indicator</span>
                                             </div>
                                             <div className="flex-1 grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-6">
@@ -365,10 +364,10 @@ export default function NewWorkflowModal({
                             </div>
                             <button
                                 onClick={handleAddStep}
-                                className="flex-1 group flex items-center justify-center gap-2 border border-dashed border-border-green hover:border-primary bg-surface-dark/20 hover:bg-surface-dark py-4 rounded-xl transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_0_20px_rgba(0,255,150,0.15)]"
+                                className="nf-wf-add-btn"
                             >
                                 <span className="material-symbols-outlined text-text-subtle group-hover:text-primary transition-colors">add_circle</span>
-                                <span className="text-text-subtle group-hover:text-white font-medium">Adicionar Nova Etapa</span>
+                                <span className="nf-wf-add-label">Adicionar Nova Etapa</span>
                             </button>
                         </div>
                     </div>

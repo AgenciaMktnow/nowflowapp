@@ -99,25 +99,25 @@ export default function NewProjectModal({ isOpen, onClose, onSuccess, initialDat
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-background-dark/80 backdrop-blur-sm p-4 animate-fade-in">
-            <div className="w-full max-w-md transform overflow-hidden rounded-2xl border border-border-green/50 bg-[#162E20]/90 backdrop-blur-md p-8 shadow-2xl transition-all shadow-black/50">
+        <div className="nf-project-modal-backdrop">
+            <div className="nf-project-modal">
 
-                <div className="flex items-center justify-between mb-6">
-                    <h3 className="text-xl font-bold text-white font-display">
+                <div className="nf-project-modal-header">
+                    <h3 className="nf-project-modal-title">
                         {initialData ? 'Editar Projeto' : 'Novo Projeto'}
                     </h3>
                     <button
                         onClick={onClose}
-                        className="rounded-full p-1 text-text-subtle hover:bg-white/5 hover:text-white transition-colors"
+                        className="nf-project-modal-close"
                     >
                         <span className="material-symbols-outlined">close</span>
                     </button>
                 </div>
 
                 <form onSubmit={handleSubmit}>
-                    <div className="mb-6">
+                    <div className="nf-project-modal-field">
                         <label
-                            className="block text-xs font-semibold uppercase tracking-wider text-text-subtle mb-2"
+                            className="nf-project-modal-label"
                             htmlFor="project-name"
                         >
                             Nome do Projeto
@@ -130,15 +130,15 @@ export default function NewProjectModal({ isOpen, onClose, onSuccess, initialDat
                             value={name}
                             onChange={(e) => setName(e.target.value)}
                             placeholder="Ex: Website Redesign..."
-                            className="w-full rounded-xl border border-border-green bg-background-dark px-4 py-3 text-white placeholder-text-subtle/50 focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-all"
+                            className="nf-project-modal-input"
                         />
                     </div>
 
 
 
-                    <div className="mb-6">
+                    <div className="nf-project-modal-field">
                         <label
-                            className="block text-xs font-semibold uppercase tracking-wider text-text-subtle mb-2"
+                            className="nf-project-modal-label"
                             htmlFor="project-board"
                         >
                             Quadro (Núcleo)
@@ -153,9 +153,9 @@ export default function NewProjectModal({ isOpen, onClose, onSuccess, initialDat
                     </div>
 
                     {!initialData && (
-                        <div className="mb-8">
-                            <div className="flex items-center justify-between mb-2">
-                                <label className="block text-xs font-semibold uppercase tracking-wider text-text-subtle">
+                        <div className="nf-project-modal-field nf-project-modal-field--team">
+                            <div className="nf-project-modal-label-row">
+                                <label className="nf-project-modal-label">
                                     Equipe Responsável
                                 </label>
                                 {teams.length > 0 && (
@@ -173,7 +173,7 @@ export default function NewProjectModal({ isOpen, onClose, onSuccess, initialDat
                                                 });
                                             }
                                         }}
-                                        className="text-primary text-xs font-bold hover:underline cursor-pointer"
+                                        className="nf-project-modal-link"
                                     >
                                         + Criar Equipe Rápida
                                     </button>
@@ -181,8 +181,8 @@ export default function NewProjectModal({ isOpen, onClose, onSuccess, initialDat
                             </div>
 
                             {teams.length === 0 ? (
-                                <div className="p-4 rounded-xl border border-dashed border-primary/30 bg-primary/5 text-center">
-                                    <p className="text-sm text-text-muted-dark mb-2">Nenhuma equipe encontrada.</p>
+                                <div className="nf-project-modal-empty">
+                                    <p className="nf-project-modal-empty-text">Nenhuma equipe encontrada.</p>
                                     <button
                                         type="button"
                                         onClick={() => {
@@ -197,7 +197,7 @@ export default function NewProjectModal({ isOpen, onClose, onSuccess, initialDat
                                                 });
                                             }
                                         }}
-                                        className="text-sm font-bold text-primary hover:text-green-400 transition-colors"
+                                        className="nf-project-modal-link"
                                     >
                                         Clique aqui para criar uma
                                     </button>
@@ -214,18 +214,18 @@ export default function NewProjectModal({ isOpen, onClose, onSuccess, initialDat
                         </div>
                     )}
 
-                    <div className="flex items-center justify-end gap-3">
+                    <div className="nf-project-modal-actions">
                         <button
                             type="button"
                             onClick={onClose}
-                            className="px-4 py-2.5 text-sm font-medium text-text-subtle hover:text-white transition-colors rounded-xl hover:bg-white/5"
+                            className="nf-project-modal-cancel"
                         >
                             Cancelar
                         </button>
                         <button
                             type="submit"
                             disabled={!name.trim() || (!initialData && !teamId) || loading}
-                            className="flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-2.5 text-sm font-bold text-background-dark shadow-neon hover:shadow-[0_0_20px_rgba(19,236,91,0.6)] hover:scale-[1.02] transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none font-display"
+                            className="nf-btn nf-btn--primary nf-project-modal-submit"
                         >
                             {loading ? (
                                 <span className="material-symbols-outlined animate-spin text-sm">progress_activity</span>

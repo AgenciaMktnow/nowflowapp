@@ -110,8 +110,8 @@ export default function CreateProject() {
     }).filter(u => !selectedMembers.find(sm => sm.id === u.id));
 
     return (
-        <div className="flex-1 flex flex-col h-full relative overflow-hidden">
-            <header className="h-16 border-b border-[#23482f] bg-background-dark/95 backdrop-blur-sm flex items-center justify-between px-6 lg:px-10 z-20 shrink-0">
+        <div className="nf-project-create-page">
+            <header className="nf-project-create-header">
                 <div className="flex items-center gap-4">
                     <button className="md:hidden text-white">
                         <span className="material-symbols-outlined">menu</span>
@@ -140,8 +140,8 @@ export default function CreateProject() {
                         </div>
                     </div>
 
-                    <div className="rounded-2xl bg-surface-dark border border-[#23482f] overflow-hidden shadow-xl shadow-black/20">
-                        <div className="px-6 py-4 border-b border-[#23482f] bg-[#1a3024]">
+                    <div className="nf-project-create-card">
+                        <div className="nf-project-create-card-header">
                             <h3 className="text-white text-base font-bold flex items-center gap-2">
                                 <span className="material-symbols-outlined text-primary">info</span>
                                 Informações do Projeto
@@ -153,7 +153,7 @@ export default function CreateProject() {
                                 <div className="md:col-span-2 space-y-2">
                                     <label className="text-sm font-semibold text-text-muted uppercase tracking-wider">Nome do Projeto *</label>
                                     <input
-                                        className="w-full bg-input-dark border-transparent rounded-lg p-3 text-white focus:border-primary focus:ring-1 focus:ring-primary transition-all shadow-sm"
+                                        className="nf-project-create-control"
                                         placeholder="Ex: Redesign do E-commerce"
                                         type="text"
                                         value={formData.name}
@@ -168,7 +168,7 @@ export default function CreateProject() {
                                     </label>
                                     <div className="relative">
                                         <select
-                                            className="w-full bg-input-dark border-transparent rounded-lg p-3 text-white appearance-none cursor-pointer focus:border-primary focus:ring-1 focus:ring-primary transition-all"
+                                            className="nf-project-create-control nf-project-create-control--select"
                                             value={formData.board_id}
                                             onChange={e => setFormData({ ...formData, board_id: e.target.value })}
                                         >
@@ -188,7 +188,7 @@ export default function CreateProject() {
                                     </label>
                                     <div className="relative">
                                         <select
-                                            className="w-full bg-input-dark border-transparent rounded-lg p-3 text-white appearance-none cursor-pointer focus:border-primary focus:ring-1 focus:ring-primary transition-all"
+                                            className="nf-project-create-control nf-project-create-control--select"
                                             value={formData.client_id}
                                             onChange={e => setFormData({ ...formData, client_id: e.target.value })}
                                         >
@@ -208,7 +208,7 @@ export default function CreateProject() {
                                     </label>
                                     <div className="relative">
                                         <select
-                                            className="w-full bg-input-dark border-transparent rounded-lg p-3 text-white appearance-none cursor-pointer focus:border-primary focus:ring-1 focus:ring-primary transition-all"
+                                            className="nf-project-create-control nf-project-create-control--select"
                                             value={formData.team_id}
                                             onChange={e => setFormData({ ...formData, team_id: e.target.value })}
                                         >
@@ -228,7 +228,7 @@ export default function CreateProject() {
                                     </label>
                                     <div className="relative">
                                         <select
-                                            className="w-full bg-input-dark border-transparent rounded-lg p-3 text-white appearance-none cursor-pointer focus:border-primary focus:ring-1 focus:ring-primary transition-all"
+                                            className="nf-project-create-control nf-project-create-control--select"
                                             value={formData.manager_id}
                                             onChange={e => setFormData({ ...formData, manager_id: e.target.value })}
                                         >
@@ -244,7 +244,7 @@ export default function CreateProject() {
                                 <div className="md:col-span-2 space-y-2">
                                     <label className="text-sm font-semibold text-text-muted uppercase tracking-wider">Descrição</label>
                                     <textarea
-                                        className="w-full bg-input-dark border-transparent rounded-lg p-3 text-white focus:border-primary focus:ring-1 focus:ring-primary h-24 resize-none transition-all"
+                                        className="nf-project-create-control nf-project-create-control--description"
                                         placeholder="Breve descrição do escopo..."
                                         value={formData.description}
                                         onChange={e => setFormData({ ...formData, description: e.target.value })}
@@ -257,7 +257,7 @@ export default function CreateProject() {
                                         Data de Início
                                     </label>
                                     <input
-                                        className="w-full bg-input-dark border-transparent rounded-lg p-3 text-white focus:border-primary focus:ring-1 focus:ring-primary [color-scheme:dark] transition-all"
+                                        className="nf-project-create-control nf-project-create-control--date"
                                         type="date"
                                         value={formData.start_date}
                                         onChange={e => setFormData({ ...formData, start_date: e.target.value })}
@@ -270,7 +270,7 @@ export default function CreateProject() {
                                         Prazo Final
                                     </label>
                                     <input
-                                        className="w-full bg-input-dark border-transparent rounded-lg p-3 text-white focus:border-primary focus:ring-1 focus:ring-primary [color-scheme:dark] transition-all"
+                                        className="nf-project-create-control nf-project-create-control--date"
                                         type="date"
                                         value={formData.end_date}
                                         onChange={e => setFormData({ ...formData, end_date: e.target.value })}
@@ -282,26 +282,26 @@ export default function CreateProject() {
                                         <span className="material-symbols-outlined text-sm text-primary">person_add</span>
                                         Equipe do Projeto (Usuários Escalados)
                                     </label>
-                                    <div className="w-full bg-input-dark border-transparent rounded-lg p-3 min-h-[56px] flex flex-wrap items-center gap-2">
+                                    <div className="nf-project-create-members">
                                         {!formData.team_id && (
                                             <p className="text-text-muted text-xs italic">Selecione um núcleo para escalar profissionais.</p>
                                         )}
                                         {selectedMembers.map(member => (
-                                            <div key={member.id} className="flex items-center gap-2 bg-[#1a3024] border border-[#23482f] rounded-full pl-1 pr-3 py-1 animate-in fade-in zoom-in duration-300">
+                                            <div key={member.id} className="nf-project-member-chip">
                                                 <div className="size-6 rounded-full bg-slate-700 bg-cover bg-center" style={{ backgroundImage: member.avatar_url ? `url(${member.avatar_url})` : 'none' }}></div>
                                                 <span className="text-xs text-white font-medium">{member.full_name}</span>
-                                                <button onClick={() => setSelectedMembers(selectedMembers.filter(m => m.id !== member.id))} className="text-text-muted hover:text-white ml-1" type="button">
+                                                <button onClick={() => setSelectedMembers(selectedMembers.filter(m => m.id !== member.id))} className="nf-project-member-remove" type="button">
                                                     <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>close</span>
                                                 </button>
                                             </div>
                                         ))}
                                         {formData.team_id && (
                                             <div className="relative group">
-                                                <button className="flex items-center gap-1 px-3 py-1.5 rounded-full text-text-muted border border-dashed border-[#92c9a4]/30 hover:bg-[#2d5c3c] hover:text-white transition-colors text-xs font-medium" type="button">
+                                                <button className="nf-project-member-add" type="button">
                                                     <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>add</span>
                                                     Escalar Profissional
                                                 </button>
-                                                <div className="absolute top-full left-0 mt-2 w-72 bg-surface-dark border border-[#23482f] rounded-xl shadow-2xl overflow-hidden hidden group-hover:block z-50">
+                                                <div className="nf-project-member-menu">
                                                     {sortedUsers.length === 0 ? (
                                                         <p className="p-4 text-xs text-text-muted text-center tracking-tight">Nenhum profissional disponível.</p>
                                                     ) : (
@@ -313,7 +313,7 @@ export default function CreateProject() {
                                                                         key={u.id}
                                                                         onClick={() => setSelectedMembers([...selectedMembers, u])}
                                                                         type="button"
-                                                                        className="w-full text-left px-4 py-3 text-sm text-white hover:bg-primary/10 hover:text-primary transition-colors flex items-center justify-between border-b border-[#23482f] last:border-0"
+                                                                        className="nf-project-member-option"
                                                                     >
                                                                         <div className="flex items-center gap-3">
                                                                             <div className="size-8 rounded-full bg-slate-800 flex items-center justify-center text-[10px] font-bold border border-slate-700" style={{ backgroundImage: u.avatar_url ? `url(${u.avatar_url})` : 'none', backgroundSize: 'cover' }}>
@@ -340,12 +340,12 @@ export default function CreateProject() {
                             </form>
                         </div>
 
-                        <div className="px-6 py-5 bg-[#13261a] border-t border-[#23482f] flex flex-col-reverse md:flex-row items-center justify-end gap-4">
+                        <div className="nf-project-create-footer">
                             <button className="w-full md:w-auto px-6 py-2.5 rounded-lg text-white font-medium hover:bg-white/5 transition-colors" onClick={() => navigate('/kanban')} type="button">Cancelar</button>
                             <button
                                 onClick={handleSave}
                                 disabled={isSubmitting}
-                                className="w-full md:w-auto flex items-center justify-center gap-2 px-10 py-2.5 rounded-lg bg-primary text-[#0d1f14] font-bold hover:bg-[#3bfd7b] shadow-lg shadow-green-500/20 transition-all transform hover:-translate-y-0.5 disabled:opacity-50 disabled:transform-none"
+                                className="nf-btn nf-btn--primary nf-project-create-submit"
                             >
                                 <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>{isSubmitting ? 'sync' : 'save'}</span>
                                 {isSubmitting ? 'Salvando...' : 'Salvar Projeto'}

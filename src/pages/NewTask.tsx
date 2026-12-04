@@ -745,31 +745,31 @@ export default function NewTask({ isDrawer = false, taskNumber: propTaskNumber, 
 
 
     return (
-        <div className={`flex-1 w-full flex flex-col gap-6 animate-fade-in pb-0 overflow-hidden ${isDrawer ? 'h-full p-4' : 'max-w-5xl mx-auto p-6 md:p-10 h-[90vh] max-h-[90vh]'}`}>
-            <div className="flex items-center justify-between pb-4 border-b border-gray-800 shrink-0">
+        <div className={`nf-task-form-page ${isDrawer ? 'nf-task-form-page--drawer' : 'nf-task-form-page--standalone'}`}>
+            <div className="nf-task-form-header">
                 <div className="flex-1">
                     <input
                         type="text"
                         value={title}
                         onChange={(e) => setTitle(e.target.value)}
                         placeholder="Digite o título da tarefa..."
-                        className="text-3xl font-bold text-white tracking-tight bg-transparent border-none outline-none placeholder-gray-600 w-full focus:ring-0 p-0"
+                        className="nf-task-form-title-input"
                     />
                 </div>
                 {!isDrawer && (
                     <div className="flex items-center gap-3">
-                        <button onClick={() => navigate('/dashboard')} className="text-gray-400 hover:text-white transition-colors p-2 rounded-full hover:bg-surface-border">
+                        <button onClick={() => navigate('/dashboard')} className="nf-task-form-back">
                             <span className="material-symbols-outlined">close</span>
                         </button>
                     </div>
                 )}
             </div>
 
-            <form className="flex-1 flex flex-col gap-6 px-1 overflow-hidden" onSubmit={handleSubmit}>
+            <form className="nf-task-form" onSubmit={handleSubmit}>
                 {/* Scrollable Content Area */}
-                <div className="flex-1 flex flex-col gap-6 overflow-y-auto pr-2 custom-scrollbar">
+                <div className="nf-task-form-content">
                     {/* Row 1: Context (3 Columns) */}
-                    <div className="grid grid-cols-12 gap-5 items-end shrink-0">
+                    <div className="nf-task-form-context-grid">
                         {/* Col 1: Boards (Robust Multi-Select) */}
                         <div className="col-span-12 md:col-span-4 flex flex-col gap-2">
                             <label className="text-xs font-bold text-gray-400 uppercase tracking-wider pl-1 flex items-center gap-2">
@@ -899,7 +899,7 @@ export default function NewTask({ isDrawer = false, taskNumber: propTaskNumber, 
                                     `}
                                 >
                                     <div className="flex items-center gap-2 overflow-hidden flex-1">
-                                        <div className="flex items-center justify-center size-5 rounded-full border border-gray-600 bg-gray-800 shrink-0">
+                                        <div className="nf-task-assignee-trigger-icon">
                                             {selectedUsers.length > 0 && selectedUsers[0].avatar_url ? (
                                                 <div className="size-full rounded-full bg-cover bg-center" style={{ backgroundImage: `url('${selectedUsers[0].avatar_url}')` }}></div>
                                             ) : (
@@ -920,9 +920,9 @@ export default function NewTask({ isDrawer = false, taskNumber: propTaskNumber, 
                                 </button>
 
                                 {showAssigneeDropdown && (
-                                    <div className="absolute top-[110%] left-0 w-full bg-surface-dark border border-gray-700 rounded-xl shadow-[0_10px_40px_rgba(0,0,0,0.5)] z-[9999] overflow-hidden animate-in fade-in zoom-in-95 duration-100 flex flex-col max-h-[300px]">
-                                        <div className="p-2 border-b border-gray-800 bg-surface-dark sticky top-0 z-10">
-                                            <div className="flex items-center gap-2 bg-gray-800/50 px-3 py-1.5 rounded-lg border border-gray-700 focus-within:border-primary/50 transition-colors">
+                                    <div className="nf-task-assignee-menu">
+                                        <div className="nf-task-assignee-search-wrap">
+                                            <div className="nf-task-assignee-search">
                                                 <span className="material-symbols-outlined text-gray-500 text-[18px]">search</span>
                                                 <input
                                                     id="assignee-search-input"
@@ -952,24 +952,24 @@ export default function NewTask({ isDrawer = false, taskNumber: propTaskNumber, 
                                                         className={`
                                                             px-3 py-2.5 mx-1 rounded-lg flex items-center justify-between cursor-pointer transition-all duration-200 group/item relative overflow-hidden
                                                             ${isSelected
-                                                                ? 'bg-primary/20 text-white'
-                                                                : 'text-gray-400 hover:text-white hover:bg-white/5'
+                                                                ? 'nf-task-assignee-option--selected'
+                                                                : 'nf-task-assignee-option'
                                                             }
                                                         `}
                                                     >
                                                         <div className="flex items-center gap-3 relative z-10">
-                                                            <div className={`w-1 h-8 absolute -left-4 rounded-r-full transition-all duration-300 ${isSelected ? 'bg-primary shadow-[0_0_10px_#00FF00]' : 'bg-transparent'}`}></div>
+                                                            <div className={`nf-option-indicator ${isSelected ? 'nf-option-indicator--selected' : ''}`}></div>
                                                             <span className={`material-symbols-outlined text-[20px] ${isSelected ? 'text-primary' : 'text-gray-500 group-hover/item:text-gray-300'}`}>
                                                                 {isSelected ? 'check_box' : 'check_box_outline_blank'}
                                                             </span>
 
-                                                            <div className={`size-6 rounded-full border bg-cover bg-center shrink-0 ${isSelected ? 'border-primary/50' : 'border-gray-600 bg-gray-700'}`} style={{ backgroundImage: u.avatar_url ? `url('${u.avatar_url}')` : undefined }}>
+                                                            <div className={`nf-task-assignee-avatar ${isSelected ? 'nf-task-assignee-avatar--selected' : ''}`} style={{ backgroundImage: u.avatar_url ? `url('${u.avatar_url}')` : undefined }}>
                                                                 {!u.avatar_url && <span className="flex items-center justify-center h-full text-[9px] font-bold text-gray-400">{u.full_name?.charAt(0)}</span>}
                                                             </div>
 
                                                             <span className="text-sm font-medium">{u.full_name}</span>
                                                         </div>
-                                                        {isSelected && <span className="material-symbols-outlined text-primary text-[18px] drop-shadow-[0_0_5px_rgba(0,255,0,0.5)]">check</span>}
+                                                        {isSelected && <span className="nf-task-assignee-check material-symbols-outlined">check</span>}
                                                     </div>
                                                 );
                                             }) : <div className="px-4 py-8 text-sm text-gray-400 text-center italic flex flex-col items-center gap-2">
@@ -1006,22 +1006,19 @@ export default function NewTask({ isDrawer = false, taskNumber: propTaskNumber, 
                     <div className="flex items-center gap-4 flex-1 w-full md:w-auto">
                         <div className="relative group shrink-0">
                             <input type="file" multiple className="absolute inset-0 opacity-0 cursor-pointer w-full h-full z-10" onChange={(e) => e.target.files && setFiles([...files, ...Array.from(e.target.files)])} />
-                            <div className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border transition-all cursor-pointer ${files.length > 0 ? 'bg-primary/10 border-primary/30 text-primary shadow-[0_0_15px_rgba(0,255,0,0.1)]' : 'bg-surface-dark border-gray-700/50 text-gray-400 hover:border-gray-500 hover:text-gray-200'}`}>
+                            <div className={`nf-task-attachment-control ${files.length > 0 ? 'nf-task-attachment-control--active' : ''}`}>
                                 <span className="material-symbols-outlined text-[20px]">attach_file</span>
                                 <span className="text-xs font-bold uppercase tracking-wider">{files.length > 0 ? `${files.length} Anexos` : 'Anexar'}</span>
                             </div>
                         </div>
 
-                        <div className="flex items-center bg-surface-dark border border-gray-700/50 rounded-xl p-1.5 shrink-0">
+                        <div className="nf-task-priority-group">
                             {['low', 'medium', 'high'].map(p => (
                                 <button
                                     key={p}
                                     type="button"
                                     onClick={() => setPriority(p.toUpperCase() as any)}
-                                    className={`px-3 py-2 rounded-lg text-[10px] font-bold uppercase transition-all ${priority === p.toUpperCase()
-                                        ? (p === 'low' ? 'bg-blue-500/10 text-blue-400 shadow-[0_0_10px_rgba(59,130,246,0.2)]' : p === 'medium' ? 'bg-yellow-500/10 text-yellow-400 shadow-[0_0_10px_rgba(234,179,8,0.2)]' : 'bg-red-500/10 text-red-400 shadow-[0_0_10px_rgba(239,68,68,0.2)]')
-                                        : 'text-gray-500 hover:text-white hover:bg-white/5'
-                                        }`}
+                                    className={`nf-task-priority-option ${priority === p.toUpperCase() ? `nf-task-priority-option--${p}` : ''}`}
                                 >
                                     {p === 'low' ? 'Baixa' : p === 'medium' ? 'Média' : 'Alta'}
                                 </button>
@@ -1040,10 +1037,10 @@ export default function NewTask({ isDrawer = false, taskNumber: propTaskNumber, 
                                 Excluir
                             </button>
                         )}
-                        <button type="button" onClick={() => onClose ? onClose() : navigate('/dashboard')} className="px-6 py-3 rounded-xl text-gray-400 text-xs font-bold hover:text-white hover:bg-white/5 transition-colors uppercase tracking-wider">
+                        <button type="button" onClick={() => onClose ? onClose() : navigate('/dashboard')} className="nf-task-form-cancel">
                             Cancelar
                         </button>
-                        <button type="submit" disabled={loading} className="flex items-center gap-3 px-10 py-3 bg-primary hover:bg-[#0fd650] text-[#112217] font-bold text-sm uppercase tracking-wider rounded-xl shadow-[0_0_25px_rgba(19,236,91,0.4)] hover:shadow-[0_0_35px_rgba(19,236,91,0.6)] transition-all transform hover:-translate-y-0.5 disabled:opacity-50">
+                        <button type="submit" disabled={loading} className="nf-btn nf-btn--primary">
                             <span>{taskId ? 'Salvar Edição' : 'Criar Tarefa'}</span>
                             <span className="material-symbols-outlined text-[20px] font-bold">arrow_forward</span>
                         </button>
@@ -1052,25 +1049,25 @@ export default function NewTask({ isDrawer = false, taskNumber: propTaskNumber, 
             </form>
 
             <div className="absolute bottom-6 left-10 text-gray-500 text-[10px] hidden lg:block opacity-30 pointer-events-none">
-                Pressione <kbd className="font-sans px-1.5 py-0.5 bg-gray-800 rounded border border-gray-700 text-gray-300">Ctrl</kbd> + <kbd className="font-sans px-1.5 py-0.5 bg-gray-800 rounded border border-gray-700 text-gray-300">Enter</kbd> para enviar rápido
+                Pressione <kbd className="nf-task-shortcut-key">Ctrl</kbd> + <kbd className="nf-task-shortcut-key">Enter</kbd> para enviar rápido
             </div>
 
 
             {/* Delete Confirmation Modal */}
             {
                 showDeleteModal && (
-                    <div className="fixed inset-0 bg-background-dark/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-in fade-in">
-                        <div className="bg-surface-dark border border-gray-700 rounded-xl p-6 max-w-md w-full shadow-2xl">
-                            <h3 className="text-xl font-bold text-white mb-2">Excluir Tarefa?</h3>
-                            <p className="text-gray-400 mb-6">
+                    <div className="nf-task-delete-backdrop">
+                        <div className="nf-task-delete-modal">
+                            <h3 className="nf-task-delete-title">Excluir Tarefa?</h3>
+                            <p className="nf-task-delete-copy">
                                 Tem certeza que deseja excluir esta tarefa? Esta ação não poderá ser desfeita e removerá todos os dados associados.
                             </p>
 
-                            <div className="flex items-center justify-end gap-3">
+                            <div className="nf-task-delete-actions">
                                 <button
                                     type="button"
                                     onClick={() => setShowDeleteModal(false)}
-                                    className="px-4 py-2 text-sm font-medium text-gray-300 hover:text-white hover:bg-white/5 rounded-lg transition-colors"
+                                    className="nf-project-modal-cancel"
                                     disabled={deleting}
                                 >
                                     Não, Cancelar
@@ -1078,7 +1075,7 @@ export default function NewTask({ isDrawer = false, taskNumber: propTaskNumber, 
                                 <button
                                     type="button"
                                     onClick={handleDeleteTask}
-                                    className="px-4 py-2 text-sm font-bold text-white bg-red-600 hover:bg-red-700 rounded-lg shadow-lg shadow-red-600/20 transition-all flex items-center gap-2"
+                                    className="nf-btn nf-btn--danger-solid nf-task-delete-confirm"
                                     disabled={deleting}
                                 >
                                     {deleting && <span className="material-symbols-outlined animate-spin text-[16px]">progress_activity</span>}

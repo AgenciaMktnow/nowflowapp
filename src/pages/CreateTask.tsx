@@ -71,10 +71,9 @@ export default function CreateTask() {
     };
 
     return (
-        <div className="flex-1 flex flex-col md:flex-row h-full relative overflow-hidden bg-[#102216]">
+        <div className="nf-quick-task-layout">
             {/* Sidebar Produtividade */}
-            <div className="hidden md:flex md:w-1/3 lg:w-1/4 bg-surface-dark border-r border-surface-border flex-col p-8 justify-between relative overflow-hidden">
-                <div className="absolute inset-0 opacity-10 pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle at 50% 0%, #13ec5b 0%, transparent 60%)' }}></div>
+            <div className="nf-quick-task-sidebar">
                 <div className="relative z-10">
                     <h3 className="text-xl font-bold mb-2 text-white">Produtividade</h3>
                     <p className="text-slate-400 text-sm leading-relaxed">Mantenha o foco no que importa. Preencha apenas os dados essenciais para garantir que sua equipe inicie o trabalho imediatamente.</p>
@@ -105,14 +104,14 @@ export default function CreateTask() {
             </div>
 
             {/* Content Area */}
-            <div className="flex-1 flex flex-col items-center justify-center p-4 md:p-10 bg-[#102216] overflow-y-auto">
+            <div className="nf-quick-task-content">
                 <div className="w-full max-w-[640px] flex flex-col gap-6 animate-fade-in">
                     <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-surface-border">
                         <div>
                             <h1 className="text-3xl font-bold text-white tracking-tight">Nova Tarefa</h1>
                             <p className="text-slate-500 mt-1 text-sm">Preencha os campos obrigatórios (*) para criar um novo card.</p>
                         </div>
-                        <button onClick={() => navigate(-1)} className="text-slate-400 hover:text-white transition-colors p-2 rounded-full hover:bg-surface-border">
+                        <button onClick={() => navigate(-1)} className="nf-task-form-back">
                             <span className="material-symbols-outlined">close</span>
                         </button>
                     </div>
@@ -271,7 +270,7 @@ export default function CreateTask() {
                                 Cancelar
                             </button>
                             <button
-                                className="flex items-center justify-center gap-2 px-8 py-3 bg-primary hover:bg-[#0fd650] text-[#112217] font-bold text-sm rounded-full shadow-[0_0_15px_rgba(19,236,91,0.3)] hover:shadow-[0_0_25px_rgba(19,236,91,0.5)] transition-all transform hover:-translate-y-0.5 disabled:opacity-50"
+                                className="nf-btn nf-btn--primary nf-quick-task-submit"
                                 type="submit"
                                 disabled={loading}
                             >

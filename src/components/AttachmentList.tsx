@@ -87,7 +87,7 @@ export default function AttachmentList({ attachments, onDelete, currentUser }: A
                 Anexos ({attachments.length})
             </h4>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="nf-attach-grid">
                 {attachments.map((file) => {
                     // Permission Check
                     const canDelete = currentUser && (
@@ -98,29 +98,29 @@ export default function AttachmentList({ attachments, onDelete, currentUser }: A
                     return (
                         <div
                             key={file.id}
-                            className="group flex items-center p-2 rounded-lg bg-[#14261d] border border-[#23482f] hover:border-primary/50 transition-all cursor-pointer relative overflow-hidden"
+                            className="nf-attach-card"
                             onClick={() => handlePreview(file)}
                         >
                             {/* File Icon / Thumbnail */}
-                            <div className="size-10 rounded bg-[#1a3524] flex items-center justify-center text-[#92c9a4] mr-3 border border-[#23482f]">
+                            <div className="nf-attach-icon">
                                 <span className="material-symbols-outlined">{getIcon(file.type)}</span>
                             </div>
 
                             {/* File Info */}
                             <div className="flex-1 min-w-0">
-                                <p className="text-sm font-medium text-slate-200 truncate pr-6" title={file.name}>
+                                <p className="nf-attach-name" title={file.name}>
                                     {file.name}
                                 </p>
-                                <p className="text-xs text-slate-500">
+                                <p className="nf-attach-meta">
                                     {formatSize(file.size)} • {new Date(file.created_at).toLocaleDateString('pt-BR')}
                                 </p>
                             </div>
 
                             {/* Actions */}
-                            <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity absolute right-2 bg-[#14261d]/80 backdrop-blur-sm rounded pl-2">
+                            <div className="nf-attach-actions">
                                 <button
                                     onClick={(e) => { e.stopPropagation(); handleDownload(file); }}
-                                    className="p-1.5 hover:bg-white/10 rounded text-slate-400 hover:text-primary transition-colors"
+                                    className="nf-attach-action"
                                     title="Baixar"
                                 >
                                     <span className="material-symbols-outlined text-[18px]">download</span>
@@ -129,7 +129,7 @@ export default function AttachmentList({ attachments, onDelete, currentUser }: A
                                 {canDelete && (
                                     <button
                                         onClick={(e) => { e.stopPropagation(); onDelete(file.id); }}
-                                        className="p-1.5 hover:bg-red-500/20 rounded text-slate-400 hover:text-red-500 transition-colors"
+                                        className="nf-attach-action nf-attach-action--danger"
                                         title="Excluir"
                                     >
                                         <span className="material-symbols-outlined text-[18px]">delete</span>
@@ -144,18 +144,18 @@ export default function AttachmentList({ attachments, onDelete, currentUser }: A
             {/* Image Preview Modal */}
             {previewUrl && (
                 <div
-                    className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/90 backdrop-blur-md p-4 animate-in fade-in duration-200"
+                    className="nf-attach-preview-backdrop"
                     onClick={() => setPreviewUrl(null)}
                 >
-                    <div className="relative max-w-4xl max-h-[90vh] w-full flex items-center justify-center">
+                    <div className="nf-attach-preview-content">
                         <img
                             src={previewUrl}
                             alt="Preview"
-                            className="max-w-full max-h-[85vh] rounded-lg shadow-2xl border border-white/10"
+                            className="nf-attach-preview-image"
                             onClick={(e) => e.stopPropagation()}
                         />
                         <button
-                            className="absolute top-[-40px] right-0 text-white hover:text-primary transition-colors flex items-center gap-1"
+                            className="nf-attach-preview-close"
                             onClick={() => setPreviewUrl(null)}
                         >
                             <span className="material-symbols-outlined">close</span>

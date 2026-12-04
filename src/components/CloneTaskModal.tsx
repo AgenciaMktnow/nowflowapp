@@ -185,83 +185,83 @@ export default function CloneTaskModal({ isOpen, onClose, task, onClone }: Clone
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm animate-fade-in">
-            <div className="w-full max-w-2xl bg-[#0a140e] border border-primary rounded-2xl shadow-[0_0_50px_-12px_rgba(19,236,91,0.3)] overflow-hidden flex flex-col max-h-[90vh]">
+        <div className="nf-drawer-overlay">
+            <div className="nf-clone-dialog">
 
                 {/* Header */}
-                <div className="p-6 border-b border-white/5 flex items-center justify-between bg-white/5">
-                    <h2 className="text-xl font-bold text-white flex items-center gap-2">
+                <div className="nf-drawer-header">
+                    <h2 className="nf-drawer-title">
                         <span className="material-symbols-outlined text-primary">content_copy</span>
                         Clonar Tarefa
                     </h2>
-                    <button onClick={onClose} className="text-gray-400 hover:text-white transition-colors">
+                    <button onClick={onClose} className="nf-icon-btn">
                         <span className="material-symbols-outlined">close</span>
                     </button>
                 </div>
 
                 {/* Body */}
-                <div className="p-6 flex flex-col gap-6 overflow-y-auto">
+                <div className="nf-clone-dialog-body">
 
                     {/* Title Input */}
-                    <div className="flex flex-col gap-2">
-                        <label className="text-xs font-bold text-primary uppercase tracking-wider">Título da Nova Tarefa</label>
+                    <div className="nf-clone-title-field">
+                        <label>Título da Nova Tarefa</label>
                         <input
                             type="text"
                             value={title}
                             onChange={(e) => setTitle(e.target.value)}
-                            className="w-full bg-[#112217] border border-primary/30 rounded-lg p-3 text-white placeholder-gray-500 focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all font-medium text-lg"
+                            className="nf-input"
                             placeholder="Nome da tarefa..."
                             autoFocus
                         />
                     </div>
 
                     {/* Options Grid */}
-                    <div className="flex flex-col gap-3">
-                        <label className="text-xs font-bold text-text-muted uppercase tracking-wider">O que deseja copiar?</label>
-                        <div className="grid grid-cols-2 gap-3">
-                            <label className="flex items-center gap-3 p-3 rounded-lg border border-white/5 hover:bg-white/5 cursor-pointer transition-colors group">
+                    <div className="nf-clone-options">
+                        <label className="nf-clone-options-label">O que deseja copiar?</label>
+                        <div className="nf-clone-options-grid">
+                            <label className="nf-clone-option">
                                 <CheckBox checked={options.description} onChange={(c) => setOptions({ ...options, description: c })} />
-                                <span className="text-sm text-gray-300 group-hover:text-white">Descrição (Texto)</span>
+                                <span>Descrição (Texto)</span>
                             </label>
 
-                            <label className="flex items-center gap-3 p-3 rounded-lg border border-white/5 hover:bg-white/5 cursor-pointer transition-colors group">
+                            <label className="nf-clone-option">
                                 <CheckBox checked={options.checklist} onChange={(c) => setOptions({ ...options, checklist: c })} />
-                                <span className="text-sm text-gray-300 group-hover:text-white">Checklist</span>
+                                <span>Checklist</span>
                             </label>
 
-                            <label className="flex items-center gap-3 p-3 rounded-lg border border-white/5 hover:bg-white/5 cursor-pointer transition-colors group">
+                            <label className="nf-clone-option">
                                 <CheckBox checked={options.assignees} onChange={(c) => setOptions({ ...options, assignees: c })} />
-                                <span className="text-sm text-gray-300 group-hover:text-white">Alocados (Membros)</span>
+                                <span>Alocados (Membros)</span>
                             </label>
 
-                            <label className="flex items-center gap-3 p-3 rounded-lg border border-white/5 hover:bg-white/5 cursor-pointer transition-colors group">
+                            <label className="nf-clone-option">
                                 <CheckBox checked={options.attachments} onChange={(c) => setOptions({ ...options, attachments: c })} />
-                                <span className="text-sm text-gray-300 group-hover:text-white">Anexos</span>
+                                <span>Anexos</span>
                             </label>
 
-                            <label className="flex items-center gap-3 p-3 rounded-lg border border-white/5 hover:bg-white/5 cursor-pointer transition-colors group">
+                            <label className="nf-clone-option">
                                 <CheckBox checked={options.dueDate} onChange={(c) => setOptions({ ...options, dueDate: c })} />
-                                <span className="text-sm text-gray-300 group-hover:text-white">Prazos / Datas</span>
+                                <span>Prazos / Datas</span>
                             </label>
 
-                            <label className="flex items-center gap-3 p-3 rounded-lg border border-white/5 hover:bg-white/5 cursor-pointer transition-colors group">
+                            <label className="nf-clone-option">
                                 <CheckBox checked={options.priority} onChange={(c) => setOptions({ ...options, priority: c })} />
-                                <span className="text-sm text-gray-300 group-hover:text-white">Prioridade / Tags</span>
+                                <span>Prioridade / Tags</span>
                             </label>
 
-                            <label className="col-span-2 flex items-center gap-3 p-3 rounded-lg border border-white/5 hover:bg-white/5 cursor-pointer transition-colors group">
+                            <label className="nf-clone-option nf-clone-option--full">
                                 <CheckBox checked={(options as any).comments} onChange={(c) => setOptions({ ...options, comments: c })} />
-                                <span className="text-sm text-gray-300 group-hover:text-white">Comentários / Histórico</span>
+                                <span>Comentários / Histórico</span>
                             </label>
                         </div>
                     </div>
                 </div>
 
                 {/* Footer */}
-                <div className="p-6 border-t border-white/5 flex items-center justify-end gap-3 bg-[#0d1a12]">
+                <div className="nf-clone-dialog-footer">
                     <button
                         onClick={onClose}
-                        className="px-4 py-2 text-sm font-bold text-gray-400 hover:text-white transition-colors"
+                        className="nf-btn nf-btn--ghost"
                         disabled={loading}
                     >
                         Cancelar
@@ -269,7 +269,7 @@ export default function CloneTaskModal({ isOpen, onClose, task, onClone }: Clone
                     <button
                         onClick={handleClone}
                         disabled={loading || !title.trim()}
-                        className="px-6 py-2 bg-primary hover:bg-primary-dark text-[#0a140e] text-sm font-bold rounded-lg shadow-[0_0_15px_-3px_rgba(19,236,91,0.4)] hover:shadow-[0_0_20px_-3px_rgba(19,236,91,0.6)] transition-all flex items-center gap-2 transform active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="nf-btn nf-btn--primary"
                     >
                         {loading ? (
                             <>
@@ -291,14 +291,14 @@ export default function CloneTaskModal({ isOpen, onClose, task, onClone }: Clone
 
 // Simple Neon Checkbox Sub-component
 const CheckBox = ({ checked, onChange }: { checked: boolean, onChange: (v: boolean) => void }) => (
-    <div className="relative flex items-center justify-center shrink-0">
+    <div className="nf-checkbox-wrap">
         <input
             type="checkbox"
             checked={checked}
             onChange={(e) => onChange(e.target.checked)}
-            className="peer appearance-none size-5 border-2 border-gray-600 rounded bg-transparent checked:bg-primary checked:border-primary cursor-pointer transition-all"
+            className="nf-checkbox-input"
         />
-        <span className="material-symbols-outlined absolute text-black text-[14px] pointer-events-none opacity-0 peer-checked:opacity-100 font-bold transition-opacity">
+        <span className="material-symbols-outlined nf-checkbox-check">
             check
         </span>
     </div>

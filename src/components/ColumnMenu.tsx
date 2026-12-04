@@ -43,35 +43,33 @@ export default function ColumnMenu({ columnId, onEdit, onDeleteSuccess }: Column
     };
 
     return (
-        <div className="relative" ref={menuRef}>
+        <div className="nf-menu-wrap" ref={menuRef}>
             <button
                 onClick={() => setIsOpen(!isOpen)}
-                className={`text-slate-400 hover:text-white transition-colors p-1 rounded-md ${isOpen ? 'text-white bg-white/10' : ''}`}
+                className={`nf-menu-trigger ${isOpen ? 'nf-menu-trigger--open' : ''}`}
             >
                 <span className="material-symbols-outlined text-[20px]">more_horiz</span>
             </button>
 
             {isOpen && (
-                <div className="absolute right-0 top-full mt-1 w-48 bg-[#1c3829] border border-[#326744] rounded-lg shadow-2xl z-50 overflow-hidden animate-scale-in origin-top-right py-1">
-                    <div className="flex flex-col">
+                <div className="nf-menu-popover">
                         <button
                             onClick={() => {
                                 onEdit();
                                 setIsOpen(false);
                             }}
-                            className="w-full text-left px-3 py-2.5 text-sm text-[#92c9a4] hover:text-white hover:bg-[#23482f] transition-colors flex items-center gap-3"
+                            className="nf-menu-item"
                         >
                             <span className="material-symbols-outlined text-[18px]">edit</span>
                             Editar
                         </button>
                         <button
                             onClick={handleDelete}
-                            className="w-full text-left px-3 py-2.5 text-sm text-[#92c9a4] hover:text-white hover:bg-[#23482f] transition-colors flex items-center gap-3"
+                            className="nf-menu-item nf-menu-item--danger"
                         >
                             <span className="material-symbols-outlined text-[18px]">delete</span>
                             Excluir
                         </button>
-                    </div>
                 </div>
             )}
         </div>
