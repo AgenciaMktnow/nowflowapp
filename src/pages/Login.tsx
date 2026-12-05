@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { authService } from '../services/auth.service';
 import { useAuth } from '../contexts/AuthContext';
 import { useSettings } from '../contexts/SettingsContext';
+import { useTheme } from '../contexts/ThemeContext';
 
 export default function Login() {
     const [email, setEmail] = useState('');
@@ -13,6 +14,14 @@ export default function Login() {
     const navigate = useNavigate();
     const { session } = useAuth();
     const { settings } = useSettings();
+    const { isDark } = useTheme();
+    const [logoFailed, setLogoFailed] = useState(false);
+    const preferredLogo = isDark ? settings.logo_dark_url : settings.logo_light_url;
+    const useFallbackLogo = !preferredLogo || logoFailed;
+
+    useEffect(() => {
+        setLogoFailed(false);
+    }, [preferredLogo]);
 
     if (session) {
         navigate('/');
@@ -101,23 +110,13 @@ export default function Login() {
                 <div className="nf-auth-panel">
                     {/* Branding Header */}
                     <div className="nf-auth-brand">
-                        <Link to="/" className="nf-auth-brand-link">
-                            {settings.logo_dark_url ? (
-                                <img
-                                    src={settings.logo_dark_url}
-                                    alt="Logo"
-                                    className="nf-auth-logo"
-                                />
-                            ) : (
-                                <>
-                                    <div className="nf-auth-brand-mark">
-                                        <span className="material-symbols-outlined">all_inclusive</span>
-                                    </div>
-                                    <h1 className="nf-auth-brand-title">
-                                        {settings.company_name || 'Nowflow'}
-                                    </h1>
-                                </>
-                            )}
+                        <Link to="/" className="nf-auth-brand-link" aria-label="Voltar para a página inicial">
+                            <img
+                                src={useFallbackLogo ? '/Logo-nowflow-banco.png' : preferredLogo}
+                                alt={settings.company_name || 'NowFlow'}
+                                className={`nf-auth-logo ${useFallbackLogo ? 'nf-auth-logo--system' : ''}`}
+                                onError={useFallbackLogo ? undefined : () => setLogoFailed(true)}
+                            />
                         </Link>
                         <p className="nf-auth-tagline">
                             Produtividade em sincronia.

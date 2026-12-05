@@ -10,6 +10,7 @@
 .nf-auth-brand-link { display: block; transition: opacity var(--transition-fast); }
 .nf-auth-brand-link:hover { opacity: .8; }
 .nf-auth-logo { display: block; width: auto; max-width: min(240px, 80vw); max-height: 48px; margin: 0 auto 16px; object-fit: contain; }
+.nf-auth-logo--system { filter: var(--logo-filter); }
 .nf-auth-logo--large-gap { margin-bottom: 24px; }
 .nf-auth-brand-mark { display: grid; width: 64px; height: 64px; place-items: center; margin: 0 auto 24px; border: 1px solid var(--accent-border); border-radius: var(--radius-lg); background: var(--accent-soft); color: var(--accent); box-shadow: 0 0 15px var(--accent-border); }
 .nf-auth-brand-mark--large-gap { margin-bottom: 24px; }

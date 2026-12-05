@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { Link, useNavigate } from 'react-router-dom';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
     ArrowRight,
     Check,
@@ -11,8 +11,11 @@ import {
     X,
     Clock,
     AlertTriangle,
-    ChevronDown
+    ChevronDown,
+    Moon,
+    Sun
 } from 'lucide-react';
+import { useTheme } from '../contexts/ThemeContext';
 import { MockupDashboard } from '../components/landing/mockups/MockupDashboard';
 import { MockupKanban } from '../components/landing/mockups/MockupKanban';
 import { MockupTaskChat } from '../components/landing/mockups/MockupTaskChat';
@@ -20,6 +23,8 @@ import { MockupTimer } from '../components/landing/mockups/MockupTimer';
 
 const Navbar = () => {
     const navigate = useNavigate();
+    const { isDark, toggleTheme } = useTheme();
+    const themeToggleLabel = `Alternar para tema ${isDark ? 'claro' : 'escuro'}`;
     const [scrolled, setScrolled] = useState(false);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [scrollProgress, setScrollProgress] = useState(0);
@@ -31,28 +36,37 @@ const Navbar = () => {
             // Calculate progress
             const totalScroll = document.documentElement.scrollTop;
             const windowHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-            const scroll = `${totalScroll / windowHeight}`;
-            setScrollProgress(Number(scroll));
+            setScrollProgress(windowHeight > 0 ? Math.min(1, Math.max(0, totalScroll / windowHeight)) : 0);
         };
 
-        window.addEventListener('scroll', handleScroll);
+        handleScroll();
+        window.addEventListener('scroll', handleScroll, { passive: true });
         return () => window.removeEventListener('scroll', handleScroll);
     }, []);
 
     return (
-        <nav className={`nf-landing-nav ${scrolled ? 'is-scrolled' : ''}`}>
+        <nav className={`nf-landing-nav ${scrolled ? 'is-scrolled' : ''}`} aria-label="Navegação principal">
             {/* Reading Progress Bar */}
             <div className="nf-landing-progress" style={{ width: `${scrollProgress * 100}%` }} />
 
             <div className="nf-landing-nav-container">
                 <div className="nf-landing-nav-row">
-                    <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="nf-landing-logo-button">
+                    <button aria-label="Voltar ao início" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="nf-landing-logo-button">
                         <img src="/Logo-nowflow-banco.png" alt="NowFlow Logo" />
                     </button>
 
                     <div className="nf-landing-desktop-nav">
                         <button onClick={() => document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' })}>Funcionalidades</button>
                         <button onClick={() => document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' })}>Preços</button>
+                        <button
+                            type="button"
+                            onClick={toggleTheme}
+                            className="nf-landing-theme-toggle"
+                            aria-label={themeToggleLabel}
+                            title={themeToggleLabel}
+                        >
+                            {isDark ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
+                        </button>
                         <button
                             onClick={() => navigate('/login')}
                             className="nf-landing-login-link"
@@ -68,7 +82,7 @@ const Navbar = () => {
                     </div>
 
                     <div className="nf-landing-mobile-toggle-wrap">
-                        <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="nf-landing-mobile-toggle">
+                        <button aria-label={mobileMenuOpen ? 'Fechar menu de navegação' : 'Abrir menu de navegação'} aria-expanded={mobileMenuOpen} aria-controls="nf-landing-mobile-menu" onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="nf-landing-mobile-toggle">
                             {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
                         </button>
                     </div>
@@ -76,22 +90,25 @@ const Navbar = () => {
             </div>
 
             {/* Mobile Menu */}
-            {mobileMenuOpen && (
-                <div className="nf-landing-mobile-menu">
+            <div id="nf-landing-mobile-menu" className="nf-landing-mobile-menu" hidden={!mobileMenuOpen}>
                     <button onClick={() => { document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' }); setMobileMenuOpen(false); }}>Funcionalidades</button>
                     <button onClick={() => { document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' }); setMobileMenuOpen(false); }}>Preços</button>
+                    <button type="button" onClick={toggleTheme} className="nf-landing-mobile-theme-toggle">
+                        {isDark ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
+                        {themeToggleLabel}
+                    </button>
                     <button onClick={() => navigate('/login')} className="is-login">Login</button>
                     <button onClick={() => navigate('/signup')} className="is-cta">
                         Começar Agora
                     </button>
-                </div>
-            )}
+            </div>
         </nav>
     );
 };
 
 // Helper Components for Animations
 const Typewriter = ({ words }: { words: string[] }) => {
+    const prefersReducedMotion = useReducedMotion();
     const [index, setIndex] = useState(0);
     const [subIndex, setSubIndex] = useState(0);
     const [reverse, setReverse] = useState(false);
@@ -99,15 +116,17 @@ const Typewriter = ({ words }: { words: string[] }) => {
 
     // Blinking cursor
     useEffect(() => {
+        if (prefersReducedMotion) return;
         const timeout = setTimeout(() => setBlink(!blink), 500);
         return () => clearTimeout(timeout);
-    }, [blink]);
+    }, [blink, prefersReducedMotion]);
 
     // Typing logic
     useEffect(() => {
+        if (prefersReducedMotion) return;
         if (subIndex === words[index].length + 1 && !reverse) {
-            setTimeout(() => setReverse(true), 1500);
-            return;
+            const timeout = setTimeout(() => setReverse(true), 1500);
+            return () => clearTimeout(timeout);
         }
 
         if (subIndex === 0 && reverse) {
@@ -118,14 +137,18 @@ const Typewriter = ({ words }: { words: string[] }) => {
 
         const timeout = setTimeout(() => {
             setSubIndex((prev) => prev + (reverse ? -1 : 1));
-        }, Math.max(reverse ? 75 : subIndex === words[index].length ? 1000 : 150, Math.random() * 30));
+        }, reverse ? 75 : subIndex === words[index].length ? 1000 : 150);
 
         return () => clearTimeout(timeout);
-    }, [subIndex, index, reverse, words]);
+    }, [subIndex, index, reverse, words, prefersReducedMotion]);
+
+    if (prefersReducedMotion) {
+        return <span className="nf-landing-typewriter">sem burocracia.</span>;
+    }
 
     return (
         <span className="nf-landing-typewriter">
-            {`${words[index].substring(0, subIndex)}`}
+            <span className="nf-landing-typewriter-text">{words[index].substring(0, subIndex)}.</span>
             <span className={`nf-landing-typewriter-cursor ${blink ? 'is-visible' : ''}`}>|</span>
         </span>
     );
@@ -181,8 +204,8 @@ const Hero = () => {
                     Finalmente, um sistema de gestão que sua equipe realmente vai usar.
                 </h1>
 
-                <div className="nf-landing-hero-subtitle">
-                    Pare de gerir o caos. Comece a fluir <span><Typewriter words={['sem burocracia', 'sem atrasos', 'sem complicações']} /></span>.
+                <div className="nf-landing-hero-subtitle" aria-label="Pare de gerir o caos. Comece a fluir sem burocracia.">
+                    Pare de gerir o caos. Comece a fluir <span aria-hidden="true"><Typewriter words={['sem burocracia', 'sem atrasos', 'sem complicações']} /></span>
                 </div>
 
                 <p className="nf-landing-hero-description">
@@ -206,16 +229,6 @@ const Hero = () => {
                 </div>
             </div>
 
-            <style>{`
-                @keyframes float {
-                    0% { transform: translateY(0px); }
-                    50% { transform: translateY(-20px); }
-                    100% { transform: translateY(0px); }
-                }
-                .animate-float {
-                    animation: float 6s ease-in-out infinite;
-                }
-            `}</style>
         </section>
     );
 };
@@ -298,9 +311,13 @@ const Features = () => {
                             {['Workflows Personalizáveis', 'Drag & Drop Fluido', 'Tags e Prioridades Claras'].map((item, i) => (
                                 <li
                                     key={i}
+                                    role="button"
+                                    tabIndex={0}
+                                    aria-pressed={hoverKanban === i}
                                     onMouseEnter={() => setHoverKanban(i)}
                                     onMouseLeave={() => setHoverKanban(null)}
                                     onClick={() => setHoverKanban(hoverKanban === i ? null : i)}
+                                    onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setHoverKanban(hoverKanban === i ? null : i); } }}
                                     className={`nf-landing-feature-point ${hoverKanban === i ? 'is-active' : ''}`}
                                 >
                                     <div className={`nf-landing-feature-check ${hoverKanban === i ? 'is-active' : ''}`}>
@@ -335,9 +352,13 @@ const Features = () => {
                             {['Chat por Tarefa', 'Upload de Arquivos Integrado', 'Histórico de Atividades'].map((item, i) => (
                                 <li
                                     key={i}
+                                    role="button"
+                                    tabIndex={0}
+                                    aria-pressed={hoverChat === i}
                                     onMouseEnter={() => setHoverChat(i)}
                                     onMouseLeave={() => setHoverChat(null)}
                                     onClick={() => setHoverChat(hoverChat === i ? null : i)}
+                                    onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setHoverChat(hoverChat === i ? null : i); } }}
                                     className={`nf-landing-feature-point ${hoverChat === i ? 'is-active' : ''}`}
                                 >
                                     <div className={`nf-landing-feature-check ${hoverChat === i ? 'is-active' : ''}`}>
@@ -372,9 +393,13 @@ const Features = () => {
                             {['Play/Pause intuitivo no Timer', 'Ajuste e Registro de Atividades', 'Visão de Esforço por Projeto'].map((item, i) => (
                                 <li
                                     key={i}
+                                    role="button"
+                                    tabIndex={0}
+                                    aria-pressed={hoverTimer === i}
                                     onMouseEnter={() => setHoverTimer(i)}
                                     onMouseLeave={() => setHoverTimer(null)}
                                     onClick={() => setHoverTimer(hoverTimer === i ? null : i)}
+                                    onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setHoverTimer(hoverTimer === i ? null : i); } }}
                                     className={`nf-landing-feature-point ${hoverTimer === i ? 'is-active' : ''}`}
                                 >
                                     <div className={`nf-landing-feature-check ${hoverTimer === i ? 'is-active' : ''}`}>
@@ -414,13 +439,13 @@ const TestimonialsCarousel = () => {
     ];
 
     return (
-        <section className="nf-landing-testimonials">
+        <section className="nf-landing-testimonials" aria-labelledby="nf-landing-testimonials-title">
             <div className="nf-landing-testimonials-heading">
-                <h2>O mercado está falando.</h2>
-                <p>Deslize para ver o que dizem sobre nós.</p>
+                <h2 id="nf-landing-testimonials-title">O mercado está falando.</h2>
+                <p>Deslize ou use as setas para ver o que dizem sobre nós.</p>
             </div>
 
-            <div className="nf-landing-testimonials-viewport">
+            <div className="nf-landing-testimonials-viewport" role="region" aria-label="Depoimentos de clientes" tabIndex={0}>
                 {/* Scroll Container */}
                 <div className="nf-landing-testimonial-track">
                     {testimonials.map((t, i) => (
@@ -439,8 +464,6 @@ const TestimonialsCarousel = () => {
                             </div>
                         </div>
                     ))}
-                    {/* Padding final para scroll */}
-                    <div className="nf-landing-testimonial-spacer"></div>
                 </div>
             </div>
 
@@ -460,135 +483,139 @@ const Pricing = () => {
                     <p>Escolha o plano ideal para escalar sua operação.</p>
 
                     {/* Faturamento Toggle */}
-                <div className="nf-pricing-toggle-row">
-                        <span className={`nf-pricing-period ${!isAnnual ? 'is-selected' : ''}`}>Mensal</span>
+                <div className="nf-landing-pricing-toggle-row">
+                        <span className={`nf-landing-pricing-period ${!isAnnual ? 'is-selected' : ''}`}>Mensal</span>
                         <button
+                            type="button"
+                            role="switch"
+                            aria-checked={isAnnual}
+                            aria-label="Faturamento anual"
                             onClick={() => setIsAnnual(!isAnnual)}
-                            className="nf-pricing-toggle"
+                            className="nf-landing-pricing-toggle"
                         >
                             <motion.div
-                                animate={{ x: isAnnual ? 32 : 0 }}
+                                animate={{ x: isAnnual ? 28 : 0 }}
                                 transition={{ type: "spring", stiffness: 500, damping: 30 }}
-                                className="nf-pricing-toggle-knob"
+                                className="nf-landing-pricing-toggle-knob"
                             />
                         </button>
-                        <div className="nf-pricing-annual-label">
-                            <span className={`nf-pricing-period ${isAnnual ? 'is-selected' : ''}`}>Anual</span>
-                            <span className="nf-pricing-savings">
+                        <div className="nf-landing-pricing-annual-label">
+                            <span className={`nf-landing-pricing-period ${isAnnual ? 'is-selected' : ''}`}>Anual</span>
+                            <span className="nf-landing-pricing-savings">
                                 Economize até 25%
                             </span>
                         </div>
                     </div>
                 </div>
 
-                <div className="nf-pricing-grid">
+                <div className="nf-landing-pricing-grid">
                     {/* Free */}
-                    <div className="nf-pricing-card nf-pricing-card--secondary" aria-label="Plano Free">
-                        <div className="nf-pricing-card-intro">
-                            <h3 className="nf-pricing-card-title">Free</h3>
-                            <p className="nf-pricing-card-description">Para micro-equipes iniciarem o fluxo.</p>
+                    <div className="nf-landing-pricing-card nf-landing-pricing-card--secondary">
+                        <div className="nf-landing-pricing-card-intro">
+                            <h3 className="nf-landing-pricing-card-title">Free</h3>
+                            <p className="nf-landing-pricing-card-description">Para micro-equipes iniciarem o fluxo.</p>
                         </div>
-                        <div className="nf-pricing-card-price nf-pricing-card-price--free">
-                            <span className="nf-pricing-amount">R$ 0</span>
+                        <div className="nf-landing-pricing-card-price nf-landing-pricing-card-price--free">
+                            <span className="nf-landing-pricing-amount">R$ 0</span>
                         </div>
-                        <ul className="nf-pricing-feature-list nf-pricing-feature-list--free">
-                            <li className="nf-pricing-feature"><Check size={16} className="nf-pricing-check nf-pricing-check--light" /> Kanban Ilimitado</li>
-                            <li className="nf-pricing-feature"><Check size={16} className="nf-pricing-check nf-pricing-check--light" /> Time Tracking Manual</li>
-                            <li className="nf-pricing-feature"><Check size={16} className="nf-pricing-check nf-pricing-check--light" /> Até 3 Usuários</li>
-                            <li className="nf-pricing-feature"><Check size={16} className="nf-pricing-check nf-pricing-check--light" /> 500MB de Storage</li>
+                        <ul className="nf-landing-pricing-feature-list nf-landing-pricing-feature-list--free">
+                            <li className="nf-landing-pricing-feature"><Check size={16} className="nf-landing-pricing-check nf-landing-pricing-check--light" /> Kanban Ilimitado</li>
+                            <li className="nf-landing-pricing-feature"><Check size={16} className="nf-landing-pricing-check nf-landing-pricing-check--light" /> Time Tracking Manual</li>
+                            <li className="nf-landing-pricing-feature"><Check size={16} className="nf-landing-pricing-check nf-landing-pricing-check--light" /> Até 3 Usuários</li>
+                            <li className="nf-landing-pricing-feature"><Check size={16} className="nf-landing-pricing-check nf-landing-pricing-check--light" /> 500MB de Storage</li>
                         </ul>
-                        <button onClick={() => navigate('/signup')} className="nf-pricing-button nf-pricing-button--outline">
+                        <button onClick={() => navigate('/signup')} className="nf-landing-pricing-button nf-landing-pricing-button--outline">
                             Começar teste grátis
                         </button>
-                        <p className="nf-pricing-footnote">Sem fidelidade. Teste grátis por 14 dias sem cartão.</p>
+                        <p className="nf-landing-pricing-footnote">Sem fidelidade. Teste grátis por 14 dias sem cartão.</p>
                     </div>
 
                     {/* Pro (Highlighted) */}
-                    <div className="nf-pricing-card nf-pricing-card--featured" aria-label="Plano Pro - Escolha Estratégica">
-                        <div className="nf-pricing-card-badge">
+                    <div className="nf-landing-pricing-card nf-landing-pricing-card--featured">
+                        <div className="nf-landing-pricing-card-badge">
                             ESCOLHA ESTRATÉGICA
                         </div>
-                        <div className="nf-pricing-card-intro">
-                            <h3 className="nf-pricing-card-title">Pro</h3>
-                            <p className="nf-pricing-card-description nf-pricing-card-description--accent">Controle total e inteligência.</p>
+                        <div className="nf-landing-pricing-card-intro">
+                            <h3 className="nf-landing-pricing-card-title">Pro</h3>
+                            <p className="nf-landing-pricing-card-description nf-landing-pricing-card-description--accent">Controle total e inteligência.</p>
                         </div>
-                        <div className="nf-pricing-card-price">
-                            <div className="nf-pricing-amount-row">
-                                <span className="nf-pricing-currency">R$</span>
+                        <div className="nf-landing-pricing-card-price">
+                            <div className="nf-landing-pricing-amount-row">
+                                <span className="nf-landing-pricing-currency">R$</span>
                                 <AnimatePresence mode="wait">
                                     <motion.span
                                         key={isAnnual ? 'annual' : 'monthly'}
                                         initial={{ opacity: 0, y: 10 }}
                                         animate={{ opacity: 1, y: 0 }}
                                         exit={{ opacity: 0, y: -10 }}
-                                        className="nf-pricing-amount"
+                                        className="nf-landing-pricing-amount"
                                     >
                                         {isAnnual ? '24,90' : '29,90'}
                                     </motion.span>
                                 </AnimatePresence>
-                                <span className="nf-pricing-per-user">/usuário</span>
+                                <span className="nf-landing-pricing-per-user">/usuário</span>
                             </div>
-                            <div className="nf-pricing-minimum">
-                                <p className="nf-pricing-minimum-copy">Mínimo 10 usuários (R$ {isAnnual ? '2.988,00' : '299,00'}/{isAnnual ? 'ano' : 'mês'})</p>
+                            <div className="nf-landing-pricing-minimum">
+                                <p className="nf-landing-pricing-minimum-copy">Mínimo 10 usuários (R$ {isAnnual ? '2.988,00' : '299,00'}/{isAnnual ? 'ano' : 'mês'})</p>
                                 {isAnnual && (
-                                    <span className="nf-pricing-equivalent">Equivalente a R$ 249,00/mês</span>
+                                    <span className="nf-landing-pricing-equivalent">Equivalente a R$ 249,00/mês</span>
                                 )}
                             </div>
                         </div>
-                        <ul className="nf-pricing-feature-list">
-                            <li className="nf-pricing-feature nf-pricing-feature--featured"><Check size={16} className="nf-pricing-check" /> Tudo do Starter +</li>
-                            <li className="nf-pricing-feature nf-pricing-feature--featured"><Check size={16} className="nf-pricing-check" /> 25GB de Storage</li>
-                            <li className="nf-pricing-feature nf-pricing-feature--top nf-pricing-feature--featured"><Check size={16} className="nf-pricing-check nf-pricing-check--top" /> <span><span className="nf-pricing-feature-emphasis">Pausa Inteligente Programada:</span> Configure limites automáticos para eliminar erros de registro e garantir a precisão do custo operacional.</span></li>
-                            <li className="nf-pricing-feature nf-pricing-feature--featured"><Check size={16} className="nf-pricing-check" /> <span className="nf-pricing-feature-emphasis">Gestão de Carga Horária</span></li>
-                            <li className="nf-pricing-feature nf-pricing-feature--top nf-pricing-feature--featured"><Check size={16} className="nf-pricing-check nf-pricing-check--top" /> <span><span className="nf-pricing-feature-emphasis">Relatórios Semanais de Produtividade:</span> Resumo automático do esforço da equipe enviado para o seu e-mail.</span></li>
-                            <li className="nf-pricing-feature nf-pricing-feature--top nf-pricing-feature--featured"><Check size={16} className="nf-pricing-check nf-pricing-check--top" /> <span><span className="nf-pricing-feature-emphasis">Suporte Prioritário e Humanizado:</span> Canal direto com nosso time de sucesso do cliente.</span></li>
+                        <ul className="nf-landing-pricing-feature-list">
+                            <li className="nf-landing-pricing-feature nf-landing-pricing-feature--featured"><Check size={16} className="nf-landing-pricing-check" /> Tudo do Starter +</li>
+                            <li className="nf-landing-pricing-feature nf-landing-pricing-feature--featured"><Check size={16} className="nf-landing-pricing-check" /> 25GB de Storage</li>
+                            <li className="nf-landing-pricing-feature nf-landing-pricing-feature--top nf-landing-pricing-feature--featured"><Check size={16} className="nf-landing-pricing-check nf-landing-pricing-check--top" /> <span><span className="nf-landing-pricing-feature-emphasis">Pausa Inteligente Programada:</span> Configure limites automáticos para eliminar erros de registro e garantir a precisão do custo operacional.</span></li>
+                            <li className="nf-landing-pricing-feature nf-landing-pricing-feature--featured"><Check size={16} className="nf-landing-pricing-check" /> <span className="nf-landing-pricing-feature-emphasis">Gestão de Carga Horária</span></li>
+                            <li className="nf-landing-pricing-feature nf-landing-pricing-feature--top nf-landing-pricing-feature--featured"><Check size={16} className="nf-landing-pricing-check nf-landing-pricing-check--top" /> <span><span className="nf-landing-pricing-feature-emphasis">Relatórios Semanais de Produtividade:</span> Resumo automático do esforço da equipe enviado para o seu e-mail.</span></li>
+                            <li className="nf-landing-pricing-feature nf-landing-pricing-feature--top nf-landing-pricing-feature--featured"><Check size={16} className="nf-landing-pricing-check nf-landing-pricing-check--top" /> <span><span className="nf-landing-pricing-feature-emphasis">Suporte Prioritário e Humanizado:</span> Canal direto com nosso time de sucesso do cliente.</span></li>
                         </ul>
-                        <button onClick={() => navigate(`/signup?plan=pro&billing=${isAnnual ? 'annual' : 'monthly'}`)} className="nf-pricing-button nf-pricing-button--primary">
+                        <button onClick={() => navigate(`/signup?plan=pro&billing=${isAnnual ? 'annual' : 'monthly'}`)} className="nf-landing-pricing-button nf-landing-pricing-button--primary">
                             Começar teste grátis
                         </button>
-                        <p className="nf-pricing-footnote">Sem fidelidade. Teste grátis por 14 dias sem cartão.</p>
+                        <p className="nf-landing-pricing-footnote">Sem fidelidade. Teste grátis por 14 dias sem cartão.</p>
                     </div>
 
                     {/* Starter */}
-                    <div className="nf-pricing-card nf-pricing-card--secondary" aria-label="Plano Starter">
-                        <div className="nf-pricing-card-intro">
-                            <h3 className="nf-pricing-card-title">Starter</h3>
-                            <p className="nf-pricing-card-description">Para processos padronizados.</p>
+                    <div className="nf-landing-pricing-card nf-landing-pricing-card--secondary">
+                        <div className="nf-landing-pricing-card-intro">
+                            <h3 className="nf-landing-pricing-card-title">Starter</h3>
+                            <p className="nf-landing-pricing-card-description">Para processos padronizados.</p>
                         </div>
-                        <div className="nf-pricing-card-price">
-                            <div className="nf-pricing-amount-row">
-                                <span className="nf-pricing-currency">R$</span>
+                        <div className="nf-landing-pricing-card-price">
+                            <div className="nf-landing-pricing-amount-row">
+                                <span className="nf-landing-pricing-currency">R$</span>
                                 <AnimatePresence mode="wait">
                                     <motion.span
                                         key={isAnnual ? 'annual' : 'monthly'}
                                         initial={{ opacity: 0, y: 10 }}
                                         animate={{ opacity: 1, y: 0 }}
                                         exit={{ opacity: 0, y: -10 }}
-                                        className="nf-pricing-amount"
+                                        className="nf-landing-pricing-amount"
                                     >
                                         {isAnnual ? '14,90' : '19,90'}
                                     </motion.span>
                                 </AnimatePresence>
-                                <span className="nf-pricing-per-user">/usuário</span>
+                                <span className="nf-landing-pricing-per-user">/usuário</span>
                             </div>
-                            <div className="nf-pricing-minimum">
-                                <p className="nf-pricing-minimum-copy">Mínimo 5 usuários (R$ {isAnnual ? '894,00' : '99,50'}/{isAnnual ? 'ano' : 'mês'})</p>
+                            <div className="nf-landing-pricing-minimum">
+                                <p className="nf-landing-pricing-minimum-copy">Mínimo 5 usuários (R$ {isAnnual ? '894,00' : '99,50'}/{isAnnual ? 'ano' : 'mês'})</p>
                                 {isAnnual && (
-                                    <span className="nf-pricing-equivalent">Equivalente a R$ 74,50/mês</span>
+                                    <span className="nf-landing-pricing-equivalent">Equivalente a R$ 74,50/mês</span>
                                 )}
                             </div>
                         </div>
-                        <ul className="nf-pricing-feature-list">
-                            <li className="nf-pricing-feature"><Check size={16} className="nf-pricing-check nf-pricing-check--light" /> Tudo do Free +</li>
-                            <li className="nf-pricing-feature"><Check size={16} className="nf-pricing-check nf-pricing-check--light" /> 5GB de Storage</li>
-                            <li className="nf-pricing-feature"><Check size={16} className="nf-pricing-check nf-pricing-check--light" /> Workflows Customizados</li>
-                            <li className="nf-pricing-feature"><Check size={16} className="nf-pricing-check nf-pricing-check--light" /> Campos Personalizados</li>
-                            <li className="nf-pricing-feature"><Check size={16} className="nf-pricing-check nf-pricing-check--light" /> Relatórios de Tempo</li>
+                        <ul className="nf-landing-pricing-feature-list">
+                            <li className="nf-landing-pricing-feature"><Check size={16} className="nf-landing-pricing-check nf-landing-pricing-check--light" /> Tudo do Free +</li>
+                            <li className="nf-landing-pricing-feature"><Check size={16} className="nf-landing-pricing-check nf-landing-pricing-check--light" /> 5GB de Storage</li>
+                            <li className="nf-landing-pricing-feature"><Check size={16} className="nf-landing-pricing-check nf-landing-pricing-check--light" /> Workflows Customizados</li>
+                            <li className="nf-landing-pricing-feature"><Check size={16} className="nf-landing-pricing-check nf-landing-pricing-check--light" /> Campos Personalizados</li>
+                            <li className="nf-landing-pricing-feature"><Check size={16} className="nf-landing-pricing-check nf-landing-pricing-check--light" /> Relatórios de Tempo</li>
                         </ul>
-                        <button onClick={() => navigate(`/signup?plan=starter&billing=${isAnnual ? 'annual' : 'monthly'}`)} className="nf-pricing-button nf-pricing-button--outline">
+                        <button onClick={() => navigate(`/signup?plan=starter&billing=${isAnnual ? 'annual' : 'monthly'}`)} className="nf-landing-pricing-button nf-landing-pricing-button--outline">
                             Começar teste grátis
                         </button>
-                        <p className="nf-pricing-footnote">Sem fidelidade. Teste grátis por 14 dias sem cartão.</p>
+                        <p className="nf-landing-pricing-footnote">Sem fidelidade. Teste grátis por 14 dias sem cartão.</p>
                     </div>
                 </div>
 
@@ -657,13 +684,17 @@ const FAQ = () => {
     const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
     return (
-        <section className="nf-landing-faq">
+        <section className="nf-landing-faq" aria-labelledby="nf-landing-faq-title">
             <div className="nf-landing-faq-container">
-                <h2 className="nf-landing-faq-title">Tire suas dúvidas</h2>
+                <h2 id="nf-landing-faq-title" className="nf-landing-faq-title">Tire suas dúvidas</h2>
                 <div className="nf-landing-faq-grid">
                     {questions.map((item, idx) => (
                         <div key={idx} className="nf-landing-faq-item">
                             <button
+                                id={`nf-landing-faq-question-${idx}`}
+                                type="button"
+                                aria-expanded={activeIndex === idx}
+                                aria-controls={`nf-landing-faq-answer-${idx}`}
                                 onClick={() => setActiveIndex(activeIndex === idx ? null : idx)}
                                 className="nf-landing-faq-question"
                             >
@@ -677,6 +708,9 @@ const FAQ = () => {
                             <AnimatePresence>
                                 {activeIndex === idx && (
                                     <motion.div
+                                        id={`nf-landing-faq-answer-${idx}`}
+                                        role="region"
+                                        aria-labelledby={`nf-landing-faq-question-${idx}`}
                                         initial={{ height: 0, opacity: 0 }}
                                         animate={{ height: "auto", opacity: 1 }}
                                         exit={{ height: 0, opacity: 0 }}
@@ -718,7 +752,7 @@ const Footer = () => {
                             <li><button onClick={() => document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' })} className="nf-landing-footer-link">Funcionalidades</button></li>
                             <li><button onClick={() => document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' })} className="nf-landing-footer-link">Preços</button></li>
 
-                            <li><button onClick={() => window.location.href = '/roadmap'} className="nf-landing-footer-link">Roadmap</button></li>
+                            <li><Link to="/roadmap" className="nf-landing-footer-link">Roadmap</Link></li>
                         </ul>
                     </div>
 
@@ -726,8 +760,8 @@ const Footer = () => {
                     <div>
                         <h4 className="nf-landing-footer-heading">Empresa</h4>
                         <ul className="nf-landing-footer-links">
-                            <li><button onClick={() => window.location.href = '/about'} className="nf-landing-footer-link">Sobre Nós</button></li>
-                            <li><button onClick={() => window.location.href = '/contact'} className="nf-landing-footer-link">Contato</button></li>
+                            <li><Link to="/about" className="nf-landing-footer-link">Sobre Nós</Link></li>
+                            <li><Link to="/contact" className="nf-landing-footer-link">Contato</Link></li>
                         </ul>
                     </div>
 
@@ -735,9 +769,9 @@ const Footer = () => {
                     <div>
                         <h4 className="nf-landing-footer-heading">Legal</h4>
                         <ul className="nf-landing-footer-links">
-                            <li><button onClick={() => window.location.href = '/legal'} className="nf-landing-footer-link">Termos de Uso</button></li>
-                            <li><button onClick={() => window.location.href = '/legal'} className="nf-landing-footer-link">Política de Privacidade</button></li>
-                            <li><button onClick={() => window.location.href = '/security'} className="nf-landing-footer-link">Segurança</button></li>
+                            <li><Link to="/legal" className="nf-landing-footer-link">Termos de Uso</Link></li>
+                            <li><Link to="/legal" className="nf-landing-footer-link">Política de Privacidade</Link></li>
+                            <li><Link to="/security" className="nf-landing-footer-link">Segurança</Link></li>
                         </ul>
                     </div>
                 </div>
@@ -746,12 +780,6 @@ const Footer = () => {
                     <p className="nf-landing-footer-copyright">
                         © 2026 NowFlow. Todos os direitos reservados.
                     </p>
-                    <div className="nf-landing-footer-socials">
-                        {/* Redes Sociais (Placeholders) */}
-                        <a href="#" className="nf-landing-footer-social-link">Instagram</a>
-                        <a href="#" className="nf-landing-footer-social-link">LinkedIn</a>
-                        <a href="#" className="nf-landing-footer-social-link">Twitter</a>
-                    </div>
                 </div>
             </div>
         </footer>
@@ -766,17 +794,24 @@ const StickyMobileCTA = () => {
                 <p className="nf-landing-mobile-cta-title">Teste o NowFlow</p>
                 <p className="nf-landing-mobile-cta-note">Cancele quando quiser</p>
             </div>
-            <a href="/signup" className="nf-landing-mobile-cta-button">
+            <Link to="/signup" className="nf-landing-mobile-cta-button">
                 Começar Grátis
-            </a>
+            </Link>
         </div>
     );
 };
 
 export default function LandingPage() {
-    // Basic SEO Setup (In a real app, use Helmet)
     useEffect(() => {
         document.title = 'NowFlow | Gestão de Tarefas e Time Tracking para Equipes de Alta Performance';
+        const description = 'Organize tarefas, acompanhe horas e tenha controle da operação em uma plataforma simples para equipes de alta performance.';
+        let metaDescription = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+        if (!metaDescription) {
+            metaDescription = document.createElement('meta');
+            metaDescription.name = 'description';
+            document.head.append(metaDescription);
+        }
+        metaDescription.content = description;
     }, []);
 
     return (
