@@ -111,33 +111,48 @@ export default function TaskDetail() {
     const timerInterval = useRef<number | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
     const triggerRef = useRef<HTMLButtonElement>(null);
-    const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0, width: 0 });
+    const stageMenuRef = useRef<HTMLDivElement>(null);
+    const [dropdownPosition, setDropdownPosition] = useState<{ top?: number; bottom?: number; left: number; width: number; maxHeight: number }>({ top: 0, left: 0, width: 0, maxHeight: 300 });
     const [showStageDropdown, setShowStageDropdown] = useState(false);
     const [showEmojiPicker, setShowEmojiPicker] = useState(false);
 
     useEffect(() => {
         if (showStageDropdown && triggerRef.current) {
             const rect = triggerRef.current.getBoundingClientRect();
-            setDropdownPosition({
-                top: rect.bottom,
-                left: rect.left,
-                width: rect.width
-            });
+            const spaceBelow = window.innerHeight - rect.bottom - 16;
+            const spaceAbove = rect.top - 16;
+            const openUpwards = spaceBelow < 220 && spaceAbove > spaceBelow;
+
+            setDropdownPosition(
+                openUpwards
+                    ? {
+                        bottom: window.innerHeight - rect.top + 8,
+                        left: rect.left,
+                        width: rect.width,
+                        maxHeight: Math.min(300, Math.max(160, spaceAbove - 8))
+                    }
+                    : {
+                        top: rect.bottom + 8,
+                        left: rect.left,
+                        width: rect.width,
+                        maxHeight: Math.min(300, Math.max(160, spaceBelow - 8))
+                    }
+            );
 
             // Close on scroll/resize logic
             const handleScroll = (e: Event) => {
                 // Ignore scroll events originating from within the dropdown itself
-                const target = e.target as HTMLElement;
-                if (target?.closest?.('.stage-dropdown-content')) return;
+                const target = e.target as Node | null;
+                if (target && stageMenuRef.current?.contains(target)) return;
 
                 setShowStageDropdown(false);
             };
 
             // Close on click outside
             const handleClickOutside = (e: MouseEvent) => {
-                const target = e.target as HTMLElement;
-                if (triggerRef.current && triggerRef.current.contains(target)) return;
-                if (target?.closest?.('.stage-dropdown-content')) return;
+                const target = e.target as Node | null;
+                if (target && triggerRef.current?.contains(target)) return;
+                if (target && stageMenuRef.current?.contains(target)) return;
                 setShowStageDropdown(false);
             };
 
@@ -2227,11 +2242,14 @@ export default function TaskDetail() {
                     {/* Container with pointer-events-none to let scroll pass through */}
                     <div className="nf-td-stage-portal">
                         <div
+                            ref={stageMenuRef}
                             className="nf-td-stage-menu"
                             style={{
-                                top: dropdownPosition.top + 8,
+                                top: dropdownPosition.top,
+                                bottom: dropdownPosition.bottom,
                                 left: dropdownPosition.left,
-                                width: dropdownPosition.width
+                                width: dropdownPosition.width,
+                                maxHeight: dropdownPosition.maxHeight
                             }}
                         >
                             <div className="nf-td-stage-menu-list">

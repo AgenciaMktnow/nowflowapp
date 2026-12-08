@@ -663,7 +663,7 @@
 .nf-td-flow-hint span:last-child { color: var(--text-primary); font-weight: 500; }
 .nf-td-return-section { display: flex; flex-direction: column; gap: 12px; }
 .nf-td-return-heading label { display: flex; align-items: center; gap: 8px; color: var(--text-primary); font-size: .875rem; font-weight: 700; }
-.nf-td-stage-portal { position: fixed; inset: 0; z-index: 100; pointer-events: none; }
+.nf-td-stage-portal { position: fixed; inset: 0; z-index: 9999; pointer-events: none; }
 .nf-td-stage-menu { position: absolute; display: flex; max-height: 300px; flex-direction: column; overflow: hidden; border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); background: var(--bg-surface); box-shadow: var(--shadow-lg); animation: nf-scale-in 120ms ease; pointer-events: auto; }
 .nf-td-stage-menu-list { overflow-y: auto; padding: 4px; }
 .nf-td-stage-option { display: flex; width: 100%; align-items: center; justify-content: space-between; padding: 10px 12px; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--text-primary); font-size: .875rem; text-align: left; cursor: pointer; transition: background-color var(--transition-fast); }
