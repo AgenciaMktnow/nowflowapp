@@ -156,6 +156,58 @@ export const taskService = {
         return { data: tasks as Task[], error: null };
     },
 
+    async getCalendarTasks(filters: {
+        rangeStart: string;
+        rangeEnd: string;
+        assigneeId?: string;
+        boardId?: string;
+        clientId?: string;
+    }): Promise<{ data: Task[] | null; error: Error | null }> {
+        let assigneeTaskIds: string[] = [];
+
+        if (filters.assigneeId) {
+            const { data, error } = await supabase
+                .from('task_assignees')
+                .select('task_id')
+                .eq('user_id', filters.assigneeId);
+
+            if (error) return { data: [], error: mapTaskError(error) };
+            assigneeTaskIds = data?.map(row => row.task_id) || [];
+        }
+
+        const selectCols = filters.boardId
+            ? 'id, task_number, title, status, priority, due_date, client_id, project_id, is_continuous, project:projects(name, client_id), task_boards!inner(board_id)'
+            : 'id, task_number, title, status, priority, due_date, client_id, project_id, is_continuous, project:projects(name, client_id)';
+
+        let query = supabase
+            .from('tasks')
+            .select(selectCols)
+            .not('due_date', 'is', null)
+            .gte('due_date', filters.rangeStart)
+            .lte('due_date', filters.rangeEnd)
+            .order('due_date', { ascending: true })
+            .order('task_number', { ascending: true });
+
+        if (filters.boardId) {
+            query = query.eq('task_boards.board_id', filters.boardId);
+        }
+
+        if (filters.clientId) {
+            query = query.eq('client_id', filters.clientId);
+        }
+
+        if (filters.assigneeId) {
+            const assigneeFilters = [`assignee_id.eq.${filters.assigneeId}`];
+            if (assigneeTaskIds.length > 0) assigneeFilters.push(`id.in.(${assigneeTaskIds.join(',')})`);
+            query = query.or(assigneeFilters.join(','));
+        }
+
+        const { data, error } = await query;
+        if (error) return { data: [], error: mapTaskError(error) };
+
+        return { data: (data || []) as unknown as Task[], error: null };
+    },
+
     async createTask(task: CreateTaskDTO & { board_ids?: string[] }): Promise<{ data: Task | null; error: Error | null }> {
         // Separate board_ids from the rest of the task data
         const { board_ids, ...taskData } = task;

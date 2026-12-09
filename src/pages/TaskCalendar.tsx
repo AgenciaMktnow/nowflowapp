@@ -1,17 +1,24 @@
-import { useState, useEffect, useRef } from 'react';
-import { Calendar, dateFnsLocalizer, Views } from 'react-big-calendar';
-import { format, parse, startOfWeek, getDay } from 'date-fns';
+import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import { Calendar, dateFnsLocalizer, Views, type View } from 'react-big-calendar';
+import {
+    format,
+    parse,
+    startOfWeek,
+    endOfWeek,
+    startOfMonth,
+    endOfMonth,
+    subDays,
+    addDays,
+    getDay,
+} from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
 import { supabase } from '../lib/supabase';
 import SelectDropdown from '../components/SelectDropdown';
-import { extractChecklistFromHtml } from '../utils/checklist';
 import { useNavigate, Link } from 'react-router-dom';
-import { taskService } from '../services/task.service';
+import { taskService, type Task } from '../services/task.service';
 import { boardService } from '../services/board.service';
-import { useUsers } from '../hooks/useUsers'
-
-console.log('Calendário Renderizado com Sucesso v3');
+import { useUsers } from '../hooks/useUsers';
 
 const locales = {
     'pt-BR': ptBR,
@@ -25,218 +32,433 @@ const localizer = dateFnsLocalizer({
     locales,
 });
 
-interface Event {
+interface ClientOption {
+    id: string;
+    name: string;
+    color?: string;
+}
+
+interface BoardOption {
+    id: string;
+    name: string;
+}
+
+interface CalendarEvent {
     id: string;
     title: string;
     start: Date;
     end: Date;
-    resource: any;
+    allDay: boolean;
     priority: string;
+    status: string;
+    resource: Omit<Task, 'client'> & {
+        client: ClientOption | null;
+    };
 }
+
+const CALENDAR_MESSAGES = {
+    next: 'Próximo',
+    previous: 'Anterior',
+    today: 'Hoje',
+    month: 'Mês',
+    week: 'Semana',
+    day: 'Dia',
+    agenda: 'Agenda',
+    date: 'Data',
+    time: 'Hora',
+    event: 'Evento',
+    noEventsInRange: 'Sem tarefas neste período.',
+    showMore: (total: number) => `+${total} tarefas`,
+};
+
+const VIEW_OPTIONS = [
+    { label: 'Mês', value: Views.MONTH },
+    { label: 'Semana', value: Views.WEEK },
+    { label: 'Agenda', value: Views.AGENDA },
+];
+
+function parseLocalDate(dateStr?: string): Date {
+    if (!dateStr) return new Date();
+    const justDate = dateStr.split('T')[0];
+    const [y, m, d] = justDate.split('-').map(Number);
+    return new Date(y, m - 1, d, 12, 0, 0);
+}
+
+function getVisibleDateRange(date: Date, view: View): { rangeStart: string; rangeEnd: string } {
+    if (view === Views.WEEK) {
+        const start = subDays(startOfWeek(date, { locale: ptBR }), 1);
+        const end = addDays(endOfWeek(date, { locale: ptBR }), 1);
+        return {
+            rangeStart: format(start, 'yyyy-MM-dd'),
+            rangeEnd: `${format(end, 'yyyy-MM-dd')}T23:59:59`,
+        };
+    }
+
+    if (view === Views.AGENDA) {
+        const start = subDays(date, 1);
+        const end = addDays(date, 35);
+        return {
+            rangeStart: format(start, 'yyyy-MM-dd'),
+            rangeEnd: `${format(end, 'yyyy-MM-dd')}T23:59:59`,
+        };
+    }
+
+    const start = subDays(startOfMonth(date), 7);
+    const end = addDays(endOfMonth(date), 7);
+    return {
+        rangeStart: format(start, 'yyyy-MM-dd'),
+        rangeEnd: `${format(end, 'yyyy-MM-dd')}T23:59:59`,
+    };
+}
+
+const PRIORITY_LABELS: Record<string, string> = {
+    HIGH: 'Alta',
+    MEDIUM: 'Média',
+    LOW: 'Baixa',
+};
 
 export default function TaskCalendar() {
     const navigate = useNavigate();
-    const users = useUsers()
-    const [events, setEvents] = useState<Event[]>([]);
+    const users = useUsers();
+
+    const [rawTasks, setRawTasks] = useState<Task[]>([]);
     const [loading, setLoading] = useState(true);
-    const hoverTimeoutRef = useRef<any>(null);
+    const [isRefetching, setIsRefetching] = useState(false);
+
+    const hoverTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const requestCounterRef = useRef(0);
+    const hasLoadedOnceRef = useRef(false);
 
     // Controlled Calendar State
-    const [currentDate, setCurrentDate] = useState(new Date());
-    const [currentView, setCurrentView] = useState<any>(Views.MONTH);
+    const [currentDate, setCurrentDate] = useState(() => new Date());
+    const [currentView, setCurrentView] = useState<View>(Views.MONTH);
 
-    // FiltersState
-    const [clients, setClients] = useState<any[]>([]);
-    const [boards, setBoards] = useState<any[]>([]);
-
+    // Filters State
+    const [clients, setClients] = useState<ClientOption[]>([]);
+    const [boards, setBoards] = useState<BoardOption[]>([]);
     const [selectedClientId, setSelectedClientId] = useState('');
     const [selectedUserId, setSelectedUserId] = useState('');
     const [selectedBoardId, setSelectedBoardId] = useState('');
 
+    // Hover Tooltip State
+    const [hoveredTask, setHoveredTask] = useState<{ event: CalendarEvent; position: { x: number; y: number } } | null>(null);
+
+    // Load filter lists in parallel once
     useEffect(() => {
-        fetchFilters();
+        let cancelled = false;
+
+        const loadFilters = async () => {
+            const [clientsRes, boardsRes] = await Promise.all([
+                supabase.from('clients').select('id, name, color').order('name'),
+                boardService.getBoards(),
+            ]);
+
+            if (cancelled) return;
+            if (clientsRes.data) setClients(clientsRes.data);
+            if (boardsRes.data) setBoards(boardsRes.data);
+        };
+
+        loadFilters();
+        return () => {
+            cancelled = true;
+        };
     }, []);
 
+    // Cleanup hover timeout on unmount
     useEffect(() => {
-        fetchTasks();
-    }, [selectedClientId, selectedUserId, selectedBoardId, clients.length]);
+        return () => {
+            if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
+        };
+    }, []);
 
-    // Cascade Logic
+    const visibleRange = useMemo(
+        () => getVisibleDateRange(currentDate, currentView),
+        [currentDate, currentView]
+    );
+
+    // Fetch only tasks in the visible period with lightweight columns
     useEffect(() => {
-        if (selectedBoardId) {
+        const reqId = ++requestCounterRef.current;
+
+        const fetchCalendarTasks = async () => {
+            if (hasLoadedOnceRef.current) {
+                setIsRefetching(true);
+            } else {
+                setLoading(true);
+            }
+
+            try {
+                const { data, error } = await taskService.getCalendarTasks({
+                    rangeStart: visibleRange.rangeStart,
+                    rangeEnd: visibleRange.rangeEnd,
+                    clientId: selectedClientId || undefined,
+                    assigneeId: selectedUserId || undefined,
+                    boardId: selectedBoardId || undefined,
+                });
+
+                if (reqId !== requestCounterRef.current) return;
+
+                if (error) {
+                    console.error(error);
+                    setRawTasks([]);
+                } else {
+                    setRawTasks(data || []);
+                }
+            } catch (err) {
+                if (reqId !== requestCounterRef.current) return;
+                console.error(err);
+                setRawTasks([]);
+            } finally {
+                if (reqId === requestCounterRef.current) {
+                    hasLoadedOnceRef.current = true;
+                    setLoading(false);
+                    setIsRefetching(false);
+                }
+            }
+        };
+
+        fetchCalendarTasks();
+    }, [visibleRange.rangeStart, visibleRange.rangeEnd, selectedClientId, selectedUserId, selectedBoardId]);
+
+    // Map clients by id so we never re-fetch tasks when client list finishes loading
+    const clientsById = useMemo(() => {
+        const map = new Map<string, ClientOption>();
+        clients.forEach((c) => map.set(c.id, c));
+        return map;
+    }, [clients]);
+
+    const events = useMemo<CalendarEvent[]>(() => {
+        return rawTasks
+            .filter((task) => Boolean(task.due_date))
+            .map((task) => {
+                const dueDate = parseLocalDate(task.due_date);
+                const resolvedClientId = task.client_id || task.project?.client_id;
+                const resolvedClient = resolvedClientId ? clientsById.get(resolvedClientId) || null : null;
+
+                return {
+                    id: task.id,
+                    title: task.title,
+                    start: dueDate,
+                    end: dueDate,
+                    allDay: true,
+                    priority: task.priority || 'MEDIUM',
+                    status: task.status,
+                    resource: {
+                        ...task,
+                        client: resolvedClient,
+                    },
+                };
+            });
+    }, [rawTasks, clientsById]);
+
+    const eventPropGetter = useCallback((event: CalendarEvent) => {
+        const isDone = event.status === 'DONE';
+        const prioClass = isDone
+            ? 'nf-cal-event-pill--done'
+            : event.priority === 'HIGH'
+                ? 'nf-cal-event-pill--high'
+                : event.priority === 'LOW'
+                    ? 'nf-cal-event-pill--low'
+                    : 'nf-cal-event-pill--medium';
+
+        return {
+            className: `nf-cal-event-pill ${prioClass}`,
+        };
+    }, []);
+
+    const handleEventMouseEnter = useCallback((event: CalendarEvent, el: HTMLElement) => {
+        if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
+        const rect = el.getBoundingClientRect();
+        const clampedX = Math.min(Math.max(rect.left + rect.width / 2, 160), window.innerWidth - 160);
+        const topY = rect.top < 220 ? rect.bottom + 12 : rect.top - 10;
+        setHoveredTask({
+            event,
+            position: { x: clampedX, y: topY },
+        });
+    }, []);
+
+    const handleEventMouseLeave = useCallback(() => {
+        hoverTimeoutRef.current = setTimeout(() => {
+            setHoveredTask(null);
+        }, 220);
+    }, []);
+
+    const handleSelectEvent = useCallback(
+        (event: CalendarEvent) => {
+            if (event.resource?.task_number) {
+                navigate(`/tasks/${event.resource.task_number}`);
+            }
+        },
+        [navigate]
+    );
+
+    const handleBoardChange = useCallback((boardId: string) => {
+        setSelectedBoardId(boardId);
+        if (boardId) {
             setSelectedClientId('');
             setSelectedUserId('');
         }
-    }, [selectedBoardId]);
+    }, []);
 
-    const fetchFilters = async () => {
-        const { data: clientsData } = await supabase.from('clients').select('id, name, color').order('name');
-        if (clientsData) setClients(clientsData);
+    const handleNavigate = useCallback((newDate: Date) => {
+        setHoveredTask(null);
+        setCurrentDate(newDate);
+    }, []);
 
-        const { data: boardsData } = await boardService.getBoards();
-        if (boardsData) setBoards(boardsData);
-    };
+    const handleViewChange = useCallback((newView: View) => {
+        setHoveredTask(null);
+        setCurrentView(newView);
+    }, []);
 
-    const fetchTasks = async () => {
-        setLoading(true);
+    const CustomEvent = useCallback(
+        ({ event }: { event: CalendarEvent }) => {
+            const taskUrl = `/tasks/${event.resource.task_number}`;
+            return (
+                <Link
+                    to={taskUrl}
+                    className="nf-cal-event"
+                    onMouseEnter={(e) => handleEventMouseEnter(event, e.currentTarget)}
+                    onMouseLeave={handleEventMouseLeave}
+                    onClick={(e) => e.stopPropagation()}
+                >
+                    <span className="nf-cal-event-title">
+                        {event.title} <span>#{event.resource.task_number}</span>
+                    </span>
+                </Link>
+            );
+        },
+        [handleEventMouseEnter, handleEventMouseLeave]
+    );
 
-        try {
-            const { data, error } = await taskService.getTasks({
-                clientId: selectedClientId || undefined,
-                assigneeId: selectedUserId || undefined,
-                boardId: selectedBoardId || undefined
-            });
+    const CustomToolbar = useCallback(
+        (toolbar: any) => {
+            const goToBack = () => toolbar.onNavigate('PREV');
+            const goToNext = () => toolbar.onNavigate('NEXT');
+            const goToCurrent = () => toolbar.onNavigate('DATE', new Date());
 
-            if (error) {
-                console.error(error);
-                setLoading(false);
-                return;
-            }
+            const getLabel = () => {
+                const date: Date = toolbar.date;
+                if (currentView === Views.MONTH) {
+                    return format(date, 'MMMM yyyy', { locale: ptBR });
+                }
+                if (currentView === Views.WEEK) {
+                    const start = startOfWeek(date, { locale: ptBR });
+                    const end = endOfWeek(date, { locale: ptBR });
+                    if (start.getFullYear() === end.getFullYear()) {
+                        return `${format(start, 'dd MMM', { locale: ptBR })} – ${format(end, 'dd MMM yyyy', { locale: ptBR })}`;
+                    }
+                    return `${format(start, 'dd MMM yyyy', { locale: ptBR })} – ${format(end, 'dd MMM yyyy', { locale: ptBR })}`;
+                }
+                return format(date, 'PPP', { locale: ptBR });
+            };
 
-            if (!data) {
-                setEvents([]);
-                setLoading(false);
-                return;
-            }
+            return (
+                <div className="nf-cal-toolbar">
+                    <div className="nf-cal-toolbar-navigation">
+                        <button
+                            type="button"
+                            onClick={goToBack}
+                            className="nf-cal-toolbar-arrow"
+                            title="Período anterior"
+                        >
+                            <span className="material-symbols-outlined nf-cal-navigation-icon">chevron_left</span>
+                        </button>
 
-            const calendarEvents: Event[] = data
-                .filter((task: any) => task.due_date) // Filter out tasks without due date
-                .map((task: any) => {
-                    const parseDate = (dateStr: string) => {
-                        if (!dateStr) return new Date();
-                        const justDate = dateStr.split('T')[0];
-                        const [y, m, d] = justDate.split('-').map(Number);
-                        return new Date(y, m - 1, d, 12, 0, 0); // Noon
-                    };
+                        <button
+                            type="button"
+                            onClick={goToCurrent}
+                            className="nf-cal-toolbar-today"
+                        >
+                            Hoje
+                        </button>
 
-                    const dueDate = parseDate(task.due_date);
-                    let start = task.start_date ? parseDate(task.start_date) : dueDate;
-                    // If start is after due (invalid), or same, or no start_date, treat as single day
-                    const isContinuous = start.toDateString() !== dueDate.toDateString();
+                        <h2 className="nf-cal-toolbar-label">{getLabel()}</h2>
 
-                    // Parse Checklist (Now returns stats directly)
-                    const checklistStats = extractChecklistFromHtml(task.description);
+                        <button
+                            type="button"
+                            onClick={goToNext}
+                            className="nf-cal-toolbar-arrow"
+                            title="Próximo período"
+                        >
+                            <span className="material-symbols-outlined nf-cal-navigation-icon">chevron_right</span>
+                        </button>
+                    </div>
 
-                    // Client Data (Robust Fallback)
-                    // Hierarchy: Task Client > Project Client (Joined) > Lookup
-                    // Note: taskService now performs deep joins
-                    const robustClient = (task as any).client || (task.project as any)?.client || (task.project?.client_id ? clients.find(c => c.id === task.project?.client_id) : null);
+                    <div className="nf-cal-toolbar-right">
+                        <div className="nf-cal-legend" aria-label="Legenda de prioridades">
+                            <span className="nf-cal-legend-item">
+                                <span className="nf-cal-legend-dot nf-cal-legend-dot--high" />
+                                Alta
+                            </span>
+                            <span className="nf-cal-legend-item">
+                                <span className="nf-cal-legend-dot nf-cal-legend-dot--medium" />
+                                Média
+                            </span>
+                            <span className="nf-cal-legend-item">
+                                <span className="nf-cal-legend-dot nf-cal-legend-dot--low" />
+                                Baixa
+                            </span>
+                            <span className="nf-cal-legend-item">
+                                <span className="nf-cal-legend-dot nf-cal-legend-dot--done" />
+                                Concluída
+                            </span>
+                        </div>
 
-                    return {
-                        id: task.id,
-                        title: task.title,
-                        start: start,
-                        end: dueDate,
-                        allDay: true,
-                        priority: task.priority,
-                        resource: {
-                            ...task,
-                            isContinuous,
-                            checklist_stats: checklistStats, // Use stats directly
-                            client: robustClient
-                        }
-                    };
-                });
+                        <div className="nf-cal-toolbar-view-select">
+                            <SelectDropdown
+                                options={VIEW_OPTIONS}
+                                value={currentView}
+                                onChange={(val) => handleViewChange(val as View)}
+                                placeholder="Visualização"
+                                icon="view_agenda"
+                                className="nf-cal-view-select"
+                            />
+                        </div>
+                    </div>
+                </div>
+            );
+        },
+        [currentView, handleViewChange]
+    );
 
-            setEvents(calendarEvents);
-        } catch (err) {
-            console.error(err);
-        } finally {
-            setLoading(false);
-        }
-    };
+    const calendarComponents = useMemo(
+        () => ({
+            toolbar: CustomToolbar,
+            event: CustomEvent,
+        }),
+        [CustomToolbar, CustomEvent]
+    );
 
-    const eventPropGetter = (event: Event) => {
-        let backgroundColor = 'var(--status-info)';
-        if (event.priority === 'HIGH') backgroundColor = 'var(--status-danger)';
-        if (event.priority === 'MEDIUM') backgroundColor = 'var(--status-warning)';
-        if (event.priority === 'LOW') backgroundColor = 'var(--status-success)';
+    const boardOptions = useMemo(
+        () => [{ label: 'Todos os Quadros', value: '' }, ...boards.map((b) => ({ label: b.name, value: b.id }))],
+        [boards]
+    );
 
-        const isContinuous = event.resource.isContinuous;
+    const clientOptions = useMemo(
+        () => [{ label: 'Todos os Clientes', value: '' }, ...clients.map((c) => ({ label: c.name, value: c.id }))],
+        [clients]
+    );
 
-        return {
-            style: {
-                backgroundColor,
-                borderRadius: '6px',
-                border: 'none',
-                color: 'white',
-                fontSize: '13px',
-                fontWeight: '600',
-                padding: '4px 8px',
-                opacity: isContinuous ? 0.6 : 1,
-                marginBottom: '2px',
-                boxShadow: 'var(--shadow-xs)',
-                cursor: 'pointer' // Force cursor pointer
-            }
-        };
-    };
+    const userOptions = useMemo(
+        () => [{ label: 'Todos os Colaboradores', value: '' }, ...users.map((u) => ({ label: u.full_name, value: u.id }))],
+        [users]
+    );
 
-
-
-    // Hover State for robust Modal visibility
-    const [hoveredTask, setHoveredTask] = useState<{ event: any; position: { x: number; y: number } } | null>(null);
-
-    // Custom Event Component for Tooltip/Popover
-    const CustomEvent = ({ event }: any) => {
-        const resource = event.resource;
-        const clientColor = resource.client?.color || 'var(--status-info)';
-        const taskUrl = `/tasks/${resource.task_number}`;
-
-        return (
-            <Link
-                to={taskUrl}
-                className="nf-cal-event"
-                onMouseEnter={(e) => {
-                    if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
-                    const rect = e.currentTarget.getBoundingClientRect();
-                    setHoveredTask({
-                        event: event,
-                        position: {
-                            x: rect.left + (rect.width / 2),
-                            y: rect.top
-                        }
-                    });
-                }}
-                onMouseLeave={() => {
-                    hoverTimeoutRef.current = setTimeout(() => {
-                        setHoveredTask(null);
-                    }, 300); // 300ms delay to allow moving to popover
-                }}
-                onClick={(e) => {
-                    e.stopPropagation();
-                }}
-            >
-                {/* Tiny status indicator strip */}
-                <div className="nf-cal-event-indicator" style={{ backgroundColor: clientColor }}></div>
-                <span className="nf-cal-event-title">{event.title} <span>#{resource.task_number}</span></span>
-            </Link>
-        );
-    };
-
-    // Render Global Popover
     const renderHoverModal = () => {
         if (!hoveredTask) return null;
 
         const { event, position } = hoveredTask;
         const resource = event.resource;
-        const stats = extractChecklistFromHtml(resource.description || '');
-        const progress = stats.total > 0 ? Math.round((stats.completed / stats.total) * 100) : 0;
-        const clientColor = resource.client?.color || 'var(--status-info)';
         const clientName = resource.client?.name || 'Sem Cliente';
         const taskUrl = `/tasks/${resource.task_number}`;
+        const openBelow = position.y < 220;
 
-        // Calculate Position Style (Centered above the event)
         const style: React.CSSProperties = {
             position: 'fixed',
             left: `${position.x}px`,
             top: `${position.y}px`,
-            transform: 'translate(-50%, -100%) translateY(-10px)',
-            zIndex: 99999, // Extreme Z-Index 
-            // User asked for "Click functionality" inside modal too.
-            // But if it follows mouse or is static, hovering it is tricky if there's a gap.
-            // Let's add a small buffer or make it interactive?
-            // For now, let's keep it simple: The CARD itself is the link. 
-            // The modal is informative. 
+            transform: openBelow ? 'translate(-50%, 0)' : 'translate(-50%, -100%)',
+            zIndex: 9999,
         };
 
         return (
@@ -246,58 +468,48 @@ export default function TaskCalendar() {
                 onMouseEnter={() => {
                     if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
                 }}
-                onMouseLeave={() => {
-                    hoverTimeoutRef.current = setTimeout(() => {
-                        setHoveredTask(null);
-                    }, 300);
-                }}
+                onMouseLeave={handleEventMouseLeave}
             >
-                {/* Header */}
                 <div className="nf-cal-tooltip-header">
                     <h4>{event.title}</h4>
                     <span>#{resource.task_number}</span>
                 </div>
 
-                {/* Details */}
                 <div className="nf-cal-tooltip-details">
                     <div className="nf-cal-tooltip-row">
                         <span>Cliente:</span>
                         {resource.client ? (
-                            <span className="nf-cal-client-chip" style={{ backgroundColor: clientColor }}>
-                                {clientName}
-                            </span>
-                        ) : <span className="nf-cal-muted">N/A</span>}
+                            <span className="nf-cal-client-chip">{clientName}</span>
+                        ) : (
+                            <span className="nf-cal-muted">N/A</span>
+                        )}
                     </div>
+
+                    {resource.project?.name && (
+                        <div className="nf-cal-tooltip-row">
+                            <span>Projeto:</span>
+                            <span className="nf-cal-tooltip-value">{resource.project.name}</span>
+                        </div>
+                    )}
 
                     <div className="nf-cal-tooltip-row">
                         <span>Prioridade:</span>
                         <span className={`nf-cal-priority nf-cal-priority--${event.priority.toLowerCase()}`}>
-                            {event.priority === 'HIGH' ? 'Alta' : event.priority === 'MEDIUM' ? 'Média' : 'Baixa'}
+                            {PRIORITY_LABELS[event.priority] || event.priority}
                         </span>
                     </div>
 
                     <div className="nf-cal-tooltip-row">
                         <span>Prazo:</span>
-                        <span className="nf-cal-deadline">{format(event.end, "dd 'de' MMMM, yyyy", { locale: ptBR })}</span>
+                        <span className="nf-cal-deadline">
+                            {format(event.end, "dd 'de' MMMM, yyyy", { locale: ptBR })}
+                        </span>
                     </div>
-
-                    {/* Checklist */}
-                    {stats.total > 0 && (
-                        <div className="nf-cal-tooltip-checklist">
-                            <div className="nf-cal-tooltip-row">
-                                <span>Checklist:</span>
-                                <span>{stats.completed}/{stats.total} ({progress}%)</span>
-                            </div>
-                            <div className="nf-cal-checklist-track">
-                                <div className="nf-cal-checklist-fill" style={{ width: `${progress}%` }}></div>
-                            </div>
-                        </div>
-                    )}
                 </div>
 
-                {/* Action Button */}
                 <div className="nf-cal-tooltip-action">
                     <button
+                        type="button"
                         className="nf-btn nf-btn--secondary nf-cal-open-task"
                         onClick={(e) => {
                             e.stopPropagation();
@@ -308,127 +520,38 @@ export default function TaskCalendar() {
                         <span className="material-symbols-outlined nf-cal-action-icon">arrow_forward</span>
                     </button>
                 </div>
-
-                {/* Arrow */}
-                <div className="nf-cal-tooltip-arrow"></div>
-            </div>
-        );
-    };
-
-    const handleSelectEvent = (event: Event) => {
-        // Robust navigation handler
-        if (event.resource?.task_number) {
-            navigate(`/tasks/${event.resource.task_number}`);
-        }
-    };
-
-    const handleNavigate = (newDate: Date) => {
-        setCurrentDate(newDate);
-    };
-
-    const handleViewChange = (newView: any) => {
-        setCurrentView(newView);
-    };
-
-    // Custom Toolbar Component
-    const CustomToolbar = (toolbar: any) => {
-        const goToBack = () => { toolbar.onNavigate('PREV'); };
-        const goToNext = () => { toolbar.onNavigate('NEXT'); };
-        const goToCurrent = () => { toolbar.onNavigate('DATE', new Date()); };
-
-        const viewOptions = [
-            { label: 'Mês', value: Views.MONTH },
-            { label: 'Semana', value: Views.WEEK },
-            { label: 'Agenda', value: Views.AGENDA }
-        ];
-
-        // Dynamic Title Logic
-        const getLabel = () => {
-            const date = toolbar.date;
-            if (currentView === Views.MONTH) {
-                return format(date, 'MMMM yyyy', { locale: ptBR });
-            }
-            if (currentView === Views.WEEK) {
-                const start = startOfWeek(date, { locale: ptBR });
-                const end = dateFnsLocalizer({ format, parse, startOfWeek, getDay, locales }).endOf(date, 'week' as any);
-
-                // Format: 25 Dez - 31 Dez 2025 (or intelligent regarding years)
-                if (start.getFullYear() === end.getFullYear()) {
-                    return `${format(start, 'dd MMM', { locale: ptBR })} – ${format(end, 'dd MMM yyyy', { locale: ptBR })}`;
-                }
-                return `${format(start, 'dd MMM yyyy', { locale: ptBR })} – ${format(end, 'dd MMM yyyy', { locale: ptBR })}`;
-            }
-            return format(date, 'PPP', { locale: ptBR }); // Day/Agenda default
-        };
-
-        return (
-            <div className="nf-cal-toolbar">
-
-                <div className="nf-cal-toolbar-navigation">
-                    {/* Left Arrow */}
-                    <button
-                        onClick={goToBack}
-                        className="nf-cal-toolbar-arrow"
-                    >
-                        <span className="material-symbols-outlined nf-cal-navigation-icon">chevron_left</span>
-                    </button>
-
-                    {/* Today Button */}
-                    <button
-                        onClick={goToCurrent}
-                        className="nf-cal-toolbar-today"
-                    >
-                        Hoje
-                    </button>
-
-                    {/* Title */}
-                    <h2 className="nf-cal-toolbar-label">
-                        {getLabel()}
-                    </h2>
-
-                    {/* Right Arrow */}
-                    <button
-                        onClick={goToNext}
-                        className="nf-cal-toolbar-arrow"
-                    >
-                        <span className="material-symbols-outlined nf-cal-navigation-icon">chevron_right</span>
-                    </button>
-                </div>
-
-                <div className="nf-cal-toolbar-view-select">
-                    <SelectDropdown
-                        options={viewOptions}
-                        value={currentView}
-                        onChange={(val) => handleViewChange(val)}
-                        placeholder="Visualização"
-                        icon="view_agenda"
-                        className="nf-cal-view-select"
-                    />
-                </div>
             </div>
         );
     };
 
     return (
         <div className="nf-cal-page">
-{/* Header / Filters */}
+            {/* Header / Filters */}
             <div className="nf-cal-header">
-                <h1 className="nf-op-title">
-                    <span className="material-symbols-outlined nf-cal-header-icon">calendar_month</span>
-                    Calendário de Tarefas
-                </h1>
+                <div className="nf-cal-title-group">
+                    <h1 className="nf-op-title nf-cal-title">
+                        <span className="material-symbols-outlined nf-cal-header-icon">calendar_month</span>
+                        Calendário de Tarefas
+                    </h1>
+                    {isRefetching && (
+                        <span className="nf-cal-sync-indicator" aria-live="polite">
+                            <span className="nf-cal-sync-spinner" />
+                            Atualizando...
+                        </span>
+                    )}
+                </div>
 
                 <div className="nf-cal-filters">
                     <SelectDropdown
-                        options={[{ label: 'Todos os Quadros', value: '' }, ...boards.map(b => ({ label: b.name, value: b.id }))]}
+                        options={boardOptions}
                         value={selectedBoardId}
-                        onChange={setSelectedBoardId}
+                        onChange={handleBoardChange}
                         placeholder="Quadro"
                         icon="dashboard"
                         className="nf-cal-filter-select"
                     />
                     <SelectDropdown
-                        options={[{ label: 'Todos os Clientes', value: '' }, ...clients.map(c => ({ label: c.name, value: c.id }))]}
+                        options={clientOptions}
                         value={selectedClientId}
                         onChange={setSelectedClientId}
                         placeholder="Cliente"
@@ -436,7 +559,7 @@ export default function TaskCalendar() {
                         className="nf-cal-filter-select"
                     />
                     <SelectDropdown
-                        options={[{ label: 'Todos os Colaboradores', value: '' }, ...users.map(u => ({ label: u.full_name, value: u.id }))]}
+                        options={userOptions}
                         value={selectedUserId}
                         onChange={setSelectedUserId}
                         placeholder="Colaborador"
@@ -450,7 +573,7 @@ export default function TaskCalendar() {
             <div className="nf-cal-content">
                 {loading ? (
                     <div className="nf-cal-loading">
-                        <div className="nf-cal-spinner"></div>
+                        <div className="nf-cal-spinner" />
                     </div>
                 ) : (
                     <>
@@ -458,44 +581,26 @@ export default function TaskCalendar() {
                             <div className="nf-cal-min-width">
                                 <Calendar
                                     localizer={localizer}
-                                    events={events} // Pass events
+                                    events={events}
                                     startAccessor="start"
                                     endAccessor="end"
                                     style={{ height: '100%' }}
                                     culture="pt-BR"
-                                    messages={{
-                                        next: "Próximo",
-                                        previous: "Anterior",
-                                        today: "Hoje",
-                                        month: "Mês",
-                                        week: "Semana",
-                                        day: "Dia",
-                                        agenda: "Agenda",
-                                        date: "Data",
-                                        time: "Hora",
-                                        event: "Evento",
-                                        noEventsInRange: "Sem tarefas neste período."
-                                    }}
+                                    messages={CALENDAR_MESSAGES}
                                     eventPropGetter={eventPropGetter}
-                                    components={{
-                                        toolbar: CustomToolbar,
-                                        event: CustomEvent // Use custom event renderer
-                                    }}
+                                    components={calendarComponents}
                                     onSelectEvent={handleSelectEvent}
-
-                                    // Controlled Props - View Switched
                                     date={currentDate}
                                     view={currentView}
-                                    onView={handleViewChange} // Allow view change
+                                    onView={handleViewChange}
                                     onNavigate={handleNavigate}
                                 />
                             </div>
                         </div>
-                        {/* Render Global Popover Portal */}
                         {renderHoverModal()}
                     </>
                 )}
             </div>
         </div>
     );
-};
+}
