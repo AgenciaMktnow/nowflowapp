@@ -3,6 +3,8 @@ import { createPortal } from 'react-dom';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
+import { useTheme } from '../contexts/ThemeContext';
+import { normalizeRichTextForTheme } from '../utils/richText';
 import SimpleEditor from '../components/SimpleEditor';
 import { Editor } from '@tiptap/react';
 import TaskActivityLog from '../components/TaskActivityLog';
@@ -107,6 +109,7 @@ export default function TaskDetail() {
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
     const { user, userProfile } = useAuth();
+    const { theme } = useTheme();
     const { canAccessClientCredentials } = useCredentialAccess();
     const timerInterval = useRef<number | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -1639,10 +1642,7 @@ export default function TaskDetail() {
                                             __html: (() => {
                                                 const html = task.description || '';
                                                 if (!html) return '<p class="nf-rich-text-empty">Sem descrição.</p>';
-                                                const parser = new DOMParser();
-                                                const doc = parser.parseFromString(html, 'text/html');
-                                                doc.querySelectorAll('ul[data-type="taskList"]').forEach(ul => ul.remove());
-                                                return doc.body.innerHTML;
+                                                return normalizeRichTextForTheme(html, theme, { stripTaskLists: true });
                                             })()
                                         }}
                                     />
@@ -1785,7 +1785,10 @@ export default function TaskDetail() {
                                                             <span className="nf-td-comment-date">{formatDateTime(comment.created_at)}</span>
                                                         </div>
                                                         <div className={`nf-td-comment-bubble ${isMe ? 'nf-td-comment-bubble--mine' : 'nf-td-comment-bubble--other'}`}>
-                                                            <div className="nf-rich-text nf-rich-text--comment" dangerouslySetInnerHTML={{ __html: comment.content }} />
+                                                            <div
+                                                                className="nf-rich-text nf-rich-text--comment"
+                                                                dangerouslySetInnerHTML={{ __html: normalizeRichTextForTheme(comment.content || '', theme) }}
+                                                            />
                                                         </div>
                                                     </div>
                                                 </div>

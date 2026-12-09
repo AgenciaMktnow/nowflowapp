@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
+import { isChunkLoadError, reloadOnceForChunkError } from '../utils/chunkRecovery';
 
 interface Props {
     children: ReactNode;
@@ -21,10 +22,14 @@ export class ErrorBoundary extends Component<Props, State> {
 
     public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
         console.error('Uncaught error:', error, errorInfo);
+        if (isChunkLoadError(error)) {
+            reloadOnceForChunkError();
+        }
     }
 
     public render() {
         if (this.state.hasError) {
+            const isChunkError = isChunkLoadError(this.state.error);
             return (
                 <div className="nf-error-page">
                     <div className="nf-card nf-error-card">
@@ -37,25 +42,29 @@ export class ErrorBoundary extends Component<Props, State> {
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
-                                backgroundColor: 'var(--status-danger-bg)',
-                                color: 'var(--status-danger)',
+                                backgroundColor: isChunkError ? 'var(--status-info-bg)' : 'var(--status-danger-bg)',
+                                color: isChunkError ? 'var(--status-info)' : 'var(--status-danger)',
                             }}
                         >
                             <span className="nf-icon" style={{ fontSize: '32px' }}>
-                                error_outline
+                                {isChunkError ? 'system_update' : 'error_outline'}
                             </span>
                         </div>
 
                         <h1 style={{ margin: '0 0 8px', fontSize: '22px', fontWeight: 700 }}>
-                            Ops! Algo deu errado.
+                            {isChunkError ? 'Nova versão disponível' : 'Ops! Algo deu errado.'}
                         </h1>
                         <p style={{ margin: 0, fontSize: '14px', color: 'var(--text-secondary)' }}>
-                            O sistema encontrou um erro inesperado ao tentar exibir esta tela.
+                            {isChunkError
+                                ? 'Uma atualização do NowFlow foi publicada. Recarregue a página para continuar.'
+                                : 'O sistema encontrou um erro inesperado ao tentar exibir esta tela.'}
                         </p>
 
-                        <div className="nf-error-card__code">
-                            {this.state.error?.message || 'Unknown Error'}
-                        </div>
+                        {!isChunkError && (
+                            <div className="nf-error-card__code">
+                                {this.state.error?.message || 'Unknown Error'}
+                            </div>
+                        )}
 
                         <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', marginTop: '20px', flexWrap: 'wrap' }}>
                             <button

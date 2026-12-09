@@ -585,7 +585,7 @@
 .nf-td-checklist-item:hover { border-color: var(--border-strong); background: var(--bg-surface-hover); }
 .nf-td-checklist-item--complete { opacity: .65; }
 .nf-td-checklist-item--complete:hover { opacity: 1; }
-.nf-td-checklist-control { position: relative; display: flex; flex: 0 0 auto; align-items: center; margin-top: 2px; }
+.nf-td-checklist-control { position: relative; display: flex; flex: 0 0 auto; width: 18px; height: 18px; align-items: center; justify-content: center; margin-top: 2px; }
 .nf-td-checklist-label { color: var(--text-primary); font-weight: 500; user-select: none; transition: color var(--transition-fast); }
 .nf-td-checklist-label--complete { color: var(--text-muted); text-decoration: line-through; }
 .nf-td-checklist-empty { padding: 40px 0; color: var(--text-muted); font-style: italic; text-align: center; }
