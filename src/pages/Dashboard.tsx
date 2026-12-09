@@ -69,7 +69,7 @@ type Project = {
 type BoardColumnMeta = {
     id: string;
     title: string;
-    statuses?: string[] | null;
+    variant?: string | null;
     board_id?: string;
 };
 
@@ -252,7 +252,7 @@ export default function Dashboard() {
             const [clientsRes, projectsRes, columnsRes] = await Promise.all([
                 supabase.from('clients').select('id, name').order('name'),
                 supabase.from('projects').select('id, name, client_id').order('name'),
-                supabase.from('board_columns').select('id, title, statuses, board_id'),
+                supabase.from('board_columns').select('id, title, variant, board_id'),
             ]);
 
             if (clientsRes.data) setClients(clientsRes.data);
@@ -473,7 +473,7 @@ export default function Dashboard() {
         (task: Task): boolean => {
             if (task.status === 'DONE') return true;
             const col = task.column_id ? columnsById.get(String(task.column_id)) : null;
-            if (col?.statuses?.includes('DONE')) return true;
+            if (col?.variant === 'done') return true;
             if (col?.title && DONE_TITLE_REGEX.test(col.title)) return true;
             return false;
         },
@@ -486,7 +486,7 @@ export default function Dashboard() {
             const upperStatus = (task.status || '').toUpperCase();
             if (upperStatus === 'REVIEW' || REVIEW_TITLE_REGEX.test(upperStatus)) return true;
             const col = task.column_id ? columnsById.get(String(task.column_id)) : null;
-            if (col?.statuses?.includes('REVIEW')) return true;
+            if (col?.variant === 'review') return true;
             if (col?.title && REVIEW_TITLE_REGEX.test(col.title)) return true;
             return false;
         },
@@ -722,7 +722,7 @@ export default function Dashboard() {
 
         try {
             const doneCol = boardColumns.find(
-                (col) => col.statuses?.includes('DONE') || DONE_TITLE_REGEX.test(col.title)
+                (col) => col.variant === 'done' || DONE_TITLE_REGEX.test(col.title)
             );
 
             const updates: Record<string, any> = {
