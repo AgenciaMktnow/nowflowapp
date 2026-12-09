@@ -51,7 +51,7 @@ export default function CredentialDetailPanel({
     const [deleting, setDeleting] = useState(false);
 
     const [editingId, setEditingId] = useState<string | null>(null);
-    const [editClientId, setEditClientId] = useState(credential.client_id);
+    const [editClientId, setEditClientId] = useState(credential.client_id || '');
     const [editServiceName, setEditServiceName] = useState(credential.service_name);
     const [editUrl, setEditUrl] = useState(credential.url || '');
     const [editUsername, setEditUsername] = useState(credential.username || '');
@@ -135,7 +135,7 @@ export default function CredentialDetailPanel({
 
     const handleStartEdit = () => {
         setConfirmDeleteId(null);
-        setEditClientId(credential.client_id);
+        setEditClientId(credential.client_id || '');
         setEditServiceName(credential.service_name);
         setEditUrl(credential.url || '');
         setEditUsername(credential.username || '');
@@ -170,7 +170,8 @@ export default function CredentialDetailPanel({
     const handleSubmitEdit = async (event: React.FormEvent) => {
         event.preventDefault();
 
-        if (!editClientId) {
+        const isUnassignedTriage = credential.client_id === null;
+        if (!isUnassignedTriage && !editClientId) {
             toast.error('Selecione um cliente.');
             return;
         }
@@ -182,7 +183,7 @@ export default function CredentialDetailPanel({
         setSaving(true);
         try {
             const ok = await onUpdate(credential.id, {
-                client_id: editClientId,
+                client_id: editClientId || null,
                 service_name: editServiceName.trim(),
                 url: editUrl.trim() || null,
                 username: editUsername.trim() || null,
@@ -255,13 +256,18 @@ export default function CredentialDetailPanel({
 
                 <form onSubmit={handleSubmitEdit} className="nf-cred-panel__body">
                     <div>
-                        <label className="nf-label">Cliente *</label>
+                        <label className="nf-label">
+                            Cliente {credential.client_id !== null ? '*' : '(opcional na Triagem)'}
+                        </label>
                         <select
                             value={editClientId}
                             onChange={event => setEditClientId(event.target.value)}
-                            required
+                            required={credential.client_id !== null}
                             className="nf-select"
                         >
+                            {credential.client_id === null && (
+                                <option value="">Manter na Triagem (sem cliente)</option>
+                            )}
                             {clients.map(client => (
                                 <option key={client.id} value={client.id}>
                                     {client.name}

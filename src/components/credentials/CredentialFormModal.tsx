@@ -50,7 +50,7 @@ export default function CredentialFormModal({
         if (!isOpen) return;
 
         if (initialData) {
-            setClientId(initialData.client_id);
+            setClientId(initialData.client_id || '');
             setServiceName(initialData.service_name);
             setUrl(initialData.url || '');
             setUsername(initialData.username || '');

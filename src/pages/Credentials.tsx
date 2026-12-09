@@ -6,6 +6,8 @@ import Header from '../components/layout/Header/Header';
 import ClientAccessModal from '../components/credentials/ClientAccessModal';
 import CredentialDetailPanel from '../components/credentials/CredentialDetailPanel';
 import CredentialFormModal from '../components/credentials/CredentialFormModal';
+import CredentialTriageView from '../components/credentials/CredentialTriageView';
+import PassworkImportModal from '../components/credentials/PassworkImportModal';
 import { useAuth } from '../contexts/AuthContext';
 import { invalidateCredentialAccessCache } from '../hooks/useCredentialAccess';
 import {
@@ -73,8 +75,10 @@ export default function Credentials() {
 
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [isAccessModalOpen, setIsAccessModalOpen] = useState(false);
+    const [isImportModalOpen, setIsImportModalOpen] = useState(false);
+    const [isTriageOpen, setIsTriageOpen] = useState(false);
 
-    const currentScope = clientId || '__root__';
+    const currentScope = clientId || (isTriageOpen ? '__triage__' : '__root__');
     const search = searchState.scope === currentScope ? searchState.value : '';
     const setSearch = (value: string) => setSearchState({ scope: currentScope, value });
 
@@ -103,6 +107,8 @@ export default function Credentials() {
         userProfile?.role === 'ADMIN' ||
         userProfile?.role === 'MANAGER'
     );
+
+    const isTriageAdmin = Boolean(isSuperAdmin || userProfile?.role === 'ADMIN');
 
     const fetchAllData = useCallback(async (orgId: string, requireUsers: boolean) => {
         const [clientsRes, credentialsRes, accessRes, usersRes] = await Promise.all([
@@ -210,9 +216,19 @@ export default function Credentials() {
         );
     }, [accessList, canManageAccess, clients, user?.id]);
 
+    const triageCredentials = useMemo(() => {
+        return credentials.filter(cred => !cred.client_id);
+    }, [credentials]);
+
+    const activeTriageCredential = useMemo(() => {
+        if (!isTriageOpen || !selectedCredentialId) return null;
+        return triageCredentials.find(cred => cred.id === selectedCredentialId) || null;
+    }, [isTriageOpen, selectedCredentialId, triageCredentials]);
+
     const credentialsByClient = useMemo(() => {
         const map = new Map<string, ClientCredential[]>();
         credentials.forEach(cred => {
+            if (!cred.client_id) return;
             const existing = map.get(cred.client_id) || [];
             existing.push(cred);
             map.set(cred.client_id, existing);
@@ -624,6 +640,79 @@ export default function Credentials() {
                                 )}
                             </>
                         ) : null
+                    ) : isTriageAdmin && isTriageOpen ? (
+                        <>
+                            <div className="nf-page__toolbar">
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setIsTriageOpen(false);
+                                            handleCloseDetailPanel();
+                                        }}
+                                        className="nf-btn nf-btn--secondary nf-btn--sm"
+                                    >
+                                        <span className="nf-icon nf-icon--sm">arrow_back</span>
+                                        Voltar
+                                    </button>
+                                    <div>
+                                        <h1 className="nf-page__title">
+                                            Triagem de Credenciais ({triageCredentials.length})
+                                        </h1>
+                                        <p className="nf-page__subtitle">
+                                            Organizadas por cofre em ordem alfabética. Revise, edite ou selecione 1, vários ou um grupo inteiro para vincular a um cliente.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="nf-cred-split">
+                                <div className={`nf-triage-list-col ${activeTriageCredential ? 'nf-triage-list-col--narrow' : ''}`}>
+                                    <CredentialTriageView
+                                        credentials={triageCredentials}
+                                        clients={clients}
+                                        organizationId={organizationId || null}
+                                        selectedCredentialId={activeTriageCredential?.id || null}
+                                        onSelectCredential={(cred) => handleSelectCredential(cred.id)}
+                                        onAssigned={() => {
+                                            handleCloseDetailPanel();
+                                            void loadData();
+                                        }}
+                                        onClientCreated={(newClient) => {
+                                            setClients(prev => [...prev, newClient]);
+                                        }}
+                                        onOpenImport={() => setIsImportModalOpen(true)}
+                                    />
+                                </div>
+
+                                <AnimatePresence mode="popLayout">
+                                    {activeTriageCredential && (
+                                        <motion.div
+                                            key="triage-detail-panel"
+                                            initial={{ opacity: 0, x: 24 }}
+                                            animate={{ opacity: 1, x: 0 }}
+                                            exit={{ opacity: 0, x: 24 }}
+                                            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                                            className="nf-cred-detail-col"
+                                        >
+                                            <CredentialDetailPanel
+                                                credential={activeTriageCredential}
+                                                clientName={`Triagem · ${activeTriageCredential.import_source_vault || 'Sem pasta'}`}
+                                                clients={eligibleClientsForForm}
+                                                updatedBy={
+                                                    activeTriageCredential.updated_by
+                                                        ? userMap.get(activeTriageCredential.updated_by) || null
+                                                        : null
+                                                }
+                                                onClose={handleCloseDetailPanel}
+                                                onUpdate={handleUpdateCredential}
+                                                onDelete={handleDeleteCredential}
+                                            />
+                                        </motion.div>
+                                    )}
+                                </AnimatePresence>
+                            </div>
+                        </>
                     ) : (
                         <>
                             {/* Page 1 Toolbar */}
@@ -656,6 +745,17 @@ export default function Credentials() {
                                         )}
                                     </div>
 
+                                    {isTriageAdmin && (
+                                        <button
+                                            type="button"
+                                            onClick={() => setIsImportModalOpen(true)}
+                                            className="nf-btn nf-btn--secondary"
+                                        >
+                                            <span className="nf-icon nf-icon--md">upload_file</span>
+                                            Importar Passwork
+                                        </button>
+                                    )}
+
                                     {canCreateAnyCredential && (
                                         <button
                                             type="button"
@@ -668,6 +768,43 @@ export default function Credentials() {
                                     )}
                                 </div>
                             </div>
+
+                            {isTriageAdmin && triageCredentials.length > 0 && (
+                                <div
+                                    role="button"
+                                    tabIndex={0}
+                                    onClick={() => setIsTriageOpen(true)}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === ' ') {
+                                            e.preventDefault();
+                                            setIsTriageOpen(true);
+                                        }
+                                    }}
+                                    className="nf-triage-banner"
+                                >
+                                    <div className="nf-triage-banner__left">
+                                        <span className="nf-triage-banner__icon">
+                                            <span className="nf-icon nf-icon--lg">inventory_2</span>
+                                        </span>
+                                        <div>
+                                            <div className="nf-triage-banner__title-row">
+                                                <strong>Triagem de Credenciais</strong>
+                                                <span className="nf-badge nf-badge--warning">
+                                                    {triageCredentials.length}{' '}
+                                                    {triageCredentials.length === 1 ? 'pendente' : 'pendentes'}
+                                                </span>
+                                            </div>
+                                            <p className="nf-triage-banner__desc">
+                                                Credenciais importadas aguardando revisão e vínculo manual aos clientes (visível apenas para Admin).
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <span className="nf-btn nf-btn--secondary nf-btn--sm">
+                                        Abrir Triagem
+                                        <span className="nf-icon nf-icon--sm">arrow_forward</span>
+                                    </span>
+                                </div>
+                            )}
 
                             <div className="nf-cred-grid">
                                 {filteredClientsPage1.map(({ client, count, matchedCredentials }) => (
@@ -773,6 +910,17 @@ export default function Credentials() {
                     initialUserIds={selectedClientAccessUserIds}
                     onClose={() => setIsAccessModalOpen(false)}
                     onSave={handleSaveClientAccess}
+                />
+            )}
+            {isTriageAdmin && (
+                <PassworkImportModal
+                    isOpen={isImportModalOpen}
+                    existingTriageCredentials={triageCredentials}
+                    onClose={() => setIsImportModalOpen(false)}
+                    onImported={() => {
+                        setIsTriageOpen(true);
+                        void loadData();
+                    }}
                 />
             )}
         </div>
