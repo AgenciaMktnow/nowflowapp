@@ -68,9 +68,15 @@
 .nf-productivity-trend--up { background: var(--status-success-bg); color: var(--status-success); }
 .nf-productivity-trend--down { background: var(--status-danger-bg); color: var(--status-danger); }
 .nf-productivity-trend--neutral { background: var(--bg-surface-active); color: var(--text-secondary); }
-.nf-productivity-chart { position: relative; z-index: 1; display: flex; height: 64px; align-items: flex-end; gap: 8px; }
-.nf-productivity-bar { min-width: 0; flex: 1; border-radius: var(--radius-sm) var(--radius-sm) 2px 2px; background: var(--accent-border); transition: background-color var(--transition-fast); }
+.nf-productivity-chart { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); height: 84px; align-items: end; gap: 8px; }
+.nf-productivity-bar-col { display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; min-width: 0; }
+.nf-productivity-bar-slot { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; }
+.nf-productivity-bar { width: 100%; max-width: 24px; border-radius: var(--radius-sm) var(--radius-sm) 2px 2px; background: var(--accent-border); transition: background-color var(--transition-fast), height var(--transition-normal); }
 .nf-productivity-bar:hover { background: var(--accent); }
+.nf-productivity-bar--today { background: var(--accent); }
+.nf-productivity-bar--empty { background: var(--bg-surface-active); }
+.nf-productivity-bar-label { font-size: .625rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .03em; }
+.nf-productivity-bar-label--today { color: var(--text-primary); font-weight: 700; }
 .nf-productivity--compact { justify-content: space-between; }
 .nf-productivity-trophy { position: absolute; top: 12px; right: 16px; color: var(--accent); opacity: .08; transition: opacity var(--transition-fast); }
 .nf-productivity-trophy .material-symbols-outlined { font-size: 5rem; }
@@ -241,6 +247,8 @@
 .nf-dashboard-task-done-label { color: var(--text-secondary); font-size: .625rem; }
 .nf-dashboard-task-done-icon { color: var(--status-success); font-size: 14px; }
 .nf-dashboard-task-empty { padding: 32px 8px; color: var(--text-muted); font-size: .875rem; font-weight: 600; text-align: center; }
+.nf-dashboard-load-more { width: 100%; padding: 10px 14px; border: 1px dashed var(--border-strong); border-radius: var(--radius-md); background: transparent; color: var(--text-secondary); font-size: .8125rem; font-weight: 600; cursor: pointer; transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast); }
+.nf-dashboard-load-more:hover { background: var(--bg-surface-hover); border-color: var(--border-focus); color: var(--text-primary); }
 @keyframes nf-dashboard-ping { 0% { transform: scale(.65); opacity: .8; } 80%, 100% { transform: scale(1.8); opacity: 0; } }
 @media (min-width: 768px) { .nf-dashboard-toolbar { align-items: center; } .nf-dashboard-toolbar-filters { width: auto; } .nf-dashboard-new-task { width: auto; } .nf-dashboard-stat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .nf-dashboard-timer-layout { align-items: center; flex-direction: row; } }
 @media (min-width: 1024px) { .nf-dashboard-overview { grid-template-columns: repeat(12, minmax(0, 1fr)); } .nf-dashboard-primary-column { grid-column: span 8; } .nf-dashboard-productivity-column { grid-column: span 4; height: 100%; } .nf-dashboard-task-columns { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

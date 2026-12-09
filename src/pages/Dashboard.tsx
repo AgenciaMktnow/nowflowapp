@@ -1,77 +1,57 @@
-import { useState, useEffect, useRef, useMemo } from 'react';
+import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { ProductivityWidgetNew } from '../components/ProductivityWidgetNew';
 import TaskActionMenu from '../components/TaskActionMenu';
-import { taskService } from '../services/task.service'; // <--- NEW
-import TaskEditDrawer from '../components/TaskEditDrawer'; // <--- NEW
-import { extractChecklistFromHtml } from '../utils/checklist';
+import { taskService } from '../services/task.service';
+import TaskEditDrawer from '../components/TaskEditDrawer';
 import Header from '../components/layout/Header/Header';
 import { useClickOutside } from '../hooks/useClickOutside';
 import { startOfWeek as getStartOfWeek } from 'date-fns';
 import { toast } from 'sonner';
 import { useSettings } from '../contexts/SettingsContext';
 
-
 type Task = {
     id: string;
     title: string;
-    description: string;
-
-    status: 'BACKLOG' | 'TODO' | 'IN_PROGRESS' | 'WAITING_CLIENT' | 'REVIEW' | 'DONE';
+    status: string;
     priority: 'LOW' | 'MEDIUM' | 'HIGH';
-
-    due_date: string;
+    due_date: string | null;
     created_at: string;
     completed_at?: string | null;
-
-    assignee_id?: string;
-    project_id?: string;
-    client_id?: string;
-
-    category: string;
+    assignee_id?: string | null;
+    project_id?: string | null;
+    client_id?: string | null;
+    column_id?: string | null;
+    category?: string | null;
     task_number: number;
-
-    total_duration?: number;
+    total_duration?: number | null;
     is_continuous?: boolean;
-
-    time_logs?: {
-        duration_seconds: number | null;
-    }[];
-
-    // CLIENT DIRECT
     client?: {
         id: string;
         name: string;
     } | null;
-
-    // PROJECT RELATION
     project?: {
         id?: string;
         name: string;
         client_id?: string;
-
         client?: {
             id: string;
             name: string;
         } | null;
     } | null;
-
-    // ASSIGNEE
     assignee?: {
         full_name: string;
         avatar_url?: string;
     } | null;
-
-    // CREATOR
     creator?: {
         id: string;
         full_name: string;
     } | null;
-
     task_assignees?: {
         user_id: string;
+        completed_at?: string | null;
     }[];
 };
 
@@ -86,19 +66,78 @@ type Project = {
     client_id?: string;
 };
 
+type BoardColumnMeta = {
+    id: string;
+    title: string;
+    statuses?: string[] | null;
+    board_id?: string;
+};
+
+const DONE_VISIBLE_STEP = 15;
+const REVIEW_TITLE_REGEX = /revis|aprov|valida|review/i;
+const DONE_TITLE_REGEX = /conclu|finaliz|done|entregue/i;
+
+function unwrapRelation<T>(value: T | T[] | null | undefined): T | null {
+    if (!value) return null;
+    return Array.isArray(value) ? (value[0] ?? null) : value;
+}
+
+function toLocalDateKey(date: Date): string {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+}
+
+function parseDueDateLocal(dateStr: string): Date {
+    const [y, m, d] = dateStr.split('T')[0].split('-').map(Number);
+    return new Date(y, m - 1, d, 0, 0, 0, 0);
+}
+
+function useCountUp(value: number, duration = 450) {
+    const [display, setDisplay] = useState(value);
+
+    useEffect(() => {
+        if (value === 0) {
+            setDisplay(0);
+            return;
+        }
+
+        let current = 0;
+        const step = Math.max(1, Math.ceil(value / (duration / 16)));
+        const interval = setInterval(() => {
+            current += step;
+            if (current >= value) {
+                current = value;
+                clearInterval(interval);
+            }
+            setDisplay(current);
+        }, 16);
+
+        return () => clearInterval(interval);
+    }, [value, duration]);
+
+    return display;
+}
+
 export default function Dashboard() {
     const { user, userProfile } = useAuth();
     const navigate = useNavigate();
+    const { settings } = useSettings();
+
     const [tasks, setTasks] = useState<Task[]>([]);
     const [clients, setClients] = useState<Client[]>([]);
     const [projects, setProjects] = useState<Project[]>([]);
+    const [boardColumns, setBoardColumns] = useState<BoardColumnMeta[]>([]);
+    const [visibleDoneCount, setVisibleDoneCount] = useState(10);
 
     // Filter States
     const [ownerFilter, setOwnerFilter] = useState<'ALL' | 'MINE'>('MINE');
-
-
-    // Complex Filter State (Project or Client)
-    const [entityFilter, setEntityFilter] = useState<{ type: 'CLIENT' | 'PROJECT' | null, id: string | null, name: string | null }>({ type: null, id: null, name: null });
+    const [entityFilter, setEntityFilter] = useState<{ type: 'CLIENT' | 'PROJECT' | null; id: string | null; name: string | null }>({
+        type: null,
+        id: null,
+        name: null,
+    });
     const [showFilterDropdown, setShowFilterDropdown] = useState(false);
     const filterDropdownRef = useRef<HTMLDivElement>(null);
 
@@ -109,104 +148,53 @@ export default function Dashboard() {
     const [activeTimeLogId, setActiveTimeLogId] = useState<string | null>(null);
     const [activeStartTime, setActiveStartTime] = useState<number | null>(null);
 
-    // Active Team Logs (Manager View)
+    // Active Team Logs
     const [activeTeamLogs, setActiveTeamLogs] = useState<Record<string, { user_name: string }>>({});
 
     // Edit Drawer State
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
     const [editTaskNumber, setEditTaskNumber] = useState<string | undefined>(undefined);
 
-    // const startWeek = getStartOfWeek(new Date(), { weekStartsOn: 1 });
-    const { settings } = useSettings();
-
-
-    // Click-outside handler for filter dropdown
     useClickOutside(filterDropdownRef, () => setShowFilterDropdown(false));
 
-    useEffect(() => {
-        fetchTasks();
-        fetchFilters();
-        checkActiveTimer();
-        checkActiveTeamLogs();
-
-        // Poll for team activity every 5 seconds
-        const teamPoll = setInterval(() => {
-            checkActiveTeamLogs();
-        }, 5000);
-
-        const handleClickOutside = (event: MouseEvent) => {
-            if (filterDropdownRef.current && !filterDropdownRef.current.contains(event.target as Node)) {
-                setShowFilterDropdown(false);
-            }
-        };
-
-        document.addEventListener('mousedown', handleClickOutside);
-
-        // Anti-Drift: Re-sync timer when tab becomes visible
-        const handleVisibilityChange = () => {
-            if (document.visibilityState === 'visible') {
-                checkActiveTimer();
-                checkActiveTeamLogs();
-            }
-        };
-
-        document.addEventListener('visibilitychange', handleVisibilityChange);
-        window.addEventListener('focus', handleVisibilityChange);
-
-        return () => {
-            clearInterval(teamPoll);
-            document.removeEventListener('mousedown', handleClickOutside);
-            document.removeEventListener('visibilitychange', handleVisibilityChange);
-            window.removeEventListener('focus', handleVisibilityChange);
-        };
-    }, [user, userProfile]);
-
-    // Separate Effect for Timer Interval
-    useEffect(() => {
-        let interval: any;
-        if (activeTimerTask) {
-            interval = setInterval(() => {
-                setTimerElapsedTime(prev => prev + 1);
-            }, 1000);
-        }
-        return () => {
-            if (interval) clearInterval(interval);
-        };
-    }, [activeTimerTask]);
-
-
-    const checkActiveTimer = async () => {
+    const checkActiveTimer = useCallback(async () => {
         if (!user) return;
         try {
-            // 1. Check for active time log
             const { data: activeLogs } = await supabase
                 .from('time_logs')
                 .select(`
-                    *,
+                    id,
+                    task_id,
+                    start_time,
                     task:tasks (
-                        *,
+                        id,
+                        title,
+                        task_number,
                         project:projects(name),
+                        client:client_id(name),
                         assignee:users!tasks_assignee_id_fkey(full_name)
                     )
                 `)
-                .eq('user_id', user.id) // FIXED: Revert to user_id for time_logs
+                .eq('user_id', user.id)
                 .is('end_time', null)
                 .limit(1);
 
             const activeLog = activeLogs && activeLogs.length > 0 ? activeLogs[0] : null;
+            const activeTask = unwrapRelation(activeLog?.task as any);
 
-            if (activeLog && activeLog.task) {
-                setActiveTimerTask(activeLog.task);
+            if (activeLog && activeTask) {
+                setActiveTimerTask({
+                    ...activeTask,
+                    project: unwrapRelation(activeTask.project),
+                    client: unwrapRelation(activeTask.client),
+                    assignee: unwrapRelation(activeTask.assignee),
+                });
                 setActiveTimeLogId(activeLog.id);
-                setActiveStartTime(new Date(activeLog.start_time).getTime());
 
-                // Calculate initial elapsed
                 const startTime = new Date(activeLog.start_time).getTime();
-                const now = new Date().getTime();
-                // setTimerElapsedTime(Math.floor((now - startTime) / 1000));
-                setTimerElapsedTime(Math.max(0, Math.floor((now - startTime) / 1000)));
+                setActiveStartTime(startTime);
+                setTimerElapsedTime(Math.max(0, Math.floor((Date.now() - startTime) / 1000)));
 
-                // 2. Fetch historic time for this task
                 const { data: historyData } = await supabase
                     .from('time_logs')
                     .select('duration_seconds')
@@ -227,68 +215,16 @@ export default function Dashboard() {
         } catch (error) {
             console.error('Error checking active timer:', error);
         }
-    };
+    }, [user]);
 
-    useEffect(() => {
-
-        if (!activeTimerTask) return;
-
-        const interval = setInterval(async () => {
-
-            const todayStart = new Date();
-            todayStart.setHours(0, 0, 0, 0);
-
-            await supabase
-                .from('time_logs')
-                .select('duration_seconds')
-                .eq('user_id', user?.id)
-                .not('end_time', 'is', null)
-                .gte('start_time', todayStart.toISOString());
-
-            console.log("daily_journey_hours:", settings?.daily_journey_hours);
-
-            // const limitSeconds = (settings?.daily_journey_hours || 8) * 3600;
-
-            const limitHours = Number(settings?.daily_journey_hours ?? 8);
-            const limitSeconds = limitHours * 3600;
-            console.log({
-                hours: settings?.daily_journey_hours,
-                type: typeof settings?.daily_journey_hours,
-                limitSeconds
-            });
-
-            // const startTime = new Date(activeTimerTask?.start_time || 0).getTime();
-            // const now = Date.now();
-
-            // const realElapsed = Math.floor((now - startTime) / 1000);
-            const realElapsed = activeStartTime
-                ? Math.floor((Date.now() - activeStartTime) / 1000)
-                : 0;
-
-            if (realElapsed >= limitSeconds && activeTimeLogId) {
-
-                toast.warning("Limite diário atingido. Timer pausado automaticamente.");
-
-                await handlePauseTimer();
-
-            }
-
-        }, 1000);
-
-        return () => clearInterval(interval);
-
-        // },[activeTimerTask,timerElapsedTime,settings]);
-    }, [activeTimerTask, activeStartTime, settings]);
-
-    const checkActiveTeamLogs = async () => {
+    const checkActiveTeamLogs = useCallback(async () => {
         try {
-            // Use simpler implicit relationship query
             const { data: logs, error } = await supabase
                 .from('time_logs')
                 .select(`
-                task_id,
-                user:users(full_name)
-            `)
+                    task_id,
+                    user:users(full_name)
+                `)
                 .is('end_time', null);
 
             if (error) {
@@ -299,8 +235,9 @@ export default function Dashboard() {
             if (logs) {
                 const activeMap: Record<string, { user_name: string }> = {};
                 logs.forEach((log: any) => {
-                    if (log.task_id && log.user?.full_name) {
-                        activeMap[log.task_id] = { user_name: log.user.full_name };
+                    const logUser = unwrapRelation(log.user);
+                    if (log.task_id && logUser?.full_name) {
+                        activeMap[log.task_id] = { user_name: logUser.full_name };
                     }
                 });
                 setActiveTeamLogs(activeMap);
@@ -308,12 +245,115 @@ export default function Dashboard() {
         } catch (error) {
             console.error('Error checking active team logs:', error);
         }
-    };
+    }, []);
 
-    const handlePauseTimer = async () => {
+    const fetchFilters = useCallback(async () => {
+        try {
+            const [clientsRes, projectsRes, columnsRes] = await Promise.all([
+                supabase.from('clients').select('id, name').order('name'),
+                supabase.from('projects').select('id, name, client_id').order('name'),
+                supabase.from('board_columns').select('id, title, statuses, board_id'),
+            ]);
+
+            if (clientsRes.data) setClients(clientsRes.data);
+            if (projectsRes.data) setProjects(projectsRes.data);
+            if (columnsRes.data) setBoardColumns(columnsRes.data as BoardColumnMeta[]);
+        } catch (error) {
+            console.error('Error fetching filters:', error);
+        }
+    }, []);
+
+    const fetchTasks = useCallback(async () => {
+        if (!user) return;
+        try {
+            const isElevated = userProfile?.role === 'ADMIN' || userProfile?.role === 'MANAGER';
+            let participantTaskIds: string[] = [];
+
+            if (!isElevated) {
+                const { data: participantRows } = await supabase
+                    .from('task_assignees')
+                    .select('task_id')
+                    .eq('user_id', user.id);
+
+                participantTaskIds = (participantRows || []).map((r) => r.task_id).filter(Boolean);
+            }
+
+            let query = supabase
+                .from('tasks')
+                .select(`
+                    id,
+                    title,
+                    status,
+                    priority,
+                    due_date,
+                    created_at,
+                    completed_at,
+                    assignee_id,
+                    project_id,
+                    client_id,
+                    column_id,
+                    category,
+                    task_number,
+                    total_duration,
+                    is_continuous,
+                    client:client_id(id, name),
+                    project:projects(
+                        id,
+                        name,
+                        client_id,
+                        client:client_id(id, name)
+                    ),
+                    assignee:users!tasks_assignee_id_fkey(full_name, avatar_url),
+                    creator:users!tasks_created_by_fkey(id, full_name),
+                    task_assignees(user_id, completed_at)
+                `)
+                .order('created_at', { ascending: false });
+
+            if (!isElevated) {
+                const orFilters = [`assignee_id.eq.${user.id}`];
+                if (participantTaskIds.length > 0) {
+                    orFilters.push(`id.in.(${participantTaskIds.join(',')})`);
+                }
+                query = query.or(orFilters.join(','));
+            }
+
+            const { data, error } = await query;
+            if (error) throw error;
+
+            const formattedTasks: Task[] = (data || []).map((task: any) => {
+                const client = unwrapRelation(task.client);
+                const project = unwrapRelation(task.project);
+                const assignee = unwrapRelation(task.assignee);
+                const creator = unwrapRelation(task.creator);
+                const projectClient = unwrapRelation(project?.client);
+
+                return {
+                    ...task,
+                    client: client ? { id: client.id, name: client.name } : null,
+                    project: project
+                        ? {
+                            id: project.id,
+                            name: project.name,
+                            client_id: project.client_id,
+                            client: projectClient ? { id: projectClient.id, name: projectClient.name } : null,
+                        }
+                        : null,
+                    assignee: assignee
+                        ? { full_name: assignee.full_name, avatar_url: assignee.avatar_url }
+                        : null,
+                    creator: creator ? { id: creator.id, full_name: creator.full_name } : null,
+                };
+            });
+
+            setTasks(formattedTasks);
+        } catch (error) {
+            console.error('Error fetching tasks:', error);
+        }
+    }, [user, userProfile?.role]);
+
+    const handlePauseTimer = useCallback(async () => {
         if (!activeTimeLogId) return;
         try {
-            // Fetch start time to calculate precise duration (Anti-Drift)
             const { data: logEntry } = await supabase
                 .from('time_logs')
                 .select('start_time')
@@ -323,20 +363,18 @@ export default function Dashboard() {
             if (!logEntry) return;
 
             const startTime = new Date(logEntry.start_time).getTime();
-            const now = new Date().getTime();
-            const finalDuration = Math.floor((now - startTime) / 1000);
+            const finalDuration = Math.max(0, Math.floor((Date.now() - startTime) / 1000));
 
             const { error } = await supabase
                 .from('time_logs')
                 .update({
                     end_time: new Date().toISOString(),
-                    duration_seconds: finalDuration
+                    duration_seconds: finalDuration,
                 })
                 .eq('id', activeTimeLogId);
 
             if (error) throw error;
 
-            // Also update task status to WAITING_CLIENT (Paused Column)
             if (activeTimerTask) {
                 await supabase
                     .from('tasks')
@@ -344,311 +382,311 @@ export default function Dashboard() {
                     .eq('id', activeTimerTask.id);
             }
 
-            // Re-fetch to update state
             checkActiveTimer();
-            fetchTasks(); // Refresh board columns
+            fetchTasks();
+            window.dispatchEvent(new Event('taskUpdated'));
         } catch (error) {
             console.error('Error pausing timer:', error);
         }
-    };
+    }, [activeTimeLogId, activeTimerTask, checkActiveTimer, fetchTasks]);
 
-    const fetchFilters = async () => {
-        try {
-            const { data: clientsData } = await supabase.from('clients').select('id, name').order('name');
-            if (clientsData) setClients(clientsData);
+    useEffect(() => {
+        fetchTasks();
+        fetchFilters();
+        checkActiveTimer();
+        checkActiveTeamLogs();
 
-            const { data: projectsData } = await supabase.from('projects').select('id, name, client_id').order('name');
-            if (projectsData) setProjects(projectsData);
-        } catch (error) {
-            console.error('Error fetching filters:', error);
-        }
-    };
+        // Poll team activity every 20s (much lighter than 5s)
+        const teamPoll = setInterval(() => {
+            checkActiveTeamLogs();
+        }, 20_000);
 
-    const fetchTasks = async () => {
-        if (!user) return;
-        try {
-            // Secure Query Logic
-            // Default: Restricted to Assignee
-            let query = supabase
-                .from('tasks')
-                .select(`
-                    id,
-                    title,
-                    description,
-                    status,
-                    priority,
-                    due_date,
-                    created_at,
-                    completed_at,
-                    assignee_id,
-                    project_id,
-                    client_id,
-                    category,
-                    task_number,
-                    total_duration,
-                    is_continuous,
+        const handleVisibilityChange = () => {
+            if (document.visibilityState === 'visible') {
+                checkActiveTimer();
+                checkActiveTeamLogs();
+            }
+        };
 
-                    client:client_id(
-                        id,
-                        name
-                    ),
+        const handleTaskUpdated = () => {
+            fetchTasks();
+        };
 
-                    project:projects(
-                        id,
-                        name,
-                        client_id,
-                        client:client_id(
-                            id,
-                            name
-                        )
-                    ),
+        document.addEventListener('visibilitychange', handleVisibilityChange);
+        window.addEventListener('focus', handleVisibilityChange);
+        window.addEventListener('taskUpdated', handleTaskUpdated);
 
-                    assignee:users!tasks_assignee_id_fkey(
-                        full_name,
-                        avatar_url
-                    ),
+        return () => {
+            clearInterval(teamPoll);
+            document.removeEventListener('visibilitychange', handleVisibilityChange);
+            window.removeEventListener('focus', handleVisibilityChange);
+            window.removeEventListener('taskUpdated', handleTaskUpdated);
+        };
+    }, [fetchTasks, fetchFilters, checkActiveTimer, checkActiveTeamLogs]);
 
-                    creator:users!tasks_created_by_fkey(
-                        id,
-                        full_name
-                    ),
+    // Timer tick (pure local calculation, zero DB spam)
+    useEffect(() => {
+        if (!activeTimerTask) return;
+        const interval = setInterval(() => {
+            if (activeStartTime) {
+                setTimerElapsedTime(Math.max(0, Math.floor((Date.now() - activeStartTime) / 1000)));
+            } else {
+                setTimerElapsedTime((prev) => prev + 1);
+            }
+        }, 1000);
 
-                    task_assignees(
-                        user_id
-                    ),
+        return () => clearInterval(interval);
+    }, [activeTimerTask, activeStartTime]);
 
-                    time_logs(
-                        duration_seconds
-                    )
-                `)
-                .order('created_at', { ascending: false });
+    // Auto-pause daily journey check (local every 30s — no 1-second Supabase queries!)
+    useEffect(() => {
+        if (!activeTimerTask || !activeStartTime || !activeTimeLogId) return;
 
-            // Rule: MEMEBER/CLIENT sees ONLY their assigned tasks (Strict DB Filter)
-            const isElevated = userProfile?.role === 'ADMIN' || userProfile?.role === 'MANAGER';
-            if (!isElevated) {
-                query = query.eq('assignee_id', user.id);
+        const limitHours = Number(settings?.daily_journey_hours ?? 8);
+        const limitSeconds = (Number.isFinite(limitHours) && limitHours > 0 ? limitHours : 8) * 3600;
+
+        const checkLimit = () => {
+            const realElapsed = Math.floor((Date.now() - activeStartTime) / 1000);
+            if (realElapsed >= limitSeconds) {
+                toast.warning('Limite diário atingido. Timer pausado automaticamente.');
+                handlePauseTimer();
+            }
+        };
+
+        const interval = setInterval(checkLimit, 30_000);
+        return () => clearInterval(interval);
+    }, [activeTimerTask, activeStartTime, activeTimeLogId, settings?.daily_journey_hours, handlePauseTimer]);
+
+    const columnsById = useMemo(() => {
+        const map = new Map<string, BoardColumnMeta>();
+        boardColumns.forEach((col) => map.set(String(col.id), col));
+        return map;
+    }, [boardColumns]);
+
+    const clientsById = useMemo(() => {
+        const map = new Map<string, Client>();
+        clients.forEach((c) => map.set(c.id, c));
+        return map;
+    }, [clients]);
+
+    const isTaskInDoneColumn = useCallback(
+        (task: Task): boolean => {
+            if (task.status === 'DONE') return true;
+            const col = task.column_id ? columnsById.get(String(task.column_id)) : null;
+            if (col?.statuses?.includes('DONE')) return true;
+            if (col?.title && DONE_TITLE_REGEX.test(col.title)) return true;
+            return false;
+        },
+        [columnsById]
+    );
+
+    const isTaskInReview = useCallback(
+        (task: Task): boolean => {
+            if (isTaskInDoneColumn(task)) return false;
+            const upperStatus = (task.status || '').toUpperCase();
+            if (upperStatus === 'REVIEW' || REVIEW_TITLE_REGEX.test(upperStatus)) return true;
+            const col = task.column_id ? columnsById.get(String(task.column_id)) : null;
+            if (col?.statuses?.includes('REVIEW')) return true;
+            if (col?.title && REVIEW_TITLE_REGEX.test(col.title)) return true;
+            return false;
+        },
+        [columnsById, isTaskInDoneColumn]
+    );
+
+    const isUserAssigned = useCallback((task: Task, userId?: string): boolean => {
+        if (!userId) return false;
+        if (task.assignee_id === userId) return true;
+        return Boolean(task.task_assignees?.some((a) => a.user_id === userId));
+    }, []);
+
+    const getUserCompletionDate = useCallback((task: Task, userId?: string): string | null => {
+        if (!userId) return null;
+        const entry = task.task_assignees?.find((a) => a.user_id === userId && a.completed_at);
+        return entry?.completed_at || null;
+    }, []);
+
+    const isDoneForCurrentView = useCallback(
+        (task: Task): boolean => {
+            if (isTaskInDoneColumn(task)) return true;
+            if (ownerFilter === 'MINE' && user?.id) {
+                return Boolean(getUserCompletionDate(task, user.id));
+            }
+            return false;
+        },
+        [isTaskInDoneColumn, ownerFilter, user?.id, getUserCompletionDate]
+    );
+
+    // Filter Logic (supports assignee_id + task_assignees + creator for Admin/Manager)
+    const filteredTasks = useMemo(() => {
+        return tasks.filter((task) => {
+            if (ownerFilter === 'MINE') {
+                if (!user) return false;
+                const assigned = isUserAssigned(task, user.id);
+                const isCreator =
+                    (userProfile?.role === 'ADMIN' || userProfile?.role === 'MANAGER') &&
+                    task.creator?.id === user.id;
+
+                if (!assigned && !isCreator) return false;
             }
 
-            const { data, error } = await query;
-
-            if (error) throw error;
-            const formattedTasks = data.map((task: any) => {
-
-                const client = task.client?.[0] || null
-                const project = task.project?.[0] || null
-                const assignee = task.assignee?.[0] || null
-                const creator = task.creator?.[0] || null
-
-                const projectClient = project?.client?.[0] || null
-
-                return {
-                    ...task,
-
-                    client: client
-                        ? { id: client.id, name: client.name }
-                        : null,
-
-                    project: project
-                        ? {
-                            id: project.id,
-                            name: project.name,
-                            client_id: project.client_id,
-                            client: projectClient
-                                ? { id: projectClient.id, name: projectClient.name }
-                                : null
-                        }
-                        : null,
-
-                    assignee: assignee
-                        ? {
-                            full_name: assignee.full_name,
-                            avatar_url: assignee.avatar_url
-                        }
-                        : null,
-
-                    creator: creator
-                        ? {
-                            id: creator.id,
-                            full_name: creator.full_name
-                        }
-                        : null
-                }
-            })
-
-            setTasks(formattedTasks)
-
-        } catch (error) {
-            console.error('Error fetching tasks:', error);
-        }
-    };
-
-    // Filter Logic
-    const filteredTasks = tasks.filter(task => {
-        // 1. Filter by "Mine" vs "All"
-        if (ownerFilter === 'MINE') {
-            if (!user) return false;
-            // MINE Filter Logic:
-            // 1. Tasks assigned to me
-            const isAssignee = task.assignee_id === user.id;
-
-            // 2. Creator View: If Admin/Manager, show tasks created by me but assigned to others
-            const isCreator = (userProfile?.role === 'ADMIN' || userProfile?.role === 'MANAGER') && task.creator?.id === user.id;
-
-            if (!isAssignee && !isCreator) return false;
-        }
-
-
-        // 3. Filter by Project or Client
-        if (entityFilter.type === 'PROJECT') {
-
-            // filtra por project_id da task
-            if (task.project_id !== entityFilter.id) {
-                return false;
+            if (entityFilter.type === 'PROJECT') {
+                if (task.project_id !== entityFilter.id) return false;
+            } else if (entityFilter.type === 'CLIENT') {
+                const taskClientId = task.client_id;
+                const projectClientId = task.project?.client_id;
+                if (taskClientId !== entityFilter.id && projectClientId !== entityFilter.id) return false;
             }
 
-        }
+            return true;
+        });
+    }, [tasks, ownerFilter, user, userProfile?.role, entityFilter, isUserAssigned]);
 
-        else if (entityFilter.type === 'CLIENT') {
+    // Reset done column pagination when filters change
+    useEffect(() => {
+        setVisibleDoneCount(10);
+    }, [ownerFilter, entityFilter.type, entityFilter.id]);
 
-            // cliente pode vir direto da task
-            const taskClientId = (task as any).client_id;
+    // Derived Columns
+    const { openTasks, pausedTasks, doneTasks } = useMemo(() => {
+        const open: Task[] = [];
+        const paused: Task[] = [];
+        const done: Task[] = [];
 
-            // ou via projeto
-            const projectClientId = task.project?.client_id;
-
-            if (taskClientId !== entityFilter.id && projectClientId !== entityFilter.id) {
-                return false;
+        filteredTasks.forEach((t) => {
+            if (isDoneForCurrentView(t)) {
+                done.push(t);
+            } else if (t.status === 'WAITING_CLIENT' || t.status === 'PAUSED') {
+                paused.push(t);
+            } else {
+                open.push(t);
             }
+        });
 
-        }
+        // Order done tasks by most recent completion first
+        done.sort((a, b) => {
+            const dateA = new Date(a.completed_at || getUserCompletionDate(a, user?.id) || a.created_at).getTime();
+            const dateB = new Date(b.completed_at || getUserCompletionDate(b, user?.id) || b.created_at).getTime();
+            return dateB - dateA;
+        });
 
-        return true;
-    });
+        return { openTasks: open, pausedTasks: paused, doneTasks: done };
+    }, [filteredTasks, isDoneForCurrentView, getUserCompletionDate, user?.id]);
 
-    // Derived State from Filtered Tasks
-    const openTasks = filteredTasks.filter(t => ['TODO', 'BACKLOG', 'IN_PROGRESS', 'REVIEW'].includes(t.status));
-    const pausedTasks = filteredTasks.filter(t => ['WAITING_CLIENT'].includes(t.status));
-    const doneTasks = filteredTasks.filter(t => t.status === 'DONE');
+    const visibleDoneTasks = useMemo(
+        () => doneTasks.slice(0, visibleDoneCount),
+        [doneTasks, visibleDoneCount]
+    );
 
+    // Smart Suggestion Logic: ONLY tasks assigned to user that are NOT done AND where user has NOT delivered their part
+    const suggestedTask = useMemo(() => {
+        if (!user?.id) return null;
 
-    // Smart Suggestion Logic
-    const suggestedTask = (() => {
-        // 1. Must be open and assigned to user (not just created by them)
-        const candidates = filteredTasks.filter(t =>
-            ['TODO', 'IN_PROGRESS', 'WAITING_CLIENT'].includes(t.status) &&
-            t.assignee_id === user?.id
-        );
+        const candidates = filteredTasks.filter((t) => {
+            if (!isUserAssigned(t, user.id)) return false;
+            if (isTaskInDoneColumn(t)) return false;
+            if (getUserCompletionDate(t, user.id)) return false;
+            return true;
+        });
 
         if (candidates.length === 0) return null;
 
-        // 2. Sort by Priority (HIGH > MEDIUM > LOW) then Due Date
-        return candidates.sort((a, b) => {
-            const priorityWeight = { HIGH: 3, MEDIUM: 2, LOW: 1 };
-            const diffPriority = priorityWeight[b.priority] - priorityWeight[a.priority];
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const priorityWeight: Record<string, number> = { HIGH: 3, MEDIUM: 2, LOW: 1 };
+
+        return [...candidates].sort((a, b) => {
+            const aOverdue = a.due_date ? parseDueDateLocal(a.due_date) < today : false;
+            const bOverdue = b.due_date ? parseDueDateLocal(b.due_date) < today : false;
+            if (aOverdue !== bOverdue) return aOverdue ? -1 : 1;
+
+            const diffPriority = (priorityWeight[b.priority] || 0) - (priorityWeight[a.priority] || 0);
             if (diffPriority !== 0) return diffPriority;
 
-            // If same priority, check due date (earlier is better)
-            return new Date(a.due_date).getTime() - new Date(b.due_date).getTime();
+            if (a.due_date && b.due_date) {
+                return parseDueDateLocal(a.due_date).getTime() - parseDueDateLocal(b.due_date).getTime();
+            }
+            if (a.due_date) return -1;
+            if (b.due_date) return 1;
+            return 0;
         })[0];
-    })();
+    }, [filteredTasks, user?.id, isUserAssigned, isTaskInDoneColumn, getUserCompletionDate]);
 
-    // ==============================
-    // DASHBOARD METRICS (OTIMIZADO)
-    // ==============================
-
+    // Dashboard Metrics (100% consistent with active filters, local timezone, and multi-assignees)
     const metrics = useMemo(() => {
         const today = new Date();
         today.setHours(0, 0, 0, 0);
+        const todayKey = toLocalDateKey(today);
 
-        const startOfWeek = getStartOfWeek(today, { weekStartsOn: 1 });
-        startOfWeek.setHours(0, 0, 0, 0);
+        const weekStart = getStartOfWeek(today, { weekStartsOn: 1 });
+        weekStart.setHours(0, 0, 0, 0);
 
         let dueToday = 0;
         let overdue = 0;
         let waitingReview = 0;
         let doneThisWeek = 0;
 
-        // =====================
-        // CONTADORES BASEADOS EM FILTRO
-        // =====================
-        tasks.forEach(task => {
-            if (task.status === 'REVIEW') {
-                waitingReview++
+        filteredTasks.forEach((task) => {
+            const doneForView = isDoneForCurrentView(task);
+
+            if (doneForView) {
+                const completedAtStr =
+                    ownerFilter === 'MINE'
+                        ? getUserCompletionDate(task, user?.id) || task.completed_at
+                        : task.completed_at;
+                if (completedAtStr) {
+                    const completed = new Date(completedAtStr);
+                    completed.setHours(0, 0, 0, 0);
+                    if (completed >= weekStart) {
+                        doneThisWeek++;
+                    }
+                }
+                return;
+            }
+
+            if (isTaskInReview(task)) {
+                waitingReview++;
             }
 
             if (task.due_date) {
-                const dueDate = task.due_date.split('T')[0];
-                const todayDate = today.toISOString().split('T')[0];
-
-                if (dueDate === todayDate) {
-                    dueToday++
-                }
-
-                const due = new Date(task.due_date);
-                due.setHours(0, 0, 0, 0);
-
-                if (due < today && task.status !== 'DONE') {
-                    overdue++
+                const dueKey = task.due_date.split('T')[0];
+                if (dueKey === todayKey) {
+                    dueToday++;
+                } else if (parseDueDateLocal(task.due_date) < today) {
+                    overdue++;
                 }
             }
-        })
+        });
 
-        // =====================
-        // CONTADOR DE TAREFAS CONCLUÍDAS (SEM FILTRO)
-        // =====================
-        tasks.forEach(task => {
-            if (task.status === 'DONE' && task.completed_at) {
-                const completed = new Date(task.completed_at);
-                completed.setHours(0, 0, 0, 0);
+        return { dueToday, overdue, waitingReview, doneThisWeek };
+    }, [filteredTasks, isDoneForCurrentView, isTaskInReview, ownerFilter, getUserCompletionDate, user?.id]);
 
-                if (completed >= startOfWeek) {
-                    doneThisWeek++
-                }
+    const overdueCount = useCountUp(metrics.overdue);
+    const dueTodayCount = useCountUp(metrics.dueToday);
+    const reviewCount = useCountUp(metrics.waitingReview);
+    const doneWeekCount = useCountUp(metrics.doneThisWeek);
+
+    const resolveClientName = useCallback(
+        (task: Task): string | null => {
+            if (task.client?.name) return task.client.name;
+            if (task.project?.client?.name) return task.project.client.name;
+            const lookupId = task.client_id || task.project?.client_id;
+            if (lookupId) {
+                const found = clientsById.get(lookupId);
+                if (found) return found.name;
             }
-        })
+            return task.project?.name || null;
+        },
+        [clientsById]
+    );
 
-        return {
-            dueToday,
-            overdue,
-            waitingReview,
-            doneThisWeek
-        }
-
-    }, [tasks, filteredTasks])
-
-    // Normaliza hoje para evitar bug de timezone
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    const tomorrow = new Date(today);
-    tomorrow.setDate(today.getDate() + 1);
-
-    // início da semana
-    // const startOfWeek = new Date(today);
-    // startOfWeek.setDate(today.getDate() - today.getDay());
-
-    // ------------------------------
-    // Tarefas Atrasadas
-    // ------------------------------
-    const overdueCount = filteredTasks.filter(task => {
-        if (!task.due_date) return false;
-        if (task.status === 'DONE') return false;
-
-        const due = new Date(task.due_date);
-        due.setHours(0, 0, 0, 0);
-
-        return due < today;
-    }).length;
-
-    // --- QUICK ACTIONS HANDLERS ---
-    const handleEdit = (task: any) => {
+    // Quick Action Handlers
+    const handleEdit = (task: Task) => {
         setEditTaskNumber(String(task.task_number));
         setIsDrawerOpen(true);
     };
 
     const handleCloneSuccess = (newTask: any) => {
-        fetchTasks(); // Refresh board
-        // Auto-open new task
+        fetchTasks();
         if (newTask?.task_number) {
             setEditTaskNumber(String(newTask.task_number));
             setIsDrawerOpen(true);
@@ -658,34 +696,24 @@ export default function Dashboard() {
     const handleUpdateList = () => {
         fetchTasks();
     };
-    // ------------------------------
-
 
     const handleStartTask = async (e: React.MouseEvent, task: Task) => {
         e.stopPropagation();
-
         if (!user) return;
 
         try {
-
             const { error } = await taskService.startTimer(task.id, user.id);
-
             if (error) {
                 toast.error(error.message);
                 return;
             }
 
             setTimerElapsedTime(0);
-
             setActiveTimerTask(task);
-
             fetchTasks();
             checkActiveTimer();
-
         } catch (error: any) {
-
             toast.error(error.message);
-
         }
     };
 
@@ -693,37 +721,30 @@ export default function Dashboard() {
         e.stopPropagation();
 
         try {
+            const doneCol = boardColumns.find(
+                (col) => col.statuses?.includes('DONE') || DONE_TITLE_REGEX.test(col.title)
+            );
 
-            const { data: doneCol } = await supabase
-                .from('kanban_columns')
-                .select('id')
-                .eq('title', 'Done')
-                .single();
-
-            const updates: any = {
+            const updates: Record<string, any> = {
                 status: 'DONE',
-                completed_at: new Date().toISOString()
+                completed_at: new Date().toISOString(),
             };
 
             if (doneCol) {
                 updates.column_id = doneCol.id;
             }
 
-            const { error } = await supabase
-                .from('tasks')
-                .update(updates)
-                .eq('id', task.id);
-
+            const { error } = await supabase.from('tasks').update(updates).eq('id', task.id);
             if (error) throw error;
 
+            toast.success('Tarefa concluída!');
             fetchTasks();
-
-        } catch (error) {
+            window.dispatchEvent(new Event('taskUpdated'));
+        } catch (error: any) {
             console.error(error);
+            toast.error(error?.message || 'Erro ao concluir tarefa');
         }
     };
-
-
 
     const formatTimer = (totalSeconds: number) => {
         const hours = Math.floor(totalSeconds / 3600);
@@ -732,44 +753,23 @@ export default function Dashboard() {
         return {
             h: hours.toString().padStart(2, '0'),
             m: minutes.toString().padStart(2, '0'),
-            s: seconds.toString().padStart(2, '0')
+            s: seconds.toString().padStart(2, '0'),
         };
     };
 
-    const currentTimerDisplay = activeTimerTask ? formatTimer(timerHistoricTime + timerElapsedTime) : { h: '00', m: '00', s: '00' };
+    const currentTimerDisplay = activeTimerTask
+        ? formatTimer(timerHistoricTime + timerElapsedTime)
+        : { h: '00', m: '00', s: '00' };
 
-    function useCountUp(value: number, duration = 600) {
-        const [display, setDisplay] = useState(0);
-
-        useEffect(() => {
-            let start = 0;
-            const step = Math.ceil(value / (duration / 16));
-
-            const interval = setInterval(() => {
-                start += step;
-                if (start >= value) {
-                    start = value;
-                    clearInterval(interval);
-                }
-                setDisplay(start);
-            }, 16);
-
-            return () => clearInterval(interval);
-        }, [value]);
-
-        return display;
-    }
-
-    // const overdueCount = useCountUp(metrics.overdue);
-    const dueTodayCount = useCountUp(metrics.dueToday);
-    const reviewCount = useCountUp(metrics.waitingReview);
-    const doneWeekCount = useCountUp(metrics.doneThisWeek);
+    const todayMidnight = useMemo(() => {
+        const d = new Date();
+        d.setHours(0, 0, 0, 0);
+        return d.getTime();
+    }, []);
 
     return (
         <div className="nf-dashboard-shell">
-            <Header
-                title="Dashboard"
-            />
+            <Header title="Dashboard" />
 
             <div className="nf-dashboard-scroll">
                 <div className="nf-dashboard-layout">
@@ -778,14 +778,18 @@ export default function Dashboard() {
                         <div className="nf-dashboard-toolbar-filters">
                             <div className="nf-dashboard-owner-switch">
                                 <button
+                                    type="button"
                                     onClick={() => setOwnerFilter('MINE')}
-                                    className={`nf-dashboard-owner-button ${ownerFilter === 'MINE' ? 'nf-dashboard-owner-button--active' : ''}`}>
+                                    className={`nf-dashboard-owner-button ${ownerFilter === 'MINE' ? 'nf-dashboard-owner-button--active' : ''}`}
+                                >
                                     Minhas Tarefas
                                 </button>
                                 {(userProfile?.role === 'ADMIN' || userProfile?.role === 'MANAGER') && (
                                     <button
+                                        type="button"
                                         onClick={() => setOwnerFilter('ALL')}
-                                        className={`nf-dashboard-owner-button ${ownerFilter === 'ALL' ? 'nf-dashboard-owner-button--active' : ''}`}>
+                                        className={`nf-dashboard-owner-button ${ownerFilter === 'ALL' ? 'nf-dashboard-owner-button--active' : ''}`}
+                                    >
                                         Todas
                                     </button>
                                 )}
@@ -794,59 +798,78 @@ export default function Dashboard() {
                             {/* Dropdown Filter */}
                             <div className="nf-dashboard-filter-wrap" ref={filterDropdownRef}>
                                 <button
+                                    type="button"
                                     onClick={() => setShowFilterDropdown(!showFilterDropdown)}
                                     className={`nf-dashboard-filter-button ${showFilterDropdown ? 'nf-dashboard-filter-button--open' : entityFilter.type ? 'nf-dashboard-filter-button--selected' : ''}`}
                                 >
                                     <span className="material-symbols-outlined nf-dashboard-filter-icon">filter_alt</span>
                                     <span className="nf-dashboard-filter-label">{entityFilter.name || 'Projetos ou Clientes'}</span>
                                     {entityFilter.type ? (
-                                        <span onClick={(e) => { e.stopPropagation(); setEntityFilter({ type: null, id: null, name: null }); }} className="material-symbols-outlined nf-dashboard-filter-clear">close</span>
+                                        <span
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                setEntityFilter({ type: null, id: null, name: null });
+                                            }}
+                                            className="material-symbols-outlined nf-dashboard-filter-clear"
+                                        >
+                                            close
+                                        </span>
                                     ) : (
-                                        <span className={`material-symbols-outlined nf-dashboard-filter-chevron ${showFilterDropdown ? 'nf-dashboard-filter-chevron--open' : ''}`}>expand_more</span>
+                                        <span className={`material-symbols-outlined nf-dashboard-filter-chevron ${showFilterDropdown ? 'nf-dashboard-filter-chevron--open' : ''}`}>
+                                            expand_more
+                                        </span>
                                     )}
                                 </button>
 
                                 {showFilterDropdown && (
                                     <div className="nf-dashboard-filter-menu">
                                         <div className="nf-dashboard-filter-menu-scroll">
-                                            {/* Clients Section */}
                                             {clients.length > 0 && (
                                                 <div className="nf-dashboard-filter-section nf-dashboard-filter-section--bordered">
                                                     <p className="nf-dashboard-filter-section-label">Clientes</p>
-                                                    {clients.map(client => (
+                                                    {clients.map((client) => (
                                                         <button
                                                             key={client.id}
-                                                            onClick={() => { setEntityFilter({ type: 'CLIENT', id: client.id, name: client.name }); setShowFilterDropdown(false); }}
+                                                            type="button"
+                                                            onClick={() => {
+                                                                setEntityFilter({ type: 'CLIENT', id: client.id, name: client.name });
+                                                                setShowFilterDropdown(false);
+                                                            }}
                                                             className="nf-dashboard-filter-option"
                                                         >
                                                             <span>{client.name}</span>
-                                                            {entityFilter.type === 'CLIENT' && entityFilter.id === client.id && <span className="material-symbols-outlined nf-dashboard-filter-check">check</span>}
+                                                            {entityFilter.type === 'CLIENT' && entityFilter.id === client.id && (
+                                                                <span className="material-symbols-outlined nf-dashboard-filter-check">check</span>
+                                                            )}
                                                         </button>
                                                     ))}
                                                 </div>
                                             )}
 
-                                            {/* Projects Section */}
                                             {projects.length > 0 && (
                                                 <div className="nf-dashboard-filter-section">
                                                     <p className="nf-dashboard-filter-section-label">Projetos</p>
-                                                    {projects.map(project => (
+                                                    {projects.map((project) => (
                                                         <button
                                                             key={project.id}
-                                                            onClick={() => { setEntityFilter({ type: 'PROJECT', id: project.id, name: project.name }); setShowFilterDropdown(false); }}
+                                                            type="button"
+                                                            onClick={() => {
+                                                                setEntityFilter({ type: 'PROJECT', id: project.id, name: project.name });
+                                                                setShowFilterDropdown(false);
+                                                            }}
                                                             className="nf-dashboard-filter-option"
                                                         >
                                                             <span>{project.name}</span>
-                                                            {entityFilter.type === 'PROJECT' && entityFilter.id === project.id && <span className="material-symbols-outlined nf-dashboard-filter-check">check</span>}
+                                                            {entityFilter.type === 'PROJECT' && entityFilter.id === project.id && (
+                                                                <span className="material-symbols-outlined nf-dashboard-filter-check">check</span>
+                                                            )}
                                                         </button>
                                                     ))}
                                                 </div>
                                             )}
 
                                             {clients.length === 0 && projects.length === 0 && (
-                                                <div className="nf-dashboard-filter-empty">
-                                                    Nenhum filtro disponível
-                                                </div>
+                                                <div className="nf-dashboard-filter-empty">Nenhum filtro disponível</div>
                                             )}
                                         </div>
                                     </div>
@@ -854,9 +877,7 @@ export default function Dashboard() {
                             </div>
                         </div>
 
-                        <button
-                            onClick={() => navigate('/tasks/new')}
-                            className="nf-dashboard-new-task">
+                        <button type="button" onClick={() => navigate('/tasks/new')} className="nf-dashboard-new-task">
                             <span className="material-symbols-outlined">add</span>
                             <span>Nova Tarefa</span>
                         </button>
@@ -864,90 +885,69 @@ export default function Dashboard() {
 
                     {/* Widgets Section */}
                     <section className="nf-dashboard-overview">
-                        {/* Metrics & Timer Container (Col Span 8) */}
+                        {/* Metrics & Timer Container */}
                         <div className="nf-dashboard-primary-column">
                             {/* Summary Metrics Row */}
                             <div className="nf-dashboard-stat-grid">
-
                                 {/* Atrasadas */}
                                 <div className="nf-dashboard-stat nf-dashboard-stat--overdue">
-
                                     <div className="nf-dashboard-stat-heading">
                                         <span className="material-symbols-outlined">warning</span>
                                         <span>ATRASADAS</span>
                                     </div>
-
                                     <div className="nf-dashboard-stat-value">{overdueCount}</div>
-
                                     <div className="nf-dashboard-stat-track">
                                         <div
                                             className="nf-dashboard-stat-fill"
                                             style={{ width: `${Math.min(metrics.overdue * 10, 100)}%` }}
                                         ></div>
                                     </div>
-
                                 </div>
-
 
                                 {/* Vencendo Hoje */}
                                 <div className="nf-dashboard-stat nf-dashboard-stat--today">
-
                                     <div className="nf-dashboard-stat-heading">
                                         <span className="material-symbols-outlined">event</span>
                                         <span>VENCE HOJE</span>
                                     </div>
-
                                     <div className="nf-dashboard-stat-value">{dueTodayCount}</div>
-
                                     <div className="nf-dashboard-stat-track">
                                         <div
                                             className="nf-dashboard-stat-fill"
                                             style={{ width: `${Math.min(metrics.dueToday * 10, 100)}%` }}
                                         ></div>
                                     </div>
-
                                 </div>
-
 
                                 {/* Revisão */}
                                 <div className="nf-dashboard-stat nf-dashboard-stat--review">
-
                                     <div className="nf-dashboard-stat-heading">
                                         <span className="material-symbols-outlined">rate_review</span>
-                                        <span>RREVISÃO</span>
+                                        <span>REVISÃO</span>
                                     </div>
-
                                     <div className="nf-dashboard-stat-value">{reviewCount}</div>
-
                                     <div className="nf-dashboard-stat-track">
                                         <div
                                             className="nf-dashboard-stat-fill"
                                             style={{ width: `${Math.min(metrics.waitingReview * 10, 100)}%` }}
                                         ></div>
                                     </div>
-
                                 </div>
 
-
-                                {/* Concluídas */}
-                                <div className="nf-dashboard-stat nf-dashboard-stat--done">
-
+                                {/* Concluídas (Semana) */}
+                                <div className="nf-dashboard-stat nf-dashboard-stat--done" title="Concluídas nesta semana">
                                     <div className="nf-dashboard-stat-heading">
                                         <span className="material-symbols-outlined">task_alt</span>
                                         <span>CONCLUÍDAS</span>
                                     </div>
-
                                     <div className="nf-dashboard-stat-value">{doneWeekCount}</div>
-
                                     <div className="nf-dashboard-stat-track">
                                         <div
                                             className="nf-dashboard-stat-fill"
                                             style={{ width: `${Math.min(metrics.doneThisWeek * 10, 100)}%` }}
                                         ></div>
                                     </div>
-
                                 </div>
-
                             </div>
 
                             {/* Timer / Active Task Widget */}
@@ -958,25 +958,37 @@ export default function Dashboard() {
                                 <div className="nf-dashboard-timer-layout">
                                     <div className="nf-dashboard-timer-copy">
                                         <div className="nf-dashboard-timer-context">
-                                            <span className={`nf-dashboard-timer-status ${activeTimerTask ? 'nf-dashboard-timer-status--active' : suggestedTask ? 'nf-dashboard-timer-status--suggested' : 'nf-dashboard-timer-status--idle'}`}>
-                                                {activeTimerTask ? 'Em Andamento' : (suggestedTask ? 'Sugestão Inteligente' : 'Sem Atividade')}
+                                            <span
+                                                className={`nf-dashboard-timer-status ${
+                                                    activeTimerTask
+                                                        ? 'nf-dashboard-timer-status--active'
+                                                        : suggestedTask
+                                                            ? 'nf-dashboard-timer-status--suggested'
+                                                            : 'nf-dashboard-timer-status--idle'
+                                                }`}
+                                            >
+                                                {activeTimerTask ? 'Em Andamento' : suggestedTask ? 'Sugestão Inteligente' : 'Sem Atividade'}
                                             </span>
-                                            <span className="nf-dashboard-timer-client">• {(() => {
-                                                const t = activeTimerTask || suggestedTask;
-                                                if (!t) return 'Geral';
-                                                return (t as any).client?.name || (t.project as any)?.client?.name || t.project?.name || 'Geral';
-                                            })()}</span>
+                                            <span className="nf-dashboard-timer-client">
+                                                • {(() => {
+                                                    const t = activeTimerTask || suggestedTask;
+                                                    if (!t) return 'Geral';
+                                                    return t.client?.name || t.project?.client?.name || t.project?.name || 'Geral';
+                                                })()}
+                                            </span>
                                         </div>
                                         <h3
                                             className="nf-dashboard-timer-task-title"
                                             onClick={() => (activeTimerTask || suggestedTask) && navigate(`/tasks/${(activeTimerTask || suggestedTask).task_number}`)}
                                         >
-                                            {activeTimerTask?.title || suggestedTask?.title || 'Nenhuma tarefa iniciada'}
+                                            {activeTimerTask?.title || suggestedTask?.title || 'Nenhuma tarefa pendente'}
                                         </h3>
                                         <p className="nf-dashboard-timer-hint">
                                             {activeTimerTask
                                                 ? `Responsável: ${activeTimerTask.assignee?.full_name || 'Você'}`
-                                                : (suggestedTask ? 'Sua próxima missão. Clique para iniciar.' : 'Dê play em uma tarefa para começar a trackear.')}
+                                                : suggestedTask
+                                                    ? 'Sua próxima missão. Clique para iniciar.'
+                                                    : 'Todas as suas tarefas atribuídas estão em dia.'}
                                         </p>
                                     </div>
                                     <div className="nf-dashboard-clock-panel">
@@ -999,6 +1011,7 @@ export default function Dashboard() {
                                         <div className="nf-dashboard-clock-divider"></div>
                                         {activeTimerTask ? (
                                             <button
+                                                type="button"
                                                 onClick={handlePauseTimer}
                                                 className="nf-dashboard-timer-control nf-dashboard-timer-control--pause"
                                                 title="Pausar Timer"
@@ -1007,10 +1020,11 @@ export default function Dashboard() {
                                             </button>
                                         ) : (
                                             <button
+                                                type="button"
                                                 onClick={(e) => suggestedTask && handleStartTask(e, suggestedTask)}
                                                 className={`nf-dashboard-timer-control ${suggestedTask ? 'nf-dashboard-timer-control--start' : 'nf-dashboard-timer-control--disabled'}`}
                                                 disabled={!suggestedTask}
-                                                title={suggestedTask ? "Iniciar Tarefa Sugerida" : "Nenhuma tarefa para iniciar"}
+                                                title={suggestedTask ? 'Iniciar Tarefa Sugerida' : 'Nenhuma tarefa para iniciar'}
                                             >
                                                 <span className="material-symbols-outlined">play_arrow</span>
                                             </button>
@@ -1018,10 +1032,9 @@ export default function Dashboard() {
                                     </div>
                                 </div>
                             </div>
-
                         </div>
 
-                        {/* Productivity / Gamification Widget */}
+                        {/* Productivity Widget */}
                         <div className="nf-dashboard-productivity-column">
                             <ProductivityWidgetNew />
                         </div>
@@ -1038,156 +1051,155 @@ export default function Dashboard() {
                                     <span className="nf-dashboard-task-column-count">{openTasks.length}</span>
                                 </div>
                                 <button
+                                    type="button"
                                     onClick={() => navigate('/tasks/new?status=TODO')}
                                     className="nf-dashboard-add-task-link"
+                                    title="Nova tarefa"
                                 >
                                     <span className="material-symbols-outlined">add</span>
                                 </button>
                             </div>
 
-                            {openTasks.map(task => (
-                                <div key={task.id} onClick={() => navigate(`/tasks/${task.task_number}`)} className={`nf-dashboard-task-card nf-dashboard-task-card--open ${task.priority === 'HIGH' ? 'nf-dashboard-task-card--high' : task.priority === 'MEDIUM' ? 'nf-dashboard-task-card--medium' : ''} ${task.status === 'REVIEW' ? 'nf-dashboard-task-card--review' : ''}`}>
-                                    {/* Quick Actions Hover */}
-                                    <div className="nf-dashboard-task-quick-actions">
-                                        <button
-                                            onClick={(e) => { e.stopPropagation(); activeTimerTask?.id === task.id ? handlePauseTimer() : handleStartTask(e, task); }}
-                                            className={`nf-dashboard-task-action nf-dashboard-task-action--timer ${activeTimerTask?.id === task.id ? 'nf-dashboard-task-action--active' : ''}`}
-                                            title={activeTimerTask?.id === task.id ? "Pausar Tarefa" : "Iniciar Tarefa"}
-                                        >
-                                            <span className="material-symbols-outlined">{activeTimerTask?.id === task.id ? 'pause' : 'play_arrow'}</span>
-                                        </button>
-                                        <button
-                                            onClick={(e) => handleQuickComplete(e, task)}
-                                            className="nf-dashboard-task-action nf-dashboard-task-action--complete"
-                                            title="Concluir"
-                                        >
-                                            <span className="material-symbols-outlined">check</span>
-                                        </button>
-                                        <div className="nf-dashboard-task-menu-wrap">
-                                            <TaskActionMenu
-                                                task={task}
-                                                onEdit={() => handleEdit(task)}
-                                                onClone={handleCloneSuccess}
-                                                onUpdate={handleUpdateList}
-                                            />
-                                        </div>
-                                    </div>
+                            {openTasks.map((task) => {
+                                const displayClient = resolveClientName(task);
+                                const inReview = isTaskInReview(task);
+                                const isUrgentDue = task.due_date ? parseDueDateLocal(task.due_date).getTime() <= todayMidnight : false;
+                                let totalSeconds = task.total_duration || 0;
+                                if (activeTimerTask?.id === task.id) totalSeconds += timerElapsedTime;
 
-                                    <div className="nf-dashboard-task-meta-header nf-dashboard-task-meta-header--actions">
-                                        <div className="nf-dashboard-task-badges">
-                                            {(() => {
-                                                const displayText =
-                                                    task.client?.name ||
-                                                    task.project?.client?.name ||
-                                                    task.project?.name ||
-                                                    null;
-
-                                                return displayText ? (
-                                                    <span className="nf-dashboard-task-client-badge">
-                                                        {displayText}
-                                                    </span>
-                                                ) : null;
-                                            })()}
-                                            {task.status === 'REVIEW' && (
-                                                <span className="nf-dashboard-task-review-badge">Review</span>
-                                            )}
-                                            {/* Creator View: Delegated Tag */}
-                                            {(userProfile?.role === 'ADMIN' || userProfile?.role === 'MANAGER') && task.creator?.id === user?.id && task.assignee_id !== user?.id && (
-                                                <div className="nf-dashboard-task-delegated">
-                                                    <span>Delegada</span>
-                                                    {task.assignee?.avatar_url && (
-                                                        <img src={task.assignee.avatar_url} className="nf-dashboard-task-delegated-avatar" alt="Assignee" />
-                                                    )}
-                                                </div>
-                                            )}
-                                        </div>
-                                    </div>
-                                    <h4 className="nf-dashboard-task-title">{task.title}</h4>
-                                    <div className="nf-dashboard-task-footer">
-                                        <div className="nf-dashboard-task-footer-main">
-                                            <div className="nf-dashboard-task-schedule">
-                                                <div className="nf-dashboard-task-date-row">
-                                                    {task.due_date ? (
-                                                        <div className={`nf-dashboard-task-due ${new Date(task.due_date).getTime() < new Date().setHours(0, 0, 0, 0) || new Date(task.due_date).toDateString() === new Date().toDateString() ? 'nf-dashboard-task-due--urgent' : ''}`}>
-                                                            <span className="material-symbols-outlined">calendar_today</span>
-                                                            <span>
-                                                                {(() => {
-                                                                    const [y, m, d] = task.due_date!.split('T')[0].split('-').map(Number);
-                                                                    return new Date(y, m - 1, d).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
-                                                                })()}
-                                                            </span>
-                                                        </div>
-                                                    ) : (
-                                                        <>
-                                                            {task.is_continuous ? (
-                                                                <div className="nf-dashboard-task-special nf-dashboard-task-special--continuous" title="Tarefa Contínua">
-                                                                    <span className="material-symbols-outlined">all_inclusive</span>
-                                                                    <span>Contínua</span>
-                                                                </div>
-                                                            ) : (
-                                                                <div className="nf-dashboard-task-special nf-dashboard-task-special--no-due" title="Sem Prazo Definido">
-                                                                    <span className="material-symbols-outlined">warning</span>
-                                                                    <span>Sem Prazo</span>
-                                                                </div>
-                                                            )}
-                                                        </>
-                                                    )}
-                                                </div>
-
-                                                {/* Checklist Bar */}
-                                                {(() => {
-                                                    const stats = extractChecklistFromHtml(task.description || '');
-                                                    if (stats.total === 0) return null;
-                                                    const progress = Math.round((stats.completed / stats.total) * 100);
-                                                    return (
-                                                        <div className="nf-dashboard-task-checklist">
-                                                            <div className="nf-dashboard-task-checklist-track">
-                                                                <div className="nf-dashboard-task-checklist-fill" style={{ width: `${progress}%` }}></div>
-                                                            </div>
-                                                        </div>
-                                                    )
-                                                })()}
+                                return (
+                                    <div
+                                        key={task.id}
+                                        onClick={() => navigate(`/tasks/${task.task_number}`)}
+                                        className={`nf-dashboard-task-card nf-dashboard-task-card--open ${
+                                            task.priority === 'HIGH'
+                                                ? 'nf-dashboard-task-card--high'
+                                                : task.priority === 'MEDIUM'
+                                                    ? 'nf-dashboard-task-card--medium'
+                                                    : ''
+                                        } ${inReview ? 'nf-dashboard-task-card--review' : ''}`}
+                                    >
+                                        <div className="nf-dashboard-task-quick-actions">
+                                            <button
+                                                type="button"
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    if (activeTimerTask?.id === task.id) {
+                                                        handlePauseTimer();
+                                                    } else {
+                                                        handleStartTask(e, task);
+                                                    }
+                                                }}
+                                                className={`nf-dashboard-task-action nf-dashboard-task-action--timer ${activeTimerTask?.id === task.id ? 'nf-dashboard-task-action--active' : ''}`}
+                                                title={activeTimerTask?.id === task.id ? 'Pausar Tarefa' : 'Iniciar Tarefa'}
+                                            >
+                                                <span className="material-symbols-outlined">
+                                                    {activeTimerTask?.id === task.id ? 'pause' : 'play_arrow'}
+                                                </span>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={(e) => handleQuickComplete(e, task)}
+                                                className="nf-dashboard-task-action nf-dashboard-task-action--complete"
+                                                title="Concluir"
+                                            >
+                                                <span className="material-symbols-outlined">check</span>
+                                            </button>
+                                            <div className="nf-dashboard-task-menu-wrap">
+                                                <TaskActionMenu
+                                                    task={task}
+                                                    onEdit={() => handleEdit(task)}
+                                                    onClone={handleCloneSuccess}
+                                                    onUpdate={handleUpdateList}
+                                                />
                                             </div>
                                         </div>
-                                        <div className="nf-dashboard-task-footer-badges">
-                                            {/* Total Time Badge */}
-                                            {(() => {
-                                                let totalSeconds = task.total_duration || 0;
 
-                                                if (activeTimerTask?.id === task.id) {
-                                                    totalSeconds += timerElapsedTime;
-                                                }
-
-                                                if (totalSeconds > 0 && activeTimerTask?.id !== task.id) {
-                                                    return (
-                                                        <div className="nf-dashboard-task-time" title="Tempo Total">
-                                                            <span className="material-symbols-outlined">schedule</span>
-                                                            <span>{formatTimer(totalSeconds).h}:{formatTimer(totalSeconds).m}:{formatTimer(totalSeconds).s}</span>
+                                        <div className="nf-dashboard-task-meta-header nf-dashboard-task-meta-header--actions">
+                                            <div className="nf-dashboard-task-badges">
+                                                {displayClient && (
+                                                    <span className="nf-dashboard-task-client-badge">{displayClient}</span>
+                                                )}
+                                                {inReview && <span className="nf-dashboard-task-review-badge">Revisão</span>}
+                                                {(userProfile?.role === 'ADMIN' || userProfile?.role === 'MANAGER') &&
+                                                    task.creator?.id === user?.id &&
+                                                    !isUserAssigned(task, user?.id) && (
+                                                        <div className="nf-dashboard-task-delegated">
+                                                            <span>Delegada</span>
+                                                            {task.assignee?.avatar_url && (
+                                                                <img
+                                                                    src={task.assignee.avatar_url}
+                                                                    className="nf-dashboard-task-delegated-avatar"
+                                                                    alt="Responsável"
+                                                                />
+                                                            )}
                                                         </div>
-                                                    );
-                                                }
-                                                return null;
-                                            })()}
+                                                    )}
+                                            </div>
+                                        </div>
 
-                                            {/* Active Team Indicator */}
-                                            {activeTeamLogs[task.id] && (
-                                                <div className="nf-dashboard-task-live" title={`Em andamento por: ${activeTeamLogs[task.id].user_name}`}>
-                                                    <span className="nf-dashboard-task-live-dot"></span>
-                                                    <span className="nf-dashboard-task-live-name">{activeTeamLogs[task.id].user_name.split(' ')[0]}</span>
-                                                </div>
-                                            )}
+                                        <h4 className="nf-dashboard-task-title">{task.title}</h4>
 
-                                            {task.assignee ? (
-                                                <div className="nf-dashboard-task-assignee" title={task.assignee.full_name}>
-                                                    {task.assignee.full_name.charAt(0)}
+                                        <div className="nf-dashboard-task-footer">
+                                            <div className="nf-dashboard-task-footer-main">
+                                                <div className="nf-dashboard-task-schedule">
+                                                    <div className="nf-dashboard-task-date-row">
+                                                        {task.due_date ? (
+                                                            <div className={`nf-dashboard-task-due ${isUrgentDue ? 'nf-dashboard-task-due--urgent' : ''}`}>
+                                                                <span className="material-symbols-outlined">calendar_today</span>
+                                                                <span>
+                                                                    {parseDueDateLocal(task.due_date).toLocaleDateString('pt-BR', {
+                                                                        day: '2-digit',
+                                                                        month: '2-digit',
+                                                                    })}
+                                                                </span>
+                                                            </div>
+                                                        ) : task.is_continuous ? (
+                                                            <div className="nf-dashboard-task-special nf-dashboard-task-special--continuous" title="Tarefa Contínua">
+                                                                <span className="material-symbols-outlined">all_inclusive</span>
+                                                                <span>Contínua</span>
+                                                            </div>
+                                                        ) : (
+                                                            <div className="nf-dashboard-task-special nf-dashboard-task-special--no-due" title="Sem Prazo Definido">
+                                                                <span className="material-symbols-outlined">warning</span>
+                                                                <span>Sem Prazo</span>
+                                                            </div>
+                                                        )}
+                                                    </div>
                                                 </div>
-                                            ) : (
-                                                <div className="nf-dashboard-task-assignee nf-dashboard-task-assignee--empty"></div>
-                                            )}
+                                            </div>
+
+                                            <div className="nf-dashboard-task-footer-badges">
+                                                {totalSeconds > 0 && activeTimerTask?.id !== task.id && (
+                                                    <div className="nf-dashboard-task-time" title="Tempo Total">
+                                                        <span className="material-symbols-outlined">schedule</span>
+                                                        <span>
+                                                            {formatTimer(totalSeconds).h}:{formatTimer(totalSeconds).m}:{formatTimer(totalSeconds).s}
+                                                        </span>
+                                                    </div>
+                                                )}
+
+                                                {activeTeamLogs[task.id] && (
+                                                    <div className="nf-dashboard-task-live" title={`Em andamento por: ${activeTeamLogs[task.id].user_name}`}>
+                                                        <span className="nf-dashboard-task-live-dot"></span>
+                                                        <span className="nf-dashboard-task-live-name">
+                                                            {activeTeamLogs[task.id].user_name.split(' ')[0]}
+                                                        </span>
+                                                    </div>
+                                                )}
+
+                                                {task.assignee ? (
+                                                    <div className="nf-dashboard-task-assignee" title={task.assignee.full_name}>
+                                                        {task.assignee.full_name.charAt(0).toUpperCase()}
+                                                    </div>
+                                                ) : (
+                                                    <div className="nf-dashboard-task-assignee nf-dashboard-task-assignee--empty"></div>
+                                                )}
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
-                            ))}
+                                );
+                            })}
 
                             {openTasks.length === 0 && <p className="nf-dashboard-task-empty">Nenhuma tarefa por aqui</p>}
                         </div>
@@ -1201,99 +1213,101 @@ export default function Dashboard() {
                                     <span className="nf-dashboard-task-column-count">{pausedTasks.length}</span>
                                 </div>
                                 <button
+                                    type="button"
                                     onClick={() => navigate('/tasks/new?status=WAITING_CLIENT')}
                                     className="nf-dashboard-add-task-link"
+                                    title="Nova tarefa em pausa"
                                 >
                                     <span className="material-symbols-outlined">add</span>
                                 </button>
                             </div>
 
-                            {pausedTasks.map(task => (
-                                <div key={task.id} onClick={() => navigate(`/tasks/${task.task_number}`)} className="nf-dashboard-task-card nf-dashboard-task-card--paused">
-                                    <div className="nf-dashboard-task-quick-actions">
-                                        <button
-                                            onClick={(e) => handleStartTask(e, task)}
-                                            className="nf-dashboard-task-action nf-dashboard-task-action--timer"
-                                            title="Continuar Tarefa"
-                                        >
-                                            <span className="material-symbols-outlined">play_arrow</span>
-                                        </button>
-                                        <TaskActionMenu
-                                            task={task}
-                                            onEdit={() => handleEdit(task)}
-                                            onClone={handleCloneSuccess}
-                                            onUpdate={handleUpdateList}
-                                        />
-                                    </div>
-                                    <div className="nf-dashboard-task-meta-header">
-                                        {(() => {
-                                            const taskClientName = (task as any).client?.name;
-                                            const projectClientName = (task.project as any)?.client?.name;
-                                            const lookupClientName = clients.find(c => c.id === task.project?.client_id)?.name;
-                                            const displayText = taskClientName || projectClientName || lookupClientName || task.project?.name;
+                            {pausedTasks.map((task) => {
+                                const displayClient = resolveClientName(task);
+                                const isOverdue = task.due_date ? parseDueDateLocal(task.due_date).getTime() < todayMidnight : false;
+                                const totalSeconds = task.total_duration || 0;
 
-                                            return displayText ? (
-                                                <span className="nf-dashboard-task-client-badge">
-                                                    {displayText}
-                                                </span>
-                                            ) : null;
-                                        })()}
-                                    </div>
-                                    <h4 className="nf-dashboard-task-title">{task.title}</h4>
-                                    <div className="nf-dashboard-task-footer">
-                                        <div className="nf-dashboard-task-date-row">
-                                            {task.due_date ? (
-                                                <div className={`nf-dashboard-task-due ${new Date(task.due_date).getTime() < new Date().setHours(0, 0, 0, 0) ? 'nf-dashboard-task-due--urgent' : ''}`}>
-                                                    <span className="material-symbols-outlined">calendar_today</span>
-                                                    <span>
-                                                        {(() => {
-                                                            const [y, m, d] = task.due_date!.split('T')[0].split('-').map(Number);
-                                                            return new Date(y, m - 1, d).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
-                                                        })()}
-                                                    </span>
-                                                </div>
-                                            ) : (
-                                                <>
-                                                    {task.is_continuous ? (
-                                                        <div className="nf-dashboard-task-special nf-dashboard-task-special--continuous" title="Tarefa Contínua">
-                                                            <span className="material-symbols-outlined">all_inclusive</span>
-                                                            <span>Contínua</span>
-                                                        </div>
-                                                    ) : (
-                                                        <div className="nf-dashboard-task-special nf-dashboard-task-special--no-due" title="Sem Prazo Definido">
-                                                            <span className="material-symbols-outlined">warning</span>
-                                                            <span>Sem Prazo</span>
-                                                        </div>
-                                                    )}
-                                                </>
-                                            )}
+                                return (
+                                    <div
+                                        key={task.id}
+                                        onClick={() => navigate(`/tasks/${task.task_number}`)}
+                                        className="nf-dashboard-task-card nf-dashboard-task-card--paused"
+                                    >
+                                        <div className="nf-dashboard-task-quick-actions">
+                                            <button
+                                                type="button"
+                                                onClick={(e) => handleStartTask(e, task)}
+                                                className="nf-dashboard-task-action nf-dashboard-task-action--timer"
+                                                title="Continuar Tarefa"
+                                            >
+                                                <span className="material-symbols-outlined">play_arrow</span>
+                                            </button>
+                                            <TaskActionMenu
+                                                task={task}
+                                                onEdit={() => handleEdit(task)}
+                                                onClone={handleCloneSuccess}
+                                                onUpdate={handleUpdateList}
+                                            />
                                         </div>
-                                        {task.assignee ? (
-                                            <div className="nf-dashboard-task-assignee nf-dashboard-task-assignee--paused">
-                                                {task.assignee.full_name.slice(0, 2).toUpperCase()}
+
+                                        <div className="nf-dashboard-task-meta-header">
+                                            {displayClient && <span className="nf-dashboard-task-client-badge">{displayClient}</span>}
+                                        </div>
+
+                                        <h4 className="nf-dashboard-task-title">{task.title}</h4>
+
+                                        <div className="nf-dashboard-task-footer">
+                                            <div className="nf-dashboard-task-date-row">
+                                                {task.due_date ? (
+                                                    <div className={`nf-dashboard-task-due ${isOverdue ? 'nf-dashboard-task-due--urgent' : ''}`}>
+                                                        <span className="material-symbols-outlined">calendar_today</span>
+                                                        <span>
+                                                            {parseDueDateLocal(task.due_date).toLocaleDateString('pt-BR', {
+                                                                day: '2-digit',
+                                                                month: '2-digit',
+                                                            })}
+                                                        </span>
+                                                    </div>
+                                                ) : task.is_continuous ? (
+                                                    <div className="nf-dashboard-task-special nf-dashboard-task-special--continuous" title="Tarefa Contínua">
+                                                        <span className="material-symbols-outlined">all_inclusive</span>
+                                                        <span>Contínua</span>
+                                                    </div>
+                                                ) : (
+                                                    <div className="nf-dashboard-task-special nf-dashboard-task-special--no-due" title="Sem Prazo Definido">
+                                                        <span className="material-symbols-outlined">warning</span>
+                                                        <span>Sem Prazo</span>
+                                                    </div>
+                                                )}
                                             </div>
-                                        ) : <div className="nf-dashboard-task-assignee nf-dashboard-task-assignee--empty"></div>}
-                                        {/* Total Time Badge */}
-                                        {(() => {
-                                            const totalSeconds = task.time_logs?.reduce((acc, log) => acc + (log.duration_seconds || 0), 0) || 0;
-                                            if (totalSeconds > 0) {
-                                                return (
+
+                                            <div className="nf-dashboard-task-footer-badges">
+                                                {totalSeconds > 0 && (
                                                     <div className="nf-dashboard-task-time" title="Tempo Total">
                                                         <span className="material-symbols-outlined">schedule</span>
-                                                        <span>{formatTimer(totalSeconds).h}:{formatTimer(totalSeconds).m}:{formatTimer(totalSeconds).s}</span>
+                                                        <span>
+                                                            {formatTimer(totalSeconds).h}:{formatTimer(totalSeconds).m}:{formatTimer(totalSeconds).s}
+                                                        </span>
                                                     </div>
-                                                );
-                                            }
-                                            return null;
-                                        })()}
+                                                )}
+
+                                                {task.assignee ? (
+                                                    <div className="nf-dashboard-task-assignee nf-dashboard-task-assignee--paused" title={task.assignee.full_name}>
+                                                        {task.assignee.full_name.slice(0, 2).toUpperCase()}
+                                                    </div>
+                                                ) : (
+                                                    <div className="nf-dashboard-task-assignee nf-dashboard-task-assignee--empty"></div>
+                                                )}
+                                            </div>
+                                        </div>
                                     </div>
-                                </div>
-                            ))}
+                                );
+                            })}
 
                             {pausedTasks.length === 0 && <p className="nf-dashboard-task-empty">Nenhuma tarefa por aqui</p>}
                         </div>
 
-                        {/* Concluído Column */}
+                        {/* Concluído Column (Paginated) */}
                         <div className="nf-dashboard-task-column nf-dashboard-task-column--done">
                             <div className="nf-dashboard-task-column-header">
                                 <div className="nf-dashboard-task-column-title">
@@ -1302,78 +1316,98 @@ export default function Dashboard() {
                                     <span className="nf-dashboard-task-column-count">{doneTasks.length}</span>
                                 </div>
                                 <button
+                                    type="button"
                                     onClick={() => navigate('/tasks/new?status=DONE')}
                                     className="nf-dashboard-add-task-link"
+                                    title="Nova tarefa"
                                 >
                                     <span className="material-symbols-outlined">add</span>
                                 </button>
                             </div>
 
-                            {doneTasks.map(task => (
-                                <div key={task.id} onClick={() => navigate(`/tasks/${task.task_number}`)} className="nf-dashboard-task-card nf-dashboard-task-card--done">
-                                    <div className="nf-dashboard-task-quick-actions">
-                                        <TaskActionMenu
-                                            task={task}
-                                            onEdit={() => handleEdit(task)}
-                                            onClone={handleCloneSuccess}
-                                            onUpdate={handleUpdateList}
-                                        />
-                                    </div>
-                                    <div className="nf-dashboard-task-meta-header">
-                                        {(() => {
-                                            const taskClientName = (task as any).client?.name;
-                                            const projectClientName = (task.project as any)?.client?.name;
-                                            const lookupClientName = clients.find(c => c.id === task.project?.client_id)?.name;
-                                            const displayText = taskClientName || projectClientName || lookupClientName || task.project?.name;
+                            {visibleDoneTasks.map((task) => {
+                                const displayClient = resolveClientName(task);
+                                const totalSeconds = task.total_duration || 0;
+                                const userDeliveredOnly =
+                                    !isTaskInDoneColumn(task) && Boolean(getUserCompletionDate(task, user?.id));
 
-                                            return displayText ? (
+                                return (
+                                    <div
+                                        key={task.id}
+                                        onClick={() => navigate(`/tasks/${task.task_number}`)}
+                                        className="nf-dashboard-task-card nf-dashboard-task-card--done"
+                                    >
+                                        <div className="nf-dashboard-task-quick-actions">
+                                            <TaskActionMenu
+                                                task={task}
+                                                onEdit={() => handleEdit(task)}
+                                                onClone={handleCloneSuccess}
+                                                onUpdate={handleUpdateList}
+                                            />
+                                        </div>
+
+                                        <div className="nf-dashboard-task-meta-header">
+                                            {displayClient && (
                                                 <span className="nf-dashboard-task-client-badge nf-dashboard-task-client-badge--done">
-                                                    {displayText}
+                                                    {displayClient}
                                                 </span>
-                                            ) : null;
-                                        })()}
-                                        <span className="material-symbols-outlined nf-dashboard-task-done-icon">check_circle</span>
-                                    </div>
-                                    <h4 className="nf-dashboard-task-title nf-dashboard-task-title--done">{task.title}</h4>
-                                    <div className="nf-dashboard-task-footer nf-dashboard-task-footer--done">
-                                        <span className="nf-dashboard-task-done-label">Concluído</span>
-                                        <div className="nf-dashboard-task-footer-badges">
-                                            {/* Done Column Total Time Badge */}
-                                            {(() => {
-                                                const totalSeconds = task.time_logs?.reduce((acc, log) => acc + (log.duration_seconds || 0), 0) || 0;
-                                                if (totalSeconds > 0) {
-                                                    return (
-                                                        <div className="nf-dashboard-task-time nf-dashboard-task-time--muted" title="Tempo Total">
-                                                            <span className="material-symbols-outlined">schedule</span>
-                                                            <span>{formatTimer(totalSeconds).h}:{formatTimer(totalSeconds).m}:{formatTimer(totalSeconds).s}</span>
-                                                        </div>
-                                                    );
-                                                }
-                                                return null;
-                                            })()}
-                                            <div className="nf-dashboard-task-assignee nf-dashboard-task-assignee--empty"></div>
+                                            )}
+                                            <span className="material-symbols-outlined nf-dashboard-task-done-icon">check_circle</span>
+                                        </div>
+
+                                        <h4 className="nf-dashboard-task-title nf-dashboard-task-title--done">{task.title}</h4>
+
+                                        <div className="nf-dashboard-task-footer nf-dashboard-task-footer--done">
+                                            <span className="nf-dashboard-task-done-label">
+                                                {userDeliveredOnly ? 'Sua parte entregue' : 'Concluído'}
+                                            </span>
+                                            <div className="nf-dashboard-task-footer-badges">
+                                                {totalSeconds > 0 && (
+                                                    <div className="nf-dashboard-task-time nf-dashboard-task-time--muted" title="Tempo Total">
+                                                        <span className="material-symbols-outlined">schedule</span>
+                                                        <span>
+                                                            {formatTimer(totalSeconds).h}:{formatTimer(totalSeconds).m}:{formatTimer(totalSeconds).s}
+                                                        </span>
+                                                    </div>
+                                                )}
+                                                {task.assignee ? (
+                                                    <div className="nf-dashboard-task-assignee" title={task.assignee.full_name}>
+                                                        {task.assignee.full_name.charAt(0).toUpperCase()}
+                                                    </div>
+                                                ) : (
+                                                    <div className="nf-dashboard-task-assignee nf-dashboard-task-assignee--empty"></div>
+                                                )}
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
-                            ))}
+                                );
+                            })}
+
+                            {visibleDoneTasks.length < doneTasks.length && (
+                                <button
+                                    type="button"
+                                    onClick={() => setVisibleDoneCount((prev) => prev + DONE_VISIBLE_STEP)}
+                                    className="nf-dashboard-load-more"
+                                >
+                                    Mostrar mais ({doneTasks.length - visibleDoneTasks.length} restantes)
+                                </button>
+                            )}
 
                             {doneTasks.length === 0 && <p className="nf-dashboard-task-empty">Nenhuma tarefa por aqui</p>}
                         </div>
                     </section>
-                </div >
-            </div >
+                </div>
+            </div>
 
-            {/* Edit Drawer Modal */}
-            < TaskEditDrawer
+            <TaskEditDrawer
                 isOpen={isDrawerOpen}
                 onClose={() => {
                     setIsDrawerOpen(false);
                     setEditTaskNumber(undefined);
-                }
-                }
+                }}
                 taskNumber={editTaskNumber}
                 onSuccess={handleUpdateList}
             />
-        </div >
+        </div>
     );
 }

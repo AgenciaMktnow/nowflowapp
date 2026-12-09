@@ -43,6 +43,7 @@ type Task = {
         full_name: string;
     };
     task_number: number;
+    total_duration?: number | null;
     time_logs?: { duration_seconds: number | null }[];
 
     // Board logic
@@ -61,6 +62,8 @@ type Task = {
     column_id?: string;
     is_continuous?: boolean;
 };
+
+const queueMemoryCache = new Map<string, { tasks: Task[]; kanbanColumns: Record<string, any[]> }>();
 
 const QueueLoadingSkeleton = () => (
     <div className="nf-queue-loading-list" role="status" aria-label="Carregando tarefas">
@@ -93,9 +96,15 @@ export default function MyQueue() {
     const { user, userProfile } = useAuth();
     const navigate = useNavigate();
     const { canAccessClientCredentials } = useCredentialAccess();
-    const [tasks, setTasks] = useState<Task[]>([]);
+    const [tasks, setTasks] = useState<Task[]>(() => {
+        const key = user?.id ? `${user.id}:OPEN` : '';
+        return (key && queueMemoryCache.get(key)?.tasks) || [];
+    });
     const taskRequestId = useRef(0);
-    const [isLoadingTasks, setIsLoadingTasks] = useState(true);
+    const [isLoadingTasks, setIsLoadingTasks] = useState(() => {
+        const key = user?.id ? `${user.id}:OPEN` : '';
+        return !(key && queueMemoryCache.has(key));
+    });
     const [showLoadingSkeleton, setShowLoadingSkeleton] = useState(false);
     const [displayTasks, setDisplayTasks] = useState<Task[]>([]);
     const [activeTab, setActiveTab] = useState<'MINE' | 'CREATED' | 'REVIEW'>('MINE');
@@ -118,28 +127,28 @@ export default function MyQueue() {
             return;
         }
 
-        const timer = window.setTimeout(() => setShowLoadingSkeleton(true), 150);
+        const timer = window.setTimeout(() => setShowLoadingSkeleton(true), 300);
         return () => window.clearTimeout(timer);
     }, [isLoadingTasks, tasks.length]);
 
-    // Initial Fetch for Workload
+    // Lazy-fetch Workload filters only when user switches to WORKLOAD mode
     useEffect(() => {
+        if (viewMode !== 'WORKLOAD' || teams.length > 0) return;
         const fetchTeams = async () => {
-            const { data } = await supabase.from('teams').select('*').order('name');
+            const { data } = await supabase.from('teams').select('id, name').order('name');
             if (data) setTeams(data);
         };
         fetchTeams();
-    }, []);
+    }, [viewMode, teams.length]);
 
-    // Fetch Users when Team Changes
+    // Fetch Users when Team Changes (only in WORKLOAD mode)
     useEffect(() => {
-        setSelectedUserIds([]); // Reset user selection when team changes
+        if (viewMode !== 'WORKLOAD') return;
+        setSelectedUserIds([]);
         const fetchUsers = async () => {
             let query = supabase.from('users').select('id, full_name, avatar_url').order('full_name');
 
             if (selectedTeam) {
-                // Fetch users in this team. Using a trick or separate query? 
-                // Projects.tsx used 'user_teams'.
                 const { data: teamMembers } = await supabase.from('user_teams').select('user_id').eq('team_id', selectedTeam);
                 const memberIds = teamMembers?.map(tm => tm.user_id) || [];
                 if (memberIds.length > 0) {
@@ -155,7 +164,7 @@ export default function MyQueue() {
         };
 
         fetchUsers();
-    }, [selectedTeam]);
+    }, [viewMode, selectedTeam]);
 
     // Quick Actions State
     const [editTaskNumber, setEditTaskNumber] = useState<string | null>(null);
@@ -199,15 +208,36 @@ export default function MyQueue() {
         return aPosition - bPosition || a.task_number - b.task_number;
     };
 
+    const isDeliveredMode = statusFilter === 'DELIVERED';
+
     useEffect(() => {
-        if (user) {
-            fetchTasks(); checkActiveTimer();
+        if (!user?.id) {
+            queueMemoryCache.clear();
+            return;
         }
+
+        const cacheKey = `${user.id}:${isDeliveredMode ? 'DONE' : 'OPEN'}`;
+        const cached = queueMemoryCache.get(cacheKey);
+        if (cached) {
+            setTasks(cached.tasks);
+            if (Object.keys(cached.kanbanColumns).length > 0) {
+                setKanbanColumns(cached.kanbanColumns);
+            }
+            setIsLoadingTasks(false);
+        }
+
+        fetchTasks(Boolean(cached));
+        checkActiveTimer();
+    }, [user?.id, isDeliveredMode]);
+
+    // Separate lightweight timer tick so timer changes never re-fetch the whole queue
+    useEffect(() => {
+        if (!activeTimerTask?.id) return;
         const interval = setInterval(() => {
-            if (activeTimerTask) setTimerElapsedTime(prev => prev + 1);
+            setTimerElapsedTime(prev => prev + 1);
         }, 1000);
         return () => clearInterval(interval);
-    }, [user, activeTab, activeTimerTask?.id]);
+    }, [activeTimerTask?.id]);
 
     // Anti-Freeze & Cross-Tab Sync
     useEffect(() => {
@@ -279,7 +309,10 @@ export default function MyQueue() {
 
     }, [tasks, activeTab, statusFilter, sortOrder, user?.id]);
 
-    const [kanbanColumns, setKanbanColumns] = useState<Record<string, any[]>>({});
+    const [kanbanColumns, setKanbanColumns] = useState<Record<string, any[]>>(() => {
+        const key = user?.id ? `${user.id}:OPEN` : '';
+        return (key && queueMemoryCache.get(key)?.kanbanColumns) || {};
+    });
 
     // Helper to map variant to statuses (replicated from board.service.ts)
     const getStatusesForVariant = (variant: string): string[] => {
@@ -292,10 +325,13 @@ export default function MyQueue() {
         }
     };
 
-    const fetchTasks = async () => {
+    const fetchTasks = async (silent = false) => {
         if (!user) return;
         const requestId = ++taskRequestId.current;
-        setIsLoadingTasks(true);
+        const cacheKey = `${user.id}:${isDeliveredMode ? 'DONE' : 'OPEN'}`;
+        if (!silent && !queueMemoryCache.has(cacheKey)) {
+            setIsLoadingTasks(true);
+        }
         try {
             const { data: assignmentRows, error: assignmentError } = await supabase
                 .from('task_assignees')
@@ -308,17 +344,16 @@ export default function MyQueue() {
             const ownershipFilters = [`assignee_id.eq.${user.id}`, `created_by.eq.${user.id}`];
             if (assignedTaskIds.length > 0) ownershipFilters.push(`id.in.(${assignedTaskIds.join(',')})`);
 
-            const { data, error } = await supabase
+            let tasksQuery = supabase
                 .from('tasks')
                 .select(`
                     id, task_number, title, status, priority, due_date,
                     created_at, created_by, assignee_id, project_id, client_id,
-                    position, queue_position, column_id, is_continuous,
+                    position, queue_position, column_id, is_continuous, total_duration,
                     client:client_id(name),
                     project:projects(name, client_id, board_id, client:client_id(name)),
                     assignee:users!tasks_assignee_id_fkey(full_name, avatar_url),
                     creator:users!tasks_created_by_fkey(id, full_name),
-                    time_logs(duration_seconds),
                     task_boards(board_id),
                     task_assignees(
                         user_id,
@@ -327,10 +362,21 @@ export default function MyQueue() {
                         user:users(id, full_name, avatar_url)
                     )
                 `)
-                .or(ownershipFilters.join(','))
-                // .neq('status', 'DONE')
-                .order('position', { ascending: true })
-                .order('task_number', { ascending: true });
+                .or(ownershipFilters.join(','));
+
+            if (isDeliveredMode) {
+                tasksQuery = tasksQuery
+                    .eq('status', 'DONE')
+                    .order('completed_at', { ascending: false })
+                    .limit(50);
+            } else {
+                tasksQuery = tasksQuery
+                    .neq('status', 'DONE')
+                    .order('position', { ascending: true })
+                    .order('task_number', { ascending: true });
+            }
+
+            const { data, error } = await tasksQuery;
 
             if (error) throw error;
             if (requestId !== taskRequestId.current) return;
@@ -356,34 +402,7 @@ export default function MyQueue() {
                     };
                 });
 
-                // 2. Fetch columns for unique Board IDs
-                const uniqueBoardIds = Array.from(new Set(processedTasks.map((t: any) => t.board_id).filter(Boolean))) as string[];
-
-                if (uniqueBoardIds.length > 0) {
-                    const { data: colsData } = await supabase
-                        .from('board_columns')
-                        .select('*')
-                        .in('board_id', uniqueBoardIds)
-                        .order('position', { ascending: true });
-
-                    if (requestId !== taskRequestId.current) return;
-
-                    if (colsData) {
-                        const colsMap: Record<string, any[]> = {};
-
-                        // Group by board_id
-                        colsData.forEach(col => {
-                            if (!colsMap[col.board_id]) colsMap[col.board_id] = [];
-                            colsMap[col.board_id].push({
-                                ...col,
-                                statuses: getStatusesForVariant(col.variant)
-                            });
-                        });
-                        setKanbanColumns(colsMap);
-                    }
-                }
-
-                // Fallback: Sort tasks with null position to the end
+                // Render tasks immediately without blocking on board_columns waterfall
                 const sortedTasks = (processedTasks || []).sort((a: any, b: any) => {
                     if (a.position === null && b.position === null) return a.task_number - b.task_number;
                     if (a.position === null) return 1;
@@ -391,6 +410,38 @@ export default function MyQueue() {
                     return a.position - b.position || a.task_number - b.task_number;
                 });
                 setTasks(sortedTasks);
+                setIsLoadingTasks(false);
+                queueMemoryCache.set(cacheKey, {
+                    tasks: sortedTasks,
+                    kanbanColumns: queueMemoryCache.get(cacheKey)?.kanbanColumns || kanbanColumns,
+                });
+
+                // 2. Fetch columns for unique Board IDs in background (non-blocking)
+                const uniqueBoardIds = Array.from(new Set(processedTasks.map((t: any) => t.board_id).filter(Boolean))) as string[];
+
+                if (uniqueBoardIds.length > 0) {
+                    supabase
+                        .from('board_columns')
+                        .select('id, board_id, title, variant, position')
+                        .in('board_id', uniqueBoardIds)
+                        .order('position', { ascending: true })
+                        .then(({ data: colsData }) => {
+                            if (requestId !== taskRequestId.current || !colsData) return;
+                            const colsMap: Record<string, any[]> = {};
+                            colsData.forEach(col => {
+                                if (!colsMap[col.board_id]) colsMap[col.board_id] = [];
+                                colsMap[col.board_id].push({
+                                    ...col,
+                                    statuses: getStatusesForVariant(col.variant)
+                                });
+                            });
+                            setKanbanColumns(colsMap);
+                            const existingCache = queueMemoryCache.get(cacheKey);
+                            if (existingCache) {
+                                queueMemoryCache.set(cacheKey, { ...existingCache, kanbanColumns: colsMap });
+                            }
+                        });
+                }
             }
         } catch (error) {
             console.error('Error fetching queue:', error);
@@ -874,7 +925,7 @@ export default function MyQueue() {
                                                                 <div className="nf-queue-row-info-bar">
                                                                     {/* Total Time Badge (Inactive) */}
                                                                     {(() => {
-                                                                        const totalSeconds = task.time_logs?.reduce((acc: number, log: any) => acc + (log.duration_seconds || 0), 0) || 0;
+                                                                        const totalSeconds = task.total_duration || 0;
                                                                         if (totalSeconds > 0) {
                                                                             return (
                                                                                 <div className="nf-queue-time-total" title="Tempo Total Investido">
