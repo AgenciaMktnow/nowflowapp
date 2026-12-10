@@ -8,9 +8,10 @@ interface WorkloadColumnProps {
     user?: { id: string; full_name: string; avatar_url?: string };
     tasks: any[];
     onTaskClick: (task: any) => void;
+    onOpenCredentials?: (clientId: string, clientName: string) => void;
 }
 
-const WorkloadColumn = ({ userId, user, tasks, onTaskClick }: WorkloadColumnProps) => {
+const WorkloadColumn = ({ userId, user, tasks, onTaskClick, onOpenCredentials }: WorkloadColumnProps) => {
 
 
     // Performance: Memoize total hours calculation
@@ -72,6 +73,7 @@ const WorkloadColumn = ({ userId, user, tasks, onTaskClick }: WorkloadColumnProp
                                 task={task}
                                 index={index}
                                 onClick={onTaskClick}
+                                onOpenCredentials={onOpenCredentials}
                             />
                         ))}
                         {provided.placeholder}

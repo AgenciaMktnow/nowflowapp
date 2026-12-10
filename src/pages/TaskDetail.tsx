@@ -21,6 +21,7 @@ import EmojiPicker, { Theme } from 'emoji-picker-react';
 import { usePermissions } from '../hooks/usePermissions';
 import { useCredentialAccess } from '../hooks/useCredentialAccess';
 import UserAvatar from '../components/common/UserAvatar';
+import ClientCredentialsDrawer from '../components/credentials/ClientCredentialsDrawer';
 
 
 import type { Board } from '../types/database.types';
@@ -118,6 +119,7 @@ export default function TaskDetail() {
     const [dropdownPosition, setDropdownPosition] = useState<{ top?: number; bottom?: number; left: number; width: number; maxHeight: number }>({ top: 0, left: 0, width: 0, maxHeight: 300 });
     const [showStageDropdown, setShowStageDropdown] = useState(false);
     const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+    const [credentialsDrawerClient, setCredentialsDrawerClient] = useState<{ id: string; name: string } | null>(null);
 
     useEffect(() => {
         if (showStageDropdown && triggerRef.current) {
@@ -1510,7 +1512,7 @@ export default function TaskDetail() {
                         return (
                             <button
                                 type="button"
-                                onClick={() => navigate(`/credentials/${resolvedClientId}`)}
+                                onClick={() => setCredentialsDrawerClient({ id: resolvedClientId, name: task.client?.name || 'Cliente' })}
                                 className="nf-td-credentials-link"
                                 title={`Abrir credenciais de ${task.client?.name || 'cliente'}`}
                             >
@@ -2355,6 +2357,12 @@ export default function TaskDetail() {
                     </div>
                 </Portal>
             )}
+            <ClientCredentialsDrawer
+                isOpen={Boolean(credentialsDrawerClient)}
+                clientId={credentialsDrawerClient?.id || null}
+                clientName={credentialsDrawerClient?.name || null}
+                onClose={() => setCredentialsDrawerClient(null)}
+            />
         </div>
     );
 };

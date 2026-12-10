@@ -14,6 +14,7 @@ import { taskService } from '../services/task.service';
 import UserAvatar from '../components/common/UserAvatar';
 import { isTaskAssignedToUser, matchesQueueStatus, mergeUserAssignment } from '../utils/myQueue';
 import { useCredentialAccess } from '../hooks/useCredentialAccess';
+import ClientCredentialsDrawer from '../components/credentials/ClientCredentialsDrawer';
 
 type Task = {
     id: string;
@@ -169,6 +170,7 @@ export default function MyQueue() {
     // Quick Actions State
     const [editTaskNumber, setEditTaskNumber] = useState<string | null>(null);
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+    const [credentialsDrawerClient, setCredentialsDrawerClient] = useState<{ id: string; name: string } | null>(null);
 
     const handleEdit = (task: Task) => {
         setEditTaskNumber(String(task.task_number));
@@ -826,13 +828,14 @@ export default function MyQueue() {
                                                                     </span>
                                                                     {(() => {
                                                                         const resolvedClientId = task.client_id || task.project?.client_id || null;
+                                                                        const resolvedClientName = (task as any).client?.name || (task.project as any)?.client?.name || task.project?.name || 'Cliente';
                                                                         if (!resolvedClientId || !canAccessClientCredentials(resolvedClientId)) return null;
                                                                         return (
                                                                             <button
                                                                                 type="button"
                                                                                 onClick={(e) => {
                                                                                     e.stopPropagation();
-                                                                                    navigate(`/credentials/${resolvedClientId}`);
+                                                                                    setCredentialsDrawerClient({ id: resolvedClientId, name: resolvedClientName });
                                                                                 }}
                                                                                 className="nf-queue-credentials-button"
                                                                                 title="Abrir credenciais do cliente"
@@ -1085,6 +1088,9 @@ export default function MyQueue() {
                         <div className="nf-workload-grid">
                             <WorkloadBoard
                                 onTaskClick={(task) => navigate(`/tasks/${task.task_number}`)}
+                                onOpenCredentials={(clientId, clientName) =>
+                                    setCredentialsDrawerClient({ id: clientId, name: clientName })
+                                }
                                 users={availableUsers.filter(u => selectedUserIds.includes(u.id))}
                                 teamId={selectedTeam}
                             />
@@ -1092,6 +1098,13 @@ export default function MyQueue() {
                     )}
                 </div>
             </div>
+
+            <ClientCredentialsDrawer
+                isOpen={Boolean(credentialsDrawerClient)}
+                clientId={credentialsDrawerClient?.id || null}
+                clientName={credentialsDrawerClient?.name || null}
+                onClose={() => setCredentialsDrawerClient(null)}
+            />
 
             <TaskEditDrawer
                 isOpen={isDrawerOpen}

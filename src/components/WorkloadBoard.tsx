@@ -14,6 +14,7 @@ interface WorkloadBoardProps {
     users: { id: string; full_name: string; avatar_url?: string }[];
     teamId?: string;
     onTaskClick: (task: WorkloadTask) => void;
+    onOpenCredentials?: (clientId: string, clientName: string) => void;
 }
 
 type WorkloadTask = WorkloadTaskBase & {
@@ -36,7 +37,7 @@ const taskSelect = `
     task_assignees(user_id, queue_position, completed_at)
 `;
 
-export default function WorkloadBoard({ users, teamId, onTaskClick }: WorkloadBoardProps) {
+export default function WorkloadBoard({ users, teamId, onTaskClick, onOpenCredentials }: WorkloadBoardProps) {
     const [allTasks, setAllTasks] = useState<WorkloadTask[]>([]);
     const [loading, setLoading] = useState(true);
     const userIdsKey = users.map(user => user.id).sort().join(',');
@@ -202,6 +203,7 @@ export default function WorkloadBoard({ users, teamId, onTaskClick }: WorkloadBo
                                     userId="unassigned"
                                     tasks={groupedTasks.unassigned}
                                     onTaskClick={onTaskClick}
+                                    onOpenCredentials={onOpenCredentials}
                                 />
                             )}
 
@@ -212,6 +214,7 @@ export default function WorkloadBoard({ users, teamId, onTaskClick }: WorkloadBo
                                     user={user}
                                     tasks={groupedTasks[user.id] || []}
                                     onTaskClick={onTaskClick}
+                                    onOpenCredentials={onOpenCredentials}
                                 />
                             ))}
                         </div>

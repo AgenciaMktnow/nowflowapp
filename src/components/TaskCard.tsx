@@ -34,6 +34,7 @@ interface TaskCardProps {
     onEdit: (task: Task) => void;
     onClone: (newTask: any) => void;
     onUpdate: () => void;
+    onOpenCredentials?: (clientId: string, clientName: string) => void;
 }
 
 const getPriorityClass = (priority: string) => {
@@ -54,10 +55,17 @@ const getPriorityIcon = (priority: string) => {
     }
 };
 
-const TaskCard = ({ task, index, columnVariant, isOverdue, clientsList, activeTeamLog, onEdit, onClone, onUpdate }: TaskCardProps) => {
+const TaskCard = ({ task, index, columnVariant, isOverdue, clientsList, activeTeamLog, onEdit, onClone, onUpdate, onOpenCredentials }: TaskCardProps) => {
     const navigate = useNavigate();
     const { canAccessClientCredentials } = useCredentialAccess();
     const resolvedClientId = task.client_id || task.project?.client_id || null;
+    const resolvedClientName =
+        clientsList.find(c => c.id === task.client_id)?.name ||
+        task.client?.name ||
+        task.project?.client?.name ||
+        clientsList.find(c => c.id === task.project?.client_id)?.name ||
+        task.project?.name ||
+        'Cliente';
 
     const attachmentCount = task.attachments?.length || 0;
     const hasChecklist = task.description?.includes('ul data-type="taskList"');
@@ -156,7 +164,11 @@ const TaskCard = ({ task, index, columnVariant, isOverdue, clientsList, activeTe
                                         type="button"
                                         onClick={(e) => {
                                             e.stopPropagation();
-                                            navigate(`/credentials/${resolvedClientId}`);
+                                            if (onOpenCredentials) {
+                                                onOpenCredentials(resolvedClientId, resolvedClientName);
+                                            } else {
+                                                navigate(`/credentials/${resolvedClientId}`);
+                                            }
                                         }}
                                         className="nf-task-cred-btn"
                                         title="Abrir credenciais do cliente"

@@ -7,6 +7,7 @@ interface WorkloadTaskCardProps {
     task: any;
     index: number;
     onClick: (task: any) => void;
+    onOpenCredentials?: (clientId: string, clientName: string) => void;
 }
 
 const getPriorityClass = (priority: string) => {
@@ -19,7 +20,7 @@ const getPriorityClass = (priority: string) => {
     }
 };
 
-const WorkloadTaskCard = ({ task, index, onClick }: WorkloadTaskCardProps) => {
+const WorkloadTaskCard = ({ task, index, onClick, onOpenCredentials }: WorkloadTaskCardProps) => {
     const navigate = useNavigate();
     const { canAccessClientCredentials } = useCredentialAccess();
 
@@ -100,7 +101,11 @@ const WorkloadTaskCard = ({ task, index, onClick }: WorkloadTaskCardProps) => {
                                         type="button"
                                         onClick={(e) => {
                                             e.stopPropagation();
-                                            navigate(`/credentials/${resolvedClientId}`);
+                                            if (onOpenCredentials) {
+                                                onOpenCredentials(resolvedClientId, clientName);
+                                            } else {
+                                                navigate(`/credentials/${resolvedClientId}`);
+                                            }
                                         }}
                                         className="nf-task-cred-btn"
                                         title="Abrir credenciais do cliente"

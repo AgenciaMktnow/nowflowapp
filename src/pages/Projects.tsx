@@ -7,6 +7,7 @@ import ColumnMenu from '../components/ColumnMenu';
 import SelectDropdown from '../components/SelectDropdown';
 import TaskEditDrawer from '../components/TaskEditDrawer';
 import TaskCard from '../components/TaskCard';
+import ClientCredentialsDrawer from '../components/credentials/ClientCredentialsDrawer';
 import Header from '../components/layout/Header/Header';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
@@ -27,6 +28,7 @@ export default function Projects() {
     const taskRequestId = useRef(0);
     const descriptionCache = useRef(new Map<string, string>());
     const [descriptionFetchVersion, setDescriptionFetchVersion] = useState(0);
+    const [credentialsDrawerClient, setCredentialsDrawerClient] = useState<{ id: string; name: string } | null>(null);
 
     // Filters
     const [selectedBoard, setSelectedBoard] = useState<string>('');
@@ -873,6 +875,7 @@ export default function Projects() {
                                                                                 onEdit={() => handleEdit(task)}
                                                                                 onClone={handleCloneSuccess}
                                                                                 onUpdate={handleUpdateList}
+                                                                                onOpenCredentials={(cid, cname) => setCredentialsDrawerClient({ id: cid, name: cname })}
                                                                             />
                                                                         );
                                                                     })}
@@ -952,6 +955,7 @@ export default function Projects() {
                                                             onEdit={() => handleEdit(task)}
                                                             onClone={handleCloneSuccess}
                                                             onUpdate={handleUpdateList}
+                                                            onOpenCredentials={(cid, cname) => setCredentialsDrawerClient({ id: cid, name: cname })}
                                                         />
                                                     ))}
                                                 </div>
@@ -980,6 +984,13 @@ export default function Projects() {
                 }}
                 taskNumber={editTaskNumber || undefined}
                 onSuccess={handleUpdateList}
+            />
+
+            <ClientCredentialsDrawer
+                isOpen={Boolean(credentialsDrawerClient)}
+                clientId={credentialsDrawerClient?.id || null}
+                clientName={credentialsDrawerClient?.name || null}
+                onClose={() => setCredentialsDrawerClient(null)}
             />
         </div>
     );

@@ -98,6 +98,7 @@
     border: 1px solid transparent;
     background-color: transparent;
     color: var(--text-secondary);
+    text-decoration: none;
     transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
 }
 

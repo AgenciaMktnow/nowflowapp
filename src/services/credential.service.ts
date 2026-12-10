@@ -98,6 +98,32 @@ export const credentialService = {
         };
     },
 
+    async getCredentialsByClient(clientId: string): Promise<{ data: ClientCredential[] | null; error: Error | null }> {
+        const { data, error } = await supabase
+            .from('client_credentials')
+            .select(CREDENTIAL_PUBLIC_COLUMNS)
+            .eq('client_id', clientId)
+            .order('service_name', { ascending: true });
+
+        if (error && /import_source_vault/i.test(error.message)) {
+            const fallback = await supabase
+                .from('client_credentials')
+                .select(CREDENTIAL_LEGACY_COLUMNS)
+                .eq('client_id', clientId)
+                .order('service_name', { ascending: true });
+
+            return {
+                data: (fallback.data as ClientCredential[] | null) ?? null,
+                error: fallback.error ? new Error(fallback.error.message) : null,
+            };
+        }
+
+        return {
+            data: (data as ClientCredential[] | null) ?? null,
+            error: error ? new Error(error.message) : null,
+        };
+    },
+
     async getCredentialPassword(id: string): Promise<{ data: string | null; error: Error | null }> {
         const { data, error } = await supabase.rpc('get_client_credential_password', {
             p_id: id,
