@@ -232,7 +232,6 @@ export default function TeamManagement() {
                 const { error } = await supabase
                     .from('users')
                     .update({
-                        email: selectedUser.email,
                         full_name: selectedUser.full_name,
                         role: selectedUser.role.toUpperCase(),
                         avatar_url: selectedUser.avatar_url,
@@ -536,10 +535,13 @@ export default function TeamManagement() {
                                     />
                                 </div>
                                 <div>
-                                    <label className="nf-label">E-mail</label>
+                                    <label className="nf-label">
+                                        {selectedUser.id === 'new' ? 'E-mail' : 'E-mail de acesso (somente leitura)'}
+                                    </label>
                                     <input
                                         className="nf-input"
                                         type="email"
+                                        readOnly={selectedUser.id !== 'new'}
                                         value={selectedUser.email}
                                         onChange={(e) => setSelectedUser({ ...selectedUser, email: e.target.value })}
                                     />
