@@ -20,6 +20,8 @@ import {
     type OrgUserOption,
 } from '../services/credential.service';
 
+type ClientStatusFilter = 'ACTIVE' | 'INACTIVE' | 'ALL';
+
 function normalizeText(value?: string | null): string {
     return (value || '').trim().toLocaleLowerCase('pt-BR');
 }
@@ -79,6 +81,7 @@ export default function Credentials() {
     const [isAccessModalOpen, setIsAccessModalOpen] = useState(false);
     const [isImportModalOpen, setIsImportModalOpen] = useState(false);
     const [isTriageOpen, setIsTriageOpen] = useState(false);
+    const [clientStatusFilter, setClientStatusFilter] = useState<ClientStatusFilter>('ACTIVE');
 
     const currentScope = clientId || (isTriageOpen ? '__triage__' : '__root__');
     const search = searchState.scope === currentScope ? searchState.value : '';
@@ -257,16 +260,35 @@ export default function Credentials() {
 
     const normalizedQuery = normalizeText(search);
 
+    const clientStatusCounts = useMemo(() => {
+        let active = 0;
+        let inactive = 0;
+        clientsWithCredentials.forEach(client => {
+            if (client.status === 'ACTIVE') active += 1;
+            else if (client.status === 'INACTIVE') inactive += 1;
+        });
+        return {
+            active,
+            inactive,
+            all: clientsWithCredentials.length,
+        };
+    }, [clientsWithCredentials]);
+
+    const statusFilteredClientsPage1 = useMemo(() => {
+        if (clientStatusFilter === 'ALL') return clientsWithCredentials;
+        return clientsWithCredentials.filter(client => client.status === clientStatusFilter);
+    }, [clientStatusFilter, clientsWithCredentials]);
+
     const filteredClientsPage1 = useMemo(() => {
         if (!normalizedQuery) {
-            return clientsWithCredentials.map(client => ({
+            return statusFilteredClientsPage1.map(client => ({
                 client,
                 count: credentialsByClient.get(client.id)?.length || 0,
                 matchedCredentials: [] as ClientCredential[],
             }));
         }
 
-        return clientsWithCredentials
+        return statusFilteredClientsPage1
             .map(client => {
                 const clientCreds = credentialsByClient.get(client.id) || [];
                 const clientMatches = clientMatchesQuery(client, normalizedQuery);
@@ -281,7 +303,7 @@ export default function Credentials() {
                 };
             })
             .filter((item): item is NonNullable<typeof item> => item !== null);
-    }, [clientsWithCredentials, credentialsByClient, normalizedQuery]);
+    }, [credentialsByClient, normalizedQuery, statusFilteredClientsPage1]);
 
     const selectedClient = clientId ? clientMap.get(clientId) || null : null;
     const hasAccessToSelectedClient = Boolean(selectedClient && myAllowedClientIds.has(selectedClient.id));
@@ -813,6 +835,51 @@ export default function Credentials() {
                                 </div>
                             )}
 
+                            <div className="nf-cred-filter-bar">
+                                <div
+                                    className="nf-cred-status-switch"
+                                    role="tablist"
+                                    aria-label="Filtrar clientes por status"
+                                >
+                                    <button
+                                        type="button"
+                                        role="tab"
+                                        aria-selected={clientStatusFilter === 'ACTIVE'}
+                                        onClick={() => setClientStatusFilter('ACTIVE')}
+                                        className={`nf-cred-status-tab ${
+                                            clientStatusFilter === 'ACTIVE' ? 'nf-cred-status-tab--active' : ''
+                                        }`}
+                                    >
+                                        <span>Ativos</span>
+                                        <span className="nf-cred-status-tab__count">{clientStatusCounts.active}</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        role="tab"
+                                        aria-selected={clientStatusFilter === 'INACTIVE'}
+                                        onClick={() => setClientStatusFilter('INACTIVE')}
+                                        className={`nf-cred-status-tab ${
+                                            clientStatusFilter === 'INACTIVE' ? 'nf-cred-status-tab--active' : ''
+                                        }`}
+                                    >
+                                        <span>Inativos</span>
+                                        <span className="nf-cred-status-tab__count">{clientStatusCounts.inactive}</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        role="tab"
+                                        aria-selected={clientStatusFilter === 'ALL'}
+                                        onClick={() => setClientStatusFilter('ALL')}
+                                        className={`nf-cred-status-tab ${
+                                            clientStatusFilter === 'ALL' ? 'nf-cred-status-tab--active' : ''
+                                        }`}
+                                    >
+                                        <span>Todos os clientes</span>
+                                        <span className="nf-cred-status-tab__count">{clientStatusCounts.all}</span>
+                                    </button>
+                                </div>
+                            </div>
+
                             <div className="nf-cred-grid">
                                 {filteredClientsPage1.map(({ client, count, matchedCredentials }) => (
                                     <div
@@ -883,10 +950,18 @@ export default function Credentials() {
                                     </span>
                                     <p style={{ margin: 0, fontSize: '14px' }}>
                                         {normalizedQuery
-                                            ? `Nenhum cliente ou credencial encontrado para "${search}".`
-                                            : canCreateAnyCredential
-                                                ? 'Nenhuma credencial cadastrada ainda. Clique em "Nova Credencial" para começar.'
-                                                : 'Você ainda não possui acesso a credenciais de nenhum cliente.'}
+                                            ? clientStatusFilter === 'ACTIVE'
+                                                ? `Nenhum cliente ativo ou credencial encontrado para "${search}".`
+                                                : clientStatusFilter === 'INACTIVE'
+                                                    ? `Nenhum cliente inativo ou credencial encontrado para "${search}".`
+                                                    : `Nenhum cliente ou credencial encontrado para "${search}".`
+                                            : clientsWithCredentials.length > 0
+                                                ? clientStatusFilter === 'ACTIVE'
+                                                    ? 'Nenhum cliente ativo com credenciais cadastradas.'
+                                                    : 'Nenhum cliente inativo com credenciais cadastradas.'
+                                                : canCreateAnyCredential
+                                                    ? 'Nenhuma credencial cadastrada ainda. Clique em "Nova Credencial" para começar.'
+                                                    : 'Você ainda não possui acesso a credenciais de nenhum cliente.'}
                                     </p>
                                 </div>
                             )}
