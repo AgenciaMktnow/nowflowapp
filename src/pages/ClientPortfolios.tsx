@@ -20,6 +20,7 @@ type Client = {
     email?: string | null;
     phone?: string | null;
     status: 'ACTIVE' | 'INACTIVE';
+    default_board_id?: string | null;
 };
 
 type ClientLink = {
@@ -43,7 +44,7 @@ export default function ClientPortfolios() {
             setLoading(true);
             const [boardsResult, clientsResult, linksResult] = await Promise.all([
                 supabase.from('boards').select('id, name, description, color').in('name', PORTFOLIO_ORDER),
-                supabase.from('clients').select('id, name, company_name, email, phone, status').order('name'),
+                supabase.from('clients').select('id, name, company_name, email, phone, status, default_board_id').order('name'),
                 supabase.from('client_projects').select('board_id, client_id'),
             ]);
 
@@ -75,6 +76,12 @@ export default function ClientPortfolios() {
             const linkedClientIds = new Set(
                 links.filter(link => link.board_id === board.id).map(link => link.client_id)
             );
+
+            clients.forEach(client => {
+                if (client.default_board_id === board.id) {
+                    linkedClientIds.add(client.id);
+                }
+            });
 
             groups[board.id] = Array.from(linkedClientIds)
                 .map(clientId => clientMap.get(clientId))

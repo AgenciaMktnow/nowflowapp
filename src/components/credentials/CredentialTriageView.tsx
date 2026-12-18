@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import {
     credentialService,
     type ClientCredential,
+    type CredentialBoardOption,
     type CredentialClient,
 } from '../../services/credential.service';
 import SelectDropdown from '../SelectDropdown';
@@ -10,6 +11,7 @@ import SelectDropdown from '../SelectDropdown';
 interface CredentialTriageViewProps {
     credentials: ClientCredential[];
     clients: CredentialClient[];
+    boards: CredentialBoardOption[];
     organizationId: string | null;
     selectedCredentialId: string | null;
     onSelectCredential: (cred: ClientCredential) => void;
@@ -23,9 +25,14 @@ interface TriageGroup {
     items: ClientCredential[];
 }
 
+function isInactiveBoardName(name: string): boolean {
+    return name.trim().toLocaleLowerCase('pt-BR') === 'inativos';
+}
+
 export default function CredentialTriageView({
     credentials,
     clients,
+    boards,
     organizationId,
     selectedCredentialId,
     onSelectCredential,
@@ -41,7 +48,36 @@ export default function CredentialTriageView({
     // Quick create client inline state
     const [showCreateClient, setShowCreateClient] = useState(false);
     const [newClientName, setNewClientName] = useState('');
+    const [newClientStatus, setNewClientStatus] = useState<'ACTIVE' | 'INACTIVE' | null>(null);
+    const [newClientBoardId, setNewClientBoardId] = useState('');
     const [creatingClient, setCreatingClient] = useState(false);
+
+    const activeBoards = useMemo(
+        () =>
+            boards
+                .filter((board) => !isInactiveBoardName(board.name))
+                .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR', { sensitivity: 'base' })),
+        [boards]
+    );
+
+    const inactiveBoard = useMemo(
+        () => boards.find((board) => isInactiveBoardName(board.name)) || null,
+        [boards]
+    );
+
+    const activeBoardOptions = useMemo(
+        () => [
+            { label: 'Selecione o quadro (núcleo)...', value: '' },
+            ...activeBoards.map((board) => ({ label: board.name, value: board.id })),
+        ],
+        [activeBoards]
+    );
+
+    const requiresBoardSelection = newClientStatus === 'ACTIVE' && activeBoards.length > 0;
+    const canSubmitNewClient =
+        Boolean(newClientName.trim()) &&
+        newClientStatus !== null &&
+        (!requiresBoardSelection || Boolean(newClientBoardId));
 
     const groups = useMemo<TriageGroup[]>(() => {
         const term = search.trim().toLowerCase();
@@ -105,11 +141,17 @@ export default function CredentialTriageView({
         });
     };
 
+    const resetCreateClientForm = () => {
+        setShowCreateClient(false);
+        setNewClientName('');
+        setNewClientStatus(null);
+        setNewClientBoardId('');
+    };
+
     const clearSelection = () => {
         setSelectedIds(new Set());
         setTargetClientId('');
-        setShowCreateClient(false);
-        setNewClientName('');
+        resetCreateClientForm();
     };
 
     const handleAssign = async (clientOverride?: CredentialClient) => {
@@ -151,11 +193,26 @@ export default function CredentialTriageView({
             toast.warning('Digite o nome do novo cliente.');
             return;
         }
+        if (!newClientStatus) {
+            toast.warning('Informe se o cliente será Ativo ou Inativo.');
+            return;
+        }
+        if (requiresBoardSelection && !newClientBoardId) {
+            toast.warning('Selecione o quadro (núcleo) para este cliente ativo.');
+            return;
+        }
+
+        const defaultBoardId =
+            newClientStatus === 'ACTIVE'
+                ? newClientBoardId || null
+                : inactiveBoard?.id ?? null;
 
         setCreatingClient(true);
         const { data: createdClient, error } = await credentialService.createClientQuick({
             organizationId,
             name: trimmed,
+            status: newClientStatus,
+            defaultBoardId,
         });
         setCreatingClient(false);
 
@@ -166,8 +223,7 @@ export default function CredentialTriageView({
 
         onClientCreated(createdClient);
         setTargetClientId(createdClient.id);
-        setShowCreateClient(false);
-        setNewClientName('');
+        resetCreateClientForm();
 
         if (validSelectedIds.size > 0) {
             await handleAssign(createdClient);
@@ -182,7 +238,10 @@ export default function CredentialTriageView({
             ...clients
                 .slice()
                 .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR', { sensitivity: 'base' }))
-                .map((c) => ({ label: c.name, value: c.id })),
+                .map((c) => ({
+                    label: c.status === 'INACTIVE' ? `${c.name} (Inativo)` : c.name,
+                    value: c.id,
+                })),
         ],
         [clients]
     );
@@ -252,6 +311,8 @@ export default function CredentialTriageView({
                                     if (vaults.size === 1) {
                                         setNewClientName(Array.from(vaults)[0] || '');
                                     }
+                                    setNewClientStatus(null);
+                                    setNewClientBoardId('');
                                     setShowCreateClient(true);
                                 }}
                                 className="nf-btn nf-btn--secondary nf-btn--sm"
@@ -262,7 +323,7 @@ export default function CredentialTriageView({
                             </button>
                         </div>
                     ) : (
-                        <div className="nf-triage-create-row">
+                        <div className="nf-triage-create-box">
                             <input
                                 type="text"
                                 value={newClientName}
@@ -277,26 +338,117 @@ export default function CredentialTriageView({
                                     }
                                 }}
                             />
-                            <button
-                                type="button"
-                                onClick={() => void handleQuickCreateAndAssign()}
-                                className="nf-btn nf-btn--primary nf-btn--sm"
-                                disabled={creatingClient || assigning || !newClientName.trim()}
-                            >
-                                <span className="nf-icon nf-icon--sm">check</span>
-                                {creatingClient || assigning ? 'Salvando...' : 'Criar e Vincular'}
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    setShowCreateClient(false);
-                                    setNewClientName('');
-                                }}
-                                className="nf-btn nf-btn--ghost nf-btn--sm"
-                                disabled={creatingClient || assigning}
-                            >
-                                Cancelar
-                            </button>
+
+                            <div className="nf-triage-create-field">
+                                <span className="nf-triage-create-label">Status do cliente</span>
+                                <div className="nf-triage-choice-row" role="radiogroup" aria-label="Status do cliente">
+                                    <button
+                                        type="button"
+                                        role="radio"
+                                        aria-checked={newClientStatus === 'ACTIVE'}
+                                        onClick={() => setNewClientStatus('ACTIVE')}
+                                        className={`nf-triage-choice-pill ${
+                                            newClientStatus === 'ACTIVE' ? 'nf-triage-choice-pill--active' : ''
+                                        }`}
+                                        disabled={creatingClient || assigning}
+                                    >
+                                        <span className="nf-icon nf-icon--xs">check_circle</span>
+                                        Ativo
+                                    </button>
+                                    <button
+                                        type="button"
+                                        role="radio"
+                                        aria-checked={newClientStatus === 'INACTIVE'}
+                                        onClick={() => {
+                                            setNewClientStatus('INACTIVE');
+                                            setNewClientBoardId('');
+                                        }}
+                                        className={`nf-triage-choice-pill ${
+                                            newClientStatus === 'INACTIVE' ? 'nf-triage-choice-pill--inactive' : ''
+                                        }`}
+                                        disabled={creatingClient || assigning}
+                                    >
+                                        <span className="nf-icon nf-icon--xs">pause_circle</span>
+                                        Inativo
+                                    </button>
+                                </div>
+                            </div>
+
+                            {newClientStatus === 'ACTIVE' && (
+                                <div className="nf-triage-create-field">
+                                    <span className="nf-triage-create-label">Quadro (núcleo)</span>
+                                    {activeBoards.length === 0 ? (
+                                        <p className="nf-triage-create-hint">
+                                            Nenhum quadro ativo cadastrado na organização.
+                                        </p>
+                                    ) : activeBoards.length <= 8 ? (
+                                        <div className="nf-triage-choice-row" role="radiogroup" aria-label="Quadro do cliente">
+                                            {activeBoards.map((board) => {
+                                                const isSelected = newClientBoardId === board.id;
+                                                return (
+                                                    <button
+                                                        key={board.id}
+                                                        type="button"
+                                                        role="radio"
+                                                        aria-checked={isSelected}
+                                                        onClick={() => setNewClientBoardId(board.id)}
+                                                        className={`nf-triage-choice-pill ${
+                                                            isSelected ? 'nf-triage-choice-pill--selected' : ''
+                                                        }`}
+                                                        disabled={creatingClient || assigning}
+                                                    >
+                                                        {board.color && (
+                                                            <span
+                                                                className="nf-triage-board-dot"
+                                                                style={{ backgroundColor: board.color }}
+                                                            />
+                                                        )}
+                                                        <span>{board.name}</span>
+                                                        {isSelected && <span className="nf-icon nf-icon--xs">check</span>}
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    ) : (
+                                        <SelectDropdown
+                                            options={activeBoardOptions}
+                                            value={newClientBoardId}
+                                            onChange={setNewClientBoardId}
+                                            placeholder="Selecione o quadro (núcleo)..."
+                                            icon="view_kanban"
+                                            className="nf-triage-client-select"
+                                        />
+                                    )}
+                                </div>
+                            )}
+
+                            {newClientStatus === 'INACTIVE' && (
+                                <p className="nf-triage-create-hint">
+                                    {inactiveBoard
+                                        ? `Será cadastrado como Inativo e associado ao quadro "${inactiveBoard.name}".`
+                                        : 'Será cadastrado como Inativo.'}
+                                </p>
+                            )}
+
+                            <div className="nf-triage-create-actions">
+                                <button
+                                    type="button"
+                                    onClick={() => void handleQuickCreateAndAssign()}
+                                    className="nf-btn nf-btn--primary nf-btn--sm"
+                                    disabled={creatingClient || assigning || !canSubmitNewClient}
+                                >
+                                    <span className="nf-icon nf-icon--sm">check</span>
+                                    {creatingClient || assigning ? 'Salvando...' : 'Criar e Vincular'}
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={resetCreateClientForm}
+                                    className="nf-btn nf-btn--ghost nf-btn--sm"
+                                    disabled={creatingClient || assigning}
+                                >
+                                    Cancelar
+                                </button>
+                            </div>
                         </div>
                     )}
                 </div>

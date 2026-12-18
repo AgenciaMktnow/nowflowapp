@@ -23,6 +23,13 @@ export interface CredentialClient {
     email?: string | null;
     phone?: string | null;
     status: 'ACTIVE' | 'INACTIVE' | 'PENDING';
+    default_board_id?: string | null;
+}
+
+export interface CredentialBoardOption {
+    id: string;
+    name: string;
+    color?: string | null;
 }
 
 export interface OrgUserOption {
@@ -138,11 +145,23 @@ export const credentialService = {
     async getClients(): Promise<{ data: CredentialClient[] | null; error: Error | null }> {
         const { data, error } = await supabase
             .from('clients')
-            .select('id, name, company_name, email, phone, status')
+            .select('id, name, company_name, email, phone, status, default_board_id')
             .order('name', { ascending: true });
 
         return {
             data: (data as CredentialClient[] | null) ?? null,
+            error: error ? new Error(error.message) : null,
+        };
+    },
+
+    async getBoards(): Promise<{ data: CredentialBoardOption[] | null; error: Error | null }> {
+        const { data, error } = await supabase
+            .from('boards')
+            .select('id, name, color')
+            .order('name', { ascending: true });
+
+        return {
+            data: (data as CredentialBoardOption[] | null) ?? null,
             error: error ? new Error(error.message) : null,
         };
     },
@@ -217,6 +236,8 @@ export const credentialService = {
     async createClientQuick(params: {
         organizationId: string;
         name: string;
+        status: 'ACTIVE' | 'INACTIVE';
+        defaultBoardId?: string | null;
     }): Promise<{ data: CredentialClient | null; error: Error | null }> {
         const trimmedName = params.name.trim();
         if (!trimmedName) {
@@ -228,9 +249,10 @@ export const credentialService = {
             .insert({
                 organization_id: params.organizationId,
                 name: trimmedName,
-                status: 'ACTIVE',
+                status: params.status,
+                default_board_id: params.defaultBoardId ?? null,
             })
-            .select('id, name, company_name, email, phone, status')
+            .select('id, name, company_name, email, phone, status, default_board_id')
             .single();
 
         return {

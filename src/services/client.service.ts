@@ -5,6 +5,7 @@ export interface Client {
     name: string;
     email?: string; // Inferring common fields, though not strict in DB types above, often in clients table
     status: 'ACTIVE' | 'INACTIVE';
+    default_board_id?: string | null;
     created_at: string;
     project_ids?: string[];
     client_projects?: { project_id: string; board_id?: string }[];

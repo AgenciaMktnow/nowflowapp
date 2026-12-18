@@ -14,6 +14,7 @@ import {
     credentialService,
     type ClientCredential,
     type ClientCredentialAccess,
+    type CredentialBoardOption,
     type CredentialClient,
     type CredentialPayload,
     type OrgUserOption,
@@ -58,6 +59,7 @@ export default function Credentials() {
     const { user, userProfile, isSuperAdmin } = useAuth();
 
     const [clients, setClients] = useState<CredentialClient[]>([]);
+    const [boards, setBoards] = useState<CredentialBoardOption[]>([]);
     const [credentials, setCredentials] = useState<ClientCredential[]>([]);
     const [accessList, setAccessList] = useState<ClientCredentialAccess[]>([]);
     const [orgUsers, setOrgUsers] = useState<OrgUserOption[]>([]);
@@ -111,11 +113,12 @@ export default function Credentials() {
     const isTriageAdmin = Boolean(isSuperAdmin || userProfile?.role === 'ADMIN');
 
     const fetchAllData = useCallback(async (orgId: string, requireUsers: boolean) => {
-        const [clientsRes, credentialsRes, accessRes, usersRes] = await Promise.all([
+        const [clientsRes, credentialsRes, accessRes, usersRes, boardsRes] = await Promise.all([
             credentialService.getClients(),
             credentialService.getCredentials(),
             credentialService.getAccessList(),
             credentialService.getOrganizationUsers(orgId),
+            credentialService.getBoards(),
         ]);
 
         const firstError =
@@ -125,6 +128,7 @@ export default function Credentials() {
             (requireUsers ? usersRes.error : null);
         return {
             clients: clientsRes.data || [],
+            boards: boardsRes.data || [],
             credentials: credentialsRes.data || [],
             accessList: accessRes.data || [],
             orgUsers: usersRes.data || [],
@@ -152,6 +156,7 @@ export default function Credentials() {
         }
 
         setClients(result.clients);
+        setBoards(result.boards);
         setCredentials(result.credentials);
         setAccessList(result.accessList);
         setOrgUsers(result.orgUsers);
@@ -178,6 +183,7 @@ export default function Credentials() {
 
             setMigrationMissing(false);
             setClients(result.clients);
+            setBoards(result.boards);
             setCredentials(result.credentials);
             setAccessList(result.accessList);
             setOrgUsers(result.orgUsers);
@@ -671,6 +677,7 @@ export default function Credentials() {
                                     <CredentialTriageView
                                         credentials={triageCredentials}
                                         clients={clients}
+                                        boards={boards}
                                         organizationId={organizationId || null}
                                         selectedCredentialId={activeTriageCredential?.id || null}
                                         onSelectCredential={(cred) => handleSelectCredential(cred.id)}

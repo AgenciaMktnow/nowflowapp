@@ -131,8 +131,11 @@ export default function Projects() {
         const validClientIdsForBoard = new Set<string>();
 
         if (selectedBoard) {
-            // Strategy A: From Board-Specific Links (Service Catalog)
+            // Strategy A: From Default Board & Board-Specific Links (Service Catalog)
             clients.forEach(c => {
+                if (c.default_board_id === selectedBoard) {
+                    validClientIdsForBoard.add(c.id);
+                }
                 if (c.client_projects?.some(cp => cp.board_id === selectedBoard)) {
                     validClientIdsForBoard.add(c.id);
                 }
